@@ -43,10 +43,12 @@ class PrintViewModel
 
         fun toggleIncludeAnswers() = _uiState.update { it.copy(includeAnswers = !it.includeAnswers) }
 
-        /** 현재 옵션으로 학습지 문제를 뽑는다. 인쇄물은 쉬움→어려움 순으로 배치한다. */
+        /**
+         * 현재 옵션으로 학습지 문제를 뽑는다. 쉬움→어려움 배치(같은 난이도 안에서는 유형 섞기)는
+         * 도메인이 이미 해 둔다 — 여기서 다시 정렬하면 같은 유형 문항이 나란히 붙는다.
+         */
         suspend fun buildProblems(): List<Problem> {
             val state = _uiState.value
             return buildWorksheet(WorksheetSpec(count = state.count, source = state.source, area = state.area))
-                .sortedBy { it.difficulty }
         }
     }
