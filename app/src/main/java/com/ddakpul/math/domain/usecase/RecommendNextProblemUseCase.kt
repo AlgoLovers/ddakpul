@@ -58,7 +58,7 @@ object RecommendationRules {
  *    그룹의 다른 문제를 재도전으로 낸다([RecommendationReason.RETRY]) — 교정 직후 성공 경험.
  *
  * 결정된 난이도의 그룹을 고르고(규칙6: 없으면 가장 가까운 난이도로 폴백), 그 안에서 문제를 낸다(규칙5).
- * 규칙5는 두 가지를 지킨다: (a) **같은 문제 하루 중복 금지**([todayProblemIds]에 있는 문제 제외, 하드),
+ * 규칙5는 두 가지를 지킨다: (a) **같은 문제 하루 중복 금지**([todayProblemIds]에 있는 문제와, id가 달라도 내용이 같은 문제([contentKey]) 제외, 하드),
  * (b) **영역 균형** — 그날 가장 적게 낸 영역을 우선해 4영역을 고르게(소프트). 문제은행이 그 난이도·영역에서
  * 바닥나면 어쩔 수 없이 재출제한다(best-effort). [random]을 주입해 테스트에서 결정적으로 만든다.
  */
@@ -77,7 +77,8 @@ class RecommendNextProblemUseCase
             if (groups.isEmpty()) return null
             val problemsById = groups.problemsById()
             // 같은 문제 하루 중복 금지(하드): 오늘 이미 낸 문제는 후보에서 뺀다.
-            val solvedToday = todayProblemIds.toSet()
+            // id가 달라도 내용이 똑같은 문항(생성 뱅크의 쌍둥이)까지 함께 뺀다 — 아이에게는 같은 문제다.
+            val solvedToday = groups.withSameContentIds(todayProblemIds.toSet())
             // 영역 균형(소프트): 오늘 영역별 출제 횟수 — 가장 적게 낸 영역을 우선한다.
             val areaLoadToday =
                 todayProblemIds
@@ -166,8 +167,10 @@ class RecommendNextProblemUseCase
             if (lastGroup.difficulty != targetDifficulty || lastGroup.problems.size < 2) return null
 
             val problem = selectProblem(lastGroup, state.recentAttempts, solvedToday, random) ?: return null
-            // 방금 틀린 바로 그 문제를 다시 내는 건 재도전이 아니라 반복이다 — 그 경우 일반 흐름으로.
-            if (problem.id == last.problemId) return null
+            // 방금 틀린 바로 그 문제(또는 내용이 똑같은 쌍둥이)를 다시 내는 건 재도전이 아니라 반복이다
+            // — 그 경우 일반 흐름으로.
+            val lastProblem = lastGroup.problems.firstOrNull { it.id == last.problemId }
+            if (problem.id == last.problemId || problem.contentKey() == lastProblem?.contentKey()) return null
             return Recommendation(
                 problem = problem,
                 group = lastGroup,

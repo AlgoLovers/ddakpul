@@ -450,4 +450,40 @@ class RecommendNextProblemUseCaseTest {
         assertThat(result!!.reason).isEqualTo(RecommendationReason.ADVANCED)
         assertThat(result.targetDifficulty).isEqualTo(4)
     }
+
+    @Test
+    fun rule5_twinWithSameContentAsTodaysProblem_isNotServed() {
+        // id만 다르고 내용이 똑같은 쌍둥이 문항(생성 뱅크에 실제로 있다)은 오늘 낸 문제와 같은 문제로 본다.
+        val q1 = problem("q1", 3).copy(statement = "넷 중 키가 가장 큰 사람은?")
+        val twin = problem("q2", 3).copy(statement = "넷 중  키가 가장 큰 사람은? ", choices = listOf("라", "다", "나", "가"))
+        val groups = listOf(group(difficulty = 3, problems = listOf(q1, twin, problem("q3", 3))))
+
+        repeat(SEEDS_TO_TRY) { seed ->
+            val result =
+                recommend(
+                    state(currentDifficulty = 3),
+                    groups,
+                    Random(seed),
+                    todayProblemIds = listOf("q1"),
+                )
+            assertThat(result?.problem?.id).isEqualTo("q3")
+        }
+    }
+
+    @Test
+    fun rule7_retryNeverServesTwinOfJustMissedProblem() {
+        val q1 = problem("q1", 3).copy(statement = "같은 문제")
+        val twin = problem("q2", 3).copy(statement = "같은 문제")
+        val groups = listOf(group(difficulty = 3, problems = listOf(q1, twin)))
+        val attempts = listOf(attempt("x", isCorrect = true, timestamp = 1), attempt("q1", isCorrect = false, timestamp = 2))
+
+        repeat(SEEDS_TO_TRY) { seed ->
+            val result = recommend(state(currentDifficulty = 3, recentAttempts = attempts), groups, Random(seed))
+            assertThat(result?.reason).isNotEqualTo(RecommendationReason.RETRY)
+        }
+    }
+
+    private companion object {
+        const val SEEDS_TO_TRY = 20
+    }
 }
