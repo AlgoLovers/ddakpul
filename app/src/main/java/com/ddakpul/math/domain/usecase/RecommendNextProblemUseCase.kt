@@ -178,8 +178,7 @@ class RecommendNextProblemUseCase
         }
 
         // 판정에 쓸 시도 수 — 평생 시도 중 워밍업을 뺀 만큼(최근 창보다 크면 창 전체).
-        private fun scoredAttemptCount(lifetimeAttemptCount: Int): Int =
-            (lifetimeAttemptCount - RecommendationRules.WARMUP_PROBLEMS).coerceAtLeast(0)
+        private fun scoredAttemptCount(lifetimeAttemptCount: Int): Int = (lifetimeAttemptCount - RecommendationRules.WARMUP_PROBLEMS).coerceAtLeast(0)
 
         private data class Decision(
             val difficulty: Int,

@@ -3,13 +3,16 @@ package com.ddakpul.math.presentation.settings
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ddakpul.math.domain.model.ReminderSettings
 import com.ddakpul.math.domain.model.SessionGoals
 import com.ddakpul.math.domain.usecase.BuildExclusionReportUseCase
 import com.ddakpul.math.domain.usecase.ObserveDailyGoalUseCase
 import com.ddakpul.math.domain.usecase.ObserveExcludedCountUseCase
+import com.ddakpul.math.domain.usecase.ObserveReminderSettingsUseCase
 import com.ddakpul.math.domain.usecase.ObserveUnlockAllLevelsUseCase
 import com.ddakpul.math.domain.usecase.ResetProgressUseCase
 import com.ddakpul.math.domain.usecase.SetDailyGoalUseCase
+import com.ddakpul.math.domain.usecase.SetStudyReminderUseCase
 import com.ddakpul.math.domain.usecase.SetUnlockAllLevelsUseCase
 import com.ddakpul.math.presentation.common.SpeechSettings
 import com.ddakpul.math.presentation.common.tts.DownloadState
@@ -33,6 +36,8 @@ data class SettingsUiState(
     val excludedCount: Int = 0,
     /** 상위 난이도(기본 상한 위) 열기 스위치 상태. */
     val unlockAllLevels: Boolean = false,
+    /** 학습 알림 켜짐 여부와 시각. */
+    val reminder: ReminderSettings = ReminderSettings(),
 )
 
 @HiltViewModel
@@ -42,6 +47,8 @@ class SettingsViewModel
         observeDailyGoal: ObserveDailyGoalUseCase,
         observeExcludedCount: ObserveExcludedCountUseCase,
         observeUnlockAllLevels: ObserveUnlockAllLevelsUseCase,
+        observeReminderSettings: ObserveReminderSettingsUseCase,
+        private val setStudyReminder: SetStudyReminderUseCase,
         private val setDailyGoal: SetDailyGoalUseCase,
         private val setUnlockAllLevels: SetUnlockAllLevelsUseCase,
         private val resetProgress: ResetProgressUseCase,
@@ -82,11 +89,17 @@ class SettingsViewModel
         }
 
         val uiState: StateFlow<SettingsUiState> =
-            combine(observeDailyGoal(), observeExcludedCount(), observeUnlockAllLevels()) { goal, excluded, unlockAll ->
+            combine(
+                observeDailyGoal(),
+                observeExcludedCount(),
+                observeUnlockAllLevels(),
+                observeReminderSettings(),
+            ) { goal, excluded, unlockAll, reminder ->
                 SettingsUiState(
                     dailyGoal = goal,
                     excludedCount = excluded,
                     unlockAllLevels = unlockAll,
+                    reminder = reminder,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -104,6 +117,13 @@ class SettingsViewModel
 
         fun setUnlockAllLevels(enabled: Boolean) {
             viewModelScope.launch { setUnlockAllLevels.invoke(enabled) }
+        }
+
+        fun setReminder(
+            enabled: Boolean,
+            minuteOfDay: Int,
+        ) {
+            viewModelScope.launch { setStudyReminder(enabled = enabled, minuteOfDay = minuteOfDay) }
         }
 
         fun resetProgress() {

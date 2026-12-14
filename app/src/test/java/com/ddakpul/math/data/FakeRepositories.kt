@@ -7,12 +7,15 @@ import com.ddakpul.math.domain.model.LearnerState
 import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.ProblemGroup
+import com.ddakpul.math.domain.model.ReminderSettings
 import com.ddakpul.math.domain.model.SessionGoals
 import com.ddakpul.math.domain.model.SolutionVideo
 import com.ddakpul.math.domain.repository.LearnerPreferencesRepository
 import com.ddakpul.math.domain.repository.LearnerRepository
 import com.ddakpul.math.domain.repository.ProblemFeedbackRepository
 import com.ddakpul.math.domain.repository.ProblemRepository
+import com.ddakpul.math.domain.repository.ReminderScheduler
+import com.ddakpul.math.domain.repository.ReminderSettingsRepository
 import com.ddakpul.math.domain.repository.SolutionVideoRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -124,5 +127,35 @@ class FakeLearnerPreferencesRepository(
 
     override suspend fun setUnlockAllLevels(enabled: Boolean) {
         unlockAll.value = enabled
+    }
+}
+
+class FakeReminderSettingsRepository(
+    initial: ReminderSettings = ReminderSettings(),
+) : ReminderSettingsRepository {
+    private val settings = MutableStateFlow(initial)
+
+    val current: ReminderSettings get() = settings.value
+
+    override fun observe(): Flow<ReminderSettings> = settings.asStateFlow()
+
+    override suspend fun get(): ReminderSettings = settings.value
+
+    override suspend fun save(settings: ReminderSettings) {
+        this.settings.value = settings
+    }
+}
+
+/** 예약 시각만 기록하는 가짜 스케줄러 — null이면 예약 없음(취소됨). */
+class FakeReminderScheduler : ReminderScheduler {
+    var scheduledAt: Long? = null
+        private set
+
+    override fun scheduleAt(triggerAtMillis: Long) {
+        scheduledAt = triggerAtMillis
+    }
+
+    override fun cancel() {
+        scheduledAt = null
     }
 }

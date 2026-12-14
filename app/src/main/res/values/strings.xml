@@ -394,4 +394,30 @@
     <string name="home_skill_progress_a11y">%1$d문제 풀었어요</string>
     <string name="report_empty_cta">첫 문제 풀어보기</string>
     <string name="result_goal_reached">오늘 목표를 다 채웠어요! 끝까지 해낸 게 멋져요.</string>
+    <!-- 학습 알림 -->
+    <string name="reminder_channel_name">학습 알림</string>
+    <string name="reminder_channel_desc">정한 시각에 하루 한 번, 오늘의 수학을 알려 드려요.</string>
+    <string-array name="reminder_start_titles">
+        <item>오늘의 수학 한 판, 시작해 볼까요?</item>
+        <item>딱풀 문제가 기다리고 있어요.</item>
+        <item>10분이면 오늘 목표를 채울 수 있어요.</item>
+        <item>틀려도 괜찮아요. 생각하는 만큼 자라요.</item>
+        <item>어제보다 한 문제 더 생각해 봐요.</item>
+    </string-array>
+    <string name="reminder_start_body">오늘 목표 %1$d문제</string>
+    <string name="reminder_continue_title">오늘 목표까지 %1$d문제 남았어요</string>
+    <string-array name="reminder_continue_bodies">
+        <item>아까 하던 데서 이어서 풀어요.</item>
+        <item>조금만 더 하면 오늘 목표 완성이에요.</item>
+        <item>남은 문제도 차근차근 풀어 봐요.</item>
+    </string-array>
+    <string name="settings_reminder_title">학습 알림</string>
+    <string name="settings_reminder_desc">정한 시각에 하루 한 번 알려 드려요. 오늘 목표를 채운 날은 울리지 않아요.</string>
+    <string name="settings_reminder_time">알림 시각</string>
+    <string name="settings_reminder_blocked">휴대폰 설정에서 딱풀 알림이 꺼져 있어요.</string>
+    <string name="settings_reminder_open_system">알림 설정 열기</string>
+    <string name="home_reminder_prompt_title">매일 같은 시간에 알려 드릴까요?</string>
+    <string name="home_reminder_prompt_body">정한 시각에 하루 한 번만 알려 드려요. 오늘 목표를 채우면 울리지 않아요. 시각은 설정에서 바꿀 수 있어요.</string>
+    <string name="home_reminder_prompt_accept">저녁 7시에 알림 받기</string>
+    <string name="home_reminder_prompt_dismiss">괜찮아요</string>
 </resources>

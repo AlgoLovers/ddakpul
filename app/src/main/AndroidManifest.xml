@@ -8,6 +8,14 @@
     -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!--
+      학습 알림(기본 꺼짐, 부모가 켬): 하루 한 번 정한 시각에 기기 안에서 알림을 띄운다.
+      서버·푸시 서비스는 쓰지 않는다. 재부팅하면 예약이 지워지므로 부팅 완료 때 다시 예약한다.
+      정확한 알람 권한은 쓰지 않는다 — 몇 분 늦어도 되는 알림이라 일반 예약(setWindow)으로 충분하다.
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".DdakPulApplication"
         android:allowBackup="true"
@@ -31,6 +39,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".core.notification.StudyReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
