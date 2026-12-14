@@ -3,6 +3,7 @@ package com.ddakpul.math.domain.model
 /** 추천이 내려진 근거. 각 값이 CLAUDE.md 추천 규칙과 1:1로 대응하며, 테스트로 검증한다. */
 enum class RecommendationReason {
     START, // 첫 문제(기록 없음)
+    WARMUP, // 규칙0: 평생 첫 몇 문제는 시작 난이도보다 한 칸 쉽게 — 첫날 성공 경험
     ADVANCED, // 규칙1: 연속 정답 → 난이도 상승
     RETREATED, // 규칙2: 연속 오답 → 난이도 하강
     STAY, // 규칙3: 혼조 → 같은 난이도 유지

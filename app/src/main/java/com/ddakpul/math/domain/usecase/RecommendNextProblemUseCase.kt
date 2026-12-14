@@ -29,12 +29,22 @@ object RecommendationRules {
      * 신규 60~70% + 복습 30~40% 배합 권고(간격 반복·인터리빙 연구)와 일치.
      */
     const val REVIEW_SLOT_EVERY = 3
+
+    /**
+     * 규칙0(워밍업): 평생 첫 몇 문제는 고른 시작 난이도보다 한 칸 쉽게 낸다.
+     * 정답률을 높게 맞춘 조건의 아이가 더 많이 풀고 더 많이 늘었고(Jansen et al. 2013, 초3~6 207명),
+     * 쉬울수록 오래 머물지만 계속 쉬우면 학습이 느려진다(Lomas et al. 2013) — 그래서 첫 세션 초반에만 쓴다.
+     */
+    const val WARMUP_PROBLEMS = 3
 }
 
 /**
  * 다음에 낼 문제를 순수 규칙으로 결정한다(런타임 AI 호출 0원, 온디바이스 완결).
  *
  * 규칙(우선순위 순):
+ * 0. 규칙0(워밍업): 평생 푼 문제가 [RecommendationRules.WARMUP_PROBLEMS]개 미만이면 시작 난이도 −1에서 낸다
+ *    ([RecommendationReason.WARMUP]). 이 추천은 저장된 현재 난이도를 바꾸지 않고, 워밍업 시도는
+ *    이후 승급·강등·정체 판정에 세지 않는다 — 워밍업이 끝나면 고른 시작 난이도에서 정상 규칙이 돈다.
  * 1. 기록 없음 → 현재 난이도에서 시작([RecommendationReason.START]).
  * 2. 규칙4(정체): 현재 난이도에서 누적 오답 ≥ [RecommendationRules.STAGNATION_WRONG]이고
  *    **직전 시도가 오답**일 때 → 난이도 −1 + 대표문제 해설 제공([RecommendationReason.REMEDIATION]).
@@ -62,6 +72,7 @@ class RecommendNextProblemUseCase
             reviewDueGroupIds: List<String> = emptyList(),
             todaySolved: Int = 0,
             todayProblemIds: List<String> = emptyList(),
+            lifetimeAttemptCount: Int = Int.MAX_VALUE,
         ): Recommendation? {
             if (groups.isEmpty()) return null
             val problemsById = groups.problemsById()
@@ -73,15 +84,23 @@ class RecommendNextProblemUseCase
                     .mapNotNull { problemsById[it]?.area }
                     .groupingBy { it }
                     .eachCount()
-            val decision = decideDifficulty(state, problemsById)
+            // 워밍업 시도는 판정에서 뺀다(최근 창의 앞쪽 = 평생 첫 시도들).
+            val scoredState =
+                state.copy(recentAttempts = state.recentAttempts.takeLast(scoredAttemptCount(lifetimeAttemptCount)))
+            val decision =
+                if (lifetimeAttemptCount < RecommendationRules.WARMUP_PROBLEMS) {
+                    Decision(Difficulty.clamp(state.currentDifficulty - 1), RecommendationReason.WARMUP)
+                } else {
+                    decideDifficulty(scoredState, problemsById)
+                }
 
-            if (decision.reason != RecommendationReason.REMEDIATION) {
+            if (decision.reason != RecommendationReason.REMEDIATION && decision.reason != RecommendationReason.WARMUP) {
                 recommendReview(state, groups, reviewDueGroupIds, todaySolved, solvedToday, random)
                     ?.let { return it }
             }
 
             if (decision.reason == RecommendationReason.STAY) {
-                recommendRetry(state, groups, decision.difficulty, solvedToday, random)
+                recommendRetry(scoredState, groups, decision.difficulty, solvedToday, random)
                     ?.let { return it }
             }
 
@@ -157,6 +176,10 @@ class RecommendNextProblemUseCase
                 showExplanation = false,
             )
         }
+
+        // 판정에 쓸 시도 수 — 평생 시도 중 워밍업을 뺀 만큼(최근 창보다 크면 창 전체).
+        private fun scoredAttemptCount(lifetimeAttemptCount: Int): Int =
+            (lifetimeAttemptCount - RecommendationRules.WARMUP_PROBLEMS).coerceAtLeast(0)
 
         private data class Decision(
             val difficulty: Int,
