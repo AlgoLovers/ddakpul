@@ -67,8 +67,15 @@ private const val DIFFICULTY_BAND = 1
  * 순수 선택 로직 — 단위 테스트로 검증한다.
  *
  * 1. [WorksheetSource.WRONG_FIRST]면 최근 오답 문제(최신 우선, 중복 제거)를 먼저 담는다.
- * 2. 나머지는 현재 난이도 ±[DIFFICULTY_BAND] 범위에서, 최근에 풀지 않은 문제를 우선으로 랜덤 선발.
- * 3. 마지막으로 같은 그룹(유사 유형)이 연속하지 않도록 섞는다 — 블록 연습 대신
+ * 2. 나머지는 현재 난이도 ±[DIFFICULTY_BAND] 범위에서 고른다. 고르는 순서(앞 단계가 모자랄 때만 다음 단계):
+ *    (a) 최근에 안 푼 문제 · 아직 안 쓴 유형(그룹) — 한 유형에서 하나씩
+ *    (b) 최근에 안 푼 문제 · 이미 쓴 유형
+ *    (c) 최근에 푼 문제 · 아직 안 쓴 유형
+ *    (d) 최근에 푼 문제 · 이미 쓴 유형
+ *    생성 문항은 한 그룹이 "같은 틀에 숫자·이름만 바꾼" 형제라서, 한 장에 같은 그룹이 여러 개 실리면
+ *    아이에게는 같은 문제가 반복된 것으로 보인다(2026-12 제보). 그래서 유형이 남아 있는 한 그룹당 하나만 싣는다.
+ * 3. 어느 단계에서든 내용이 같은 문제([contentKey])는 한 장에 두 번 싣지 않는다 — id가 달라도 마찬가지.
+ * 4. 쉬움→어려움 순으로 놓되, 같은 난이도 안에서는 같은 그룹이 연속하지 않도록 섞는다 — 블록 연습 대신
  *    인터리빙이 장기 기억에 유리하다(Rohrer 2020).
  */
 internal fun selectWorksheetProblems(
@@ -85,33 +92,80 @@ internal fun selectWorksheetProblems(
             // 인쇄하면 풀 수 없는 문항이 되고, 정답지 생성은 인덱스 −1로 크래시한다(2026-08 QA).
             .filterNot { it.isDissection }
             .filter { spec.area == null || it.area == spec.area }
+            .distinctBy { it.id }
     if (all.isEmpty() || spec.count <= 0) return emptyList()
     val byId = all.associateBy { it.id }
 
-    val selected = mutableListOf<Problem>()
+    val picker = WorksheetPicker(spec.count)
     if (spec.source == WorksheetSource.WRONG_FIRST) {
-        val wrongIdsLatestFirst =
-            recentAttempts
-                .filter { !it.isCorrect }
-                .map { it.problemId }
-                .reversed()
-                .distinct()
-        wrongIdsLatestFirst
+        recentAttempts
+            .filter { !it.isCorrect }
+            .map { it.problemId }
+            .reversed()
+            .distinct()
             .mapNotNull { byId[it] }
-            .take(spec.count)
-            .forEach { selected.add(it) }
+            .forEach { picker.add(it, allowUsedGroup = true) }
     }
 
     val solvedRecently = recentAttempts.mapTo(mutableSetOf()) { it.problemId }
-    val selectedIds = selected.mapTo(mutableSetOf()) { it.id }
-    val remaining = all.filter { it.id !in selectedIds }
+    val remaining = all.filter { !picker.contains(it) }
     val band = remaining.filter { abs(it.difficulty - currentDifficulty) <= DIFFICULTY_BAND }
     val pool = band.ifEmpty { remaining }
     val (fresh, seen) = pool.partition { it.id !in solvedRecently }
-    selected += (fresh.shuffled(random) + seen.shuffled(random)).take(spec.count - selected.size)
+    val freshShuffled = fresh.shuffled(random)
+    val seenShuffled = seen.shuffled(random)
+    // (a)~(d) 순서 — 2번 KDoc 참고. 앞 단계에서 다 채우면 뒤 단계는 아무것도 더하지 않는다.
+    val passes =
+        listOf(
+            freshShuffled to false,
+            freshShuffled to true,
+            seenShuffled to false,
+            seenShuffled to true,
+        )
+    passes.forEach { (candidates, allowUsedGroup) ->
+        candidates.forEach { picker.add(it, allowUsedGroup) }
+    }
 
-    return interleaveByGroup(selected, random)
+    return orderForWorksheet(picker.selected, random)
 }
+
+/** 학습지에 담을 문제를 모은다. 개수 상한·내용 중복·유형(그룹) 사용 여부를 한곳에서 지킨다. */
+private class WorksheetPicker(
+    private val capacity: Int,
+) {
+    val selected = mutableListOf<Problem>()
+    private val ids = mutableSetOf<String>()
+    private val contentKeys = mutableSetOf<ProblemContentKey>()
+    private val groupIds = mutableSetOf<String>()
+
+    fun contains(problem: Problem): Boolean = problem.id in ids || problem.contentKey() in contentKeys
+
+    fun add(
+        problem: Problem,
+        allowUsedGroup: Boolean,
+    ) {
+        if (selected.size >= capacity || contains(problem)) return
+        if (!allowUsedGroup && problem.groupId in groupIds) return
+        selected += problem
+        ids += problem.id
+        contentKeys += problem.contentKey()
+        groupIds += problem.groupId
+    }
+}
+
+/**
+ * 인쇄 순서: 쉬움→어려움. 같은 난이도 안에서는 같은 그룹이 연속하지 않게 섞는다.
+ * (예전에는 화면에서 난이도로 다시 정렬해 인터리빙이 깨지고, 같은 그룹 형제 문항이 나란히 붙었다.)
+ */
+private fun orderForWorksheet(
+    problems: List<Problem>,
+    random: Random,
+): List<Problem> =
+    problems
+        .groupBy { it.difficulty }
+        .toSortedMap()
+        .values
+        .flatMap { interleaveByGroup(it, random) }
 
 /** 같은 그룹이 연속하지 않도록 그리디하게 배치한다(불가능하면 그대로 잇는다). */
 private fun interleaveByGroup(
