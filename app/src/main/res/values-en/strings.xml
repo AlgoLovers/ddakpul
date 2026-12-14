@@ -424,4 +424,32 @@
     <string name="home_reminder_prompt_body">Just once a day at the time you choose, and none once today\'s goal is done. You can change the time in Settings.</string>
     <string name="home_reminder_prompt_accept">Remind me at 7 PM</string>
     <string name="home_reminder_prompt_dismiss">No thanks</string>
+    <!-- Report · question to talk about + share summary -->
+    <string name="report_talk_title">A question to talk about this week</string>
+    <string name="report_talk_hint">Asking \'How did you think about it?\' matters more than getting the right answer.</string>
+    <string name="report_share_button">Share summary</string>
+    <string name="report_share_chooser">Share this week\'s summary</string>
+    <string name="share_summary_header">[DdakPul] This week in math</string>
+    <string name="share_summary_talk_label">A question to talk about</string>
+    <string name="share_summary_footer">DdakPul · daily elementary math practice (free)\nhttps://play.google.com/store/apps/details?id=com.ddakpul.math</string>
+    <string-array name="talk_number_operation">
+        <item>If one snack costs $1.50, how much are two? Can you tell me how you worked it out?</item>
+        <item>How many spoons do you think we have at home? Guess first, then let\'s count together.</item>
+        <item>What was the most fun calculation you did today? Can you show me?</item>
+    </string-array>
+    <string-array name="talk_change_relation">
+        <item>What comes after 2, 4, 6, 8? How did you find the pattern?</item>
+        <item>If you save 50 cents every week, how much will you have in a month?</item>
+        <item>Can we find a repeating pattern at home? Wallpaper, tiles or clothes all count.</item>
+    </string-array>
+    <string-array name="talk_shape_measurement">
+        <item>Can you find a triangle, a rectangle and a circle in this room?</item>
+        <item>How many hand spans long is the table? Let\'s compare with mine.</item>
+        <item>Look at the clock. What time will it be in 30 minutes?</item>
+    </string-array>
+    <string-array name="talk_data_possibility">
+        <item>Shall we ask the family their favorite fruit and make a table?</item>
+        <item>If we flip a coin 10 times, how many heads will we get? Guess, then try it.</item>
+        <item>Count this week\'s weather as sunny, cloudy or rainy. Which was most common?</item>
+    </string-array>
 </resources>

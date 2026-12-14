@@ -71,6 +71,7 @@ import com.ddakpul.math.domain.model.LearningStats
 import com.ddakpul.math.domain.model.MasteryCell
 import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.NextStep
+import com.ddakpul.math.domain.model.ParentTalk
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.ReportInsight
 import com.ddakpul.math.domain.model.WeeklySummary
@@ -136,6 +137,7 @@ fun ReportScreen(
         insights = uiState.report.insights,
         weeklySummary = uiState.report.weeklySummary,
         masteryGrid = uiState.report.masteryGrid,
+        parentTalk = uiState.report.parentTalk,
         nextStep = uiState.nextStep,
         onPrintClick = onPrintClick,
         onStartSolving = onStartSolving,
@@ -151,6 +153,7 @@ private fun ReportContent(
     insights: List<ReportInsight>,
     weeklySummary: WeeklySummary?,
     masteryGrid: List<MasteryCell>,
+    parentTalk: ParentTalk?,
     nextStep: NextStep?,
     onPrintClick: () -> Unit,
     onStartSolving: () -> Unit,
@@ -213,6 +216,9 @@ private fun ReportContent(
             }
 
             NarrativeSections(weeklySummary = weeklySummary, insights = insights)
+
+            // 이번 주 아이와 나눠 볼 질문 + 가족에게 요약 보내기(부모 확인 뒤).
+            parentTalk?.let { ParentTalkCard(talk = it, summary = weeklySummary) }
 
             // 오답 노트 — 최근 틀린 문제 + 풀이. 무료 포함 모두에게(오답 복습은 학습의 핵심).
             if (stats.recentMistakes.isNotEmpty()) {
@@ -631,27 +637,9 @@ private fun NarrativeSections(
     }
 }
 
-/** 주간 요약을 자연스러운 한 문단으로 조립한다. */
+/** 주간 요약 문단 — 공유 문구와 같은 조립 함수를 쓴다. */
 @Composable
-private fun WeeklySummary.toParagraph(): String {
-    if (solved == 0) return stringResource(R.string.weekly_none)
-    return buildString {
-        append(stringResource(R.string.weekly_base, studyDays, solved, accuracyPercent))
-        deltaPercentPoint?.let { delta ->
-            if (delta > 0) {
-                append(' ')
-                append(stringResource(R.string.weekly_delta_up, delta))
-            } else if (delta < 0) {
-                append(' ')
-                append(stringResource(R.string.weekly_delta_down, -delta))
-            }
-        }
-        weakConcept?.let { concept ->
-            append(' ')
-            append(stringResource(R.string.weekly_weak, concept))
-        }
-    }
-}
+private fun WeeklySummary.toParagraph(): String = paragraph(LocalContext.current)
 
 @Composable
 private fun ReportInsight.toText(): String =

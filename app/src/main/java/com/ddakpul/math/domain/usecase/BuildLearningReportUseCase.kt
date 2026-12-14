@@ -7,6 +7,7 @@ import com.ddakpul.math.domain.model.LearningReport
 import com.ddakpul.math.domain.model.LearningStats
 import com.ddakpul.math.domain.model.MasteryCell
 import com.ddakpul.math.domain.model.MathArea
+import com.ddakpul.math.domain.model.ParentTalk
 import com.ddakpul.math.domain.model.ReportInsight
 import com.ddakpul.math.domain.model.WeeklySummary
 import javax.inject.Inject
@@ -30,7 +31,26 @@ class BuildLearningReportUseCase
                 insights = buildInsights(stats, dailyGoal),
                 weeklySummary = buildWeeklySummary(stats, today),
                 masteryGrid = buildMasteryGrid(stats),
+                parentTalk = buildParentTalk(stats, today),
             )
+
+        /**
+         * 대화 주제 영역: 보강이 필요한 개념이 있으면 그 영역(생활 속 질문으로 부담 없이 다시 만나게),
+         * 없으면 가장 많이 푼 영역(아이가 자신 있게 말할 수 있게), 기록이 없으면 수와 연산.
+         */
+        private fun buildParentTalk(
+            stats: LearningStats,
+            today: Long,
+        ): ParentTalk {
+            val area =
+                stats.weakestConcept()?.area
+                    ?: stats.areaStats
+                        .filter { it.solved > 0 }
+                        .maxByOrNull { it.solved }
+                        ?.area
+                    ?: MathArea.NUMBER_OPERATION
+            return ParentTalk(area = area, week = Math.floorDiv(today, DAYS_PER_WEEK))
+        }
 
         /** 최근 [WINDOW_DAYS]일을 빈 날 포함해 채운다 — 차트의 x축이 끊기지 않게. */
         private fun buildDayCells(
