@@ -84,14 +84,16 @@
     <string name="onboarding_goal_title">How many problems a day?</string>
     <string name="onboarding_goal_subtitle">You can change this anytime in Settings.</string>
     <string name="onboarding_goal_chip">%1$d</string>
-    <string name="onboarding_level_title">Pick a starting point that fits</string>
-    <string name="onboarding_level_subtitle">It adjusts to your level as you go.</string>
-    <string name="onboarding_level_easy_title">I\'m new</string>
-    <string name="onboarding_level_easy_body">Start from the basics, step by step.</string>
-    <string name="onboarding_level_mid_title">I\'ve done some</string>
-    <string name="onboarding_level_mid_body">Start at a comfortable level.</string>
-    <string name="onboarding_level_hard_title">I\'m confident</string>
-    <string name="onboarding_level_hard_body">Start with challenging problems.</string>
+    <string name="onboarding_level_title">What grade are you in?</string>
+    <string name="onboarding_level_subtitle">This only sets the starting point. It adjusts to your level as you go.</string>
+    <string name="onboarding_grade_1_2_title">Grades 1–2</string>
+    <string name="onboarding_grade_1_2_body">Start with easy problems, step by step.</string>
+    <string name="onboarding_grade_3_4_title">Grades 3–4</string>
+    <string name="onboarding_grade_3_4_body">Start at a comfortable level.</string>
+    <string name="onboarding_grade_5_6_title">Grades 5–6</string>
+    <string name="onboarding_grade_5_6_body">Start with problems that take more thinking.</string>
+    <string name="onboarding_grade_teen_title">Middle school or older</string>
+    <string name="onboarding_grade_teen_body">Start with challenging problems.</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Get started</string>
@@ -396,4 +398,58 @@
     <string name="home_skill_progress_a11y">%1$d problems solved</string>
     <string name="report_empty_cta">Solve your first problem</string>
     <string name="result_goal_reached">You hit today\'s goal! Nice job sticking with it.</string>
+    <!-- Study reminder -->
+    <string name="reminder_channel_name">Study reminder</string>
+    <string name="reminder_channel_desc">Once a day at the time you choose, a nudge for today\'s math.</string>
+    <string-array name="reminder_start_titles">
+        <item>Ready for today\'s math?</item>
+        <item>Your DdakPul problems are waiting.</item>
+        <item>Ten minutes is enough for today\'s goal.</item>
+        <item>Mistakes are fine. Thinking is how you grow.</item>
+        <item>Think through one more problem than yesterday.</item>
+    </string-array>
+    <string name="reminder_start_body">Today\'s goal: %1$d problems</string>
+    <string name="reminder_continue_title">%1$d more to reach today\'s goal</string>
+    <string-array name="reminder_continue_bodies">
+        <item>Pick up where you left off.</item>
+        <item>Just a little more to finish today\'s goal.</item>
+        <item>Take the rest one step at a time.</item>
+    </string-array>
+    <string name="settings_reminder_title">Study reminder</string>
+    <string name="settings_reminder_desc">Once a day at the time you choose. It stays quiet on days the goal is already done.</string>
+    <string name="settings_reminder_time">Reminder time</string>
+    <string name="settings_reminder_blocked">DdakPul notifications are turned off in your phone settings.</string>
+    <string name="settings_reminder_open_system">Open notification settings</string>
+    <string name="home_reminder_prompt_title">Want a reminder at the same time every day?</string>
+    <string name="home_reminder_prompt_body">Just once a day at the time you choose, and none once today\'s goal is done. You can change the time in Settings.</string>
+    <string name="home_reminder_prompt_accept">Remind me at 7 PM</string>
+    <string name="home_reminder_prompt_dismiss">No thanks</string>
+    <!-- Report · question to talk about + share summary -->
+    <string name="report_talk_title">A question to talk about this week</string>
+    <string name="report_talk_hint">Asking \'How did you think about it?\' matters more than getting the right answer.</string>
+    <string name="report_share_button">Share summary</string>
+    <string name="report_share_chooser">Share this week\'s summary</string>
+    <string name="share_summary_header">[DdakPul] This week in math</string>
+    <string name="share_summary_talk_label">A question to talk about</string>
+    <string name="share_summary_footer">DdakPul · daily elementary math practice (free)\nhttps://play.google.com/store/apps/details?id=com.ddakpul.math</string>
+    <string-array name="talk_number_operation">
+        <item>If one snack costs $1.50, how much are two? Can you tell me how you worked it out?</item>
+        <item>How many spoons do you think we have at home? Guess first, then let\'s count together.</item>
+        <item>What was the most fun calculation you did today? Can you show me?</item>
+    </string-array>
+    <string-array name="talk_change_relation">
+        <item>What comes after 2, 4, 6, 8? How did you find the pattern?</item>
+        <item>If you save 50 cents every week, how much will you have in a month?</item>
+        <item>Can we find a repeating pattern at home? Wallpaper, tiles or clothes all count.</item>
+    </string-array>
+    <string-array name="talk_shape_measurement">
+        <item>Can you find a triangle, a rectangle and a circle in this room?</item>
+        <item>How many hand spans long is the table? Let\'s compare with mine.</item>
+        <item>Look at the clock. What time will it be in 30 minutes?</item>
+    </string-array>
+    <string-array name="talk_data_possibility">
+        <item>Shall we ask the family their favorite fruit and make a table?</item>
+        <item>If we flip a coin 10 times, how many heads will we get? Guess, then try it.</item>
+        <item>Count this week\'s weather as sunny, cloudy or rainy. Which was most common?</item>
+    </string-array>
 </resources>

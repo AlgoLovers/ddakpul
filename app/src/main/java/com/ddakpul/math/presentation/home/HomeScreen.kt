@@ -20,12 +20,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,6 +37,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +57,7 @@ import com.ddakpul.math.domain.model.LearningStats
 import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.presentation.common.areaColor
 import com.ddakpul.math.presentation.common.labelRes
+import com.ddakpul.math.presentation.common.rememberNotificationPermissionRequest
 
 @Composable
 fun HomeScreen(
@@ -62,12 +66,21 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // 알림을 받겠다고 해도 안드로이드 13+에서 권한을 거절하면 켜지 않고 안내만 닫는다(다시 조르지 않는다).
+    val requestPermission =
+        rememberNotificationPermissionRequest { granted ->
+            if (granted) viewModel.acceptReminderPrompt() else viewModel.dismissReminderPrompt()
+        }
     HomeContent(
         stats = uiState.stats,
         dailyGoal = uiState.dailyGoal,
         reviewDueCount = uiState.reviewDueCount,
         onStartLearning = onStartLearning,
         modifier = modifier,
+        showReminderPrompt = uiState.showReminderPrompt,
+        onAcceptReminder = { requestPermission(context) },
+        onDismissReminder = viewModel::dismissReminderPrompt,
     )
 }
 
@@ -82,6 +95,9 @@ private fun HomeContent(
     reviewDueCount: Int,
     onStartLearning: () -> Unit,
     modifier: Modifier = Modifier,
+    showReminderPrompt: Boolean = false,
+    onAcceptReminder: () -> Unit = {},
+    onDismissReminder: () -> Unit = {},
 ) {
     Column(
         // 태블릿(>560dp)에서 폭 제한된 카드들이 왼쪽으로 쏠리지 않도록 가운데 정렬
@@ -116,10 +132,56 @@ private fun HomeContent(
             )
         }
 
+        if (showReminderPrompt) {
+            ReminderPromptCard(
+                onAccept = onAcceptReminder,
+                onDismiss = onDismissReminder,
+                modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxWidth(),
+            )
+        }
+
         SkillMapCard(
             stats = stats,
             modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxWidth(),
         )
+    }
+}
+
+/**
+ * "매일 같은 시간에 알려 드릴까요?" — 첫 성공(워밍업) 뒤 한 번만 묻는다. 부모가 함께 읽을 수 있게
+ * 하루 한 번·목표 채우면 안 울림·설정에서 시각 변경을 한 카드에 담는다.
+ */
+@Composable
+private fun ReminderPromptCard(
+    onAccept: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.home_reminder_prompt_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                text = stringResource(R.string.home_reminder_prompt_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onAccept) { Text(stringResource(R.string.home_reminder_prompt_accept)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.home_reminder_prompt_dismiss)) }
+            }
+        }
     }
 }
 

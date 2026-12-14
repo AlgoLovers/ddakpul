@@ -4,6 +4,7 @@ import com.ddakpul.math.domain.common.AppError
 import com.ddakpul.math.domain.common.AppResult
 import com.ddakpul.math.domain.model.Difficulty
 import com.ddakpul.math.domain.model.Recommendation
+import com.ddakpul.math.domain.model.RecommendationReason
 import com.ddakpul.math.domain.repository.LearnerPreferencesRepository
 import com.ddakpul.math.domain.repository.LearnerRepository
 import javax.inject.Inject
@@ -65,6 +66,7 @@ class GetNextProblemUseCase
                     reviewDueGroupIds = reviewQueue,
                     todaySolved = todaySolved,
                     todayProblemIds = todayProblemIds,
+                    lifetimeAttemptCount = allAttempts.size,
                 ) ?: return AppResult.Failure(AppError.NoProblemAvailable)
 
             // '상위 난이도 열기'가 꺼져 있으면 추천 난이도를 기본 상한으로 고정한다(그 위 문제는 애초에 걸러졌다).
@@ -75,7 +77,9 @@ class GetNextProblemUseCase
                     minOf(recommendation.targetDifficulty, Difficulty.DEFAULT_OPEN_MAX)
                 }
 
-            if (effectiveDifficulty != state.currentDifficulty) {
+            // 워밍업은 한 칸 쉽게 '빌려' 낼 뿐 — 고른 시작 난이도를 덮어쓰지 않는다.
+            val isWarmup = recommendation.reason == RecommendationReason.WARMUP
+            if (!isWarmup && effectiveDifficulty != state.currentDifficulty) {
                 learnerRepository.setCurrentDifficulty(effectiveDifficulty)
             }
             return AppResult.Success(

@@ -12,6 +12,8 @@ title: 딱풀 개인정보처리방침
 - 광고 및 제3자 분석(애널리틱스) 도구를 사용하지 않습니다.
 - 핵심 기능(문제 풀이·채점·추천·리포트)은 인터넷 연결 없이 동작합니다.
   인터넷은 이용자가 원할 때 **고품질 읽어주기 음성 모델과 해설 영상을 내려받을 때만** 사용됩니다. 이 파일들은 제3자 호스팅(예: GitHub, Hugging Face)에서 받아 오며, 모든 웹 요청과 마찬가지로 파일을 전달하기 위해 이용자의 IP 주소가 해당 서버에 전달됩니다. 딱풀은 이 과정에서 어떤 개인정보나 학습 기록도 함께 보내지 않습니다.
+- 학습 알림(선택)은 기기 안에서만 예약·표시됩니다. 알림을 위해 어떤 정보도 외부로 보내지 않으며, 설정에서 언제든 끌 수 있습니다.
+- 학습 리포트의 "가족에게 보내기"는 이용자가 직접 누를 때만 동작합니다. 화면에 보이는 요약 문장을 휴대폰의 공유 창으로 넘길 뿐이며, 받을 앱과 사람은 이용자가 고르고 딱풀은 그 내용을 따로 보관하거나 전송하지 않습니다.
 - 만 14세 미만 아동의 개인정보를 수집하지 않습니다(개인정보보호법 준수).
 
 앱 안의 모든 데이터는 이용자가 직접 삭제할 수 있습니다: **설정 → 학습 기록 초기화**,
@@ -28,6 +30,8 @@ DdakPul collects **no personal information whatsoever.**
 - All learning records (problems solved, correctness, time, reports) stay on the user's device and are never transmitted anywhere. DdakPul does not run any server that collects user data.
 - No ads. No third-party analytics.
 - Core features work fully offline. The internet is used **only when the user chooses to download** an optional high-quality text-to-speech voice model or a solution video. These files are fetched from third-party hosts (e.g. GitHub, Hugging Face); as with any web request, the user's IP address is sent to that host in order to deliver the file. DdakPul sends no personal information or learning records in this process.
+- Study reminders (optional) are scheduled and shown on the device only. Nothing is sent anywhere for them, and they can be turned off in Settings at any time.
+- "Send to family" in the learning report works only when the user taps it. It hands the on-screen summary to the phone's share sheet; the user picks the app and the recipient, and DdakPul neither keeps nor transmits that content itself.
 - We do not collect personal information from children.
 
 Users can delete all data at any time: **Settings → Reset learning history**, or by uninstalling the app.
@@ -35,4 +39,4 @@ Users can delete all data at any time: **Settings → Reset learning history**, 
 ---
 
 문의 / Contact: sangchul0714@gmail.com
-시행일 / Effective date: 2026-07-17
+시행일 / Effective date: 2026-12-14 (이전 / previous: 2026-07-17)

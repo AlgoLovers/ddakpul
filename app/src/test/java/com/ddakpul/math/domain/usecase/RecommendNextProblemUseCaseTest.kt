@@ -368,6 +368,89 @@ class RecommendNextProblemUseCaseTest {
         assertThat(result.problem.id).startsWith("geo")
     }
 
+    // ── 규칙0(워밍업): 평생 첫 몇 문제는 한 칸 쉽게, 판정에서 제외 ──
+
+    @Test
+    fun rule0_brandNewLearner_warmsUpOneLevelEasier() {
+        val result =
+            recommend(state(currentDifficulty = 3), standardGroups(), seededRandom, lifetimeAttemptCount = 0)
+
+        assertThat(result!!.reason).isEqualTo(RecommendationReason.WARMUP)
+        assertThat(result.targetDifficulty).isEqualTo(2)
+        assertThat(result.problem.difficulty).isEqualTo(2)
+    }
+
+    @Test
+    fun rule0_warmupNeverGoesBelowMinimum() {
+        val result =
+            recommend(state(currentDifficulty = Difficulty.MIN), standardGroups(), seededRandom, lifetimeAttemptCount = 0)
+
+        assertThat(result!!.reason).isEqualTo(RecommendationReason.WARMUP)
+        assertThat(result.targetDifficulty).isEqualTo(Difficulty.MIN)
+    }
+
+    @Test
+    fun rule0_warmupLastsExactlyWarmupProblems() {
+        val warmups = List(RecommendationRules.WARMUP_PROBLEMS - 1) { attempt("d2-${it + 1}", true) }
+
+        val stillWarm =
+            recommend(
+                state(currentDifficulty = 3, recentAttempts = warmups),
+                standardGroups(),
+                seededRandom,
+                lifetimeAttemptCount = warmups.size,
+            )
+        val allWarmups = warmups + attempt("d2-3", true)
+        val done =
+            recommend(
+                state(currentDifficulty = 3, recentAttempts = allWarmups),
+                standardGroups(),
+                seededRandom,
+                lifetimeAttemptCount = allWarmups.size,
+            )
+
+        assertThat(stillWarm!!.reason).isEqualTo(RecommendationReason.WARMUP)
+        // 워밍업 3연속 정답이어도 승급하지 않고 고른 시작 난이도(3)에서 정상 출발한다.
+        assertThat(done!!.reason).isEqualTo(RecommendationReason.START)
+        assertThat(done.targetDifficulty).isEqualTo(3)
+    }
+
+    @Test
+    fun rule0_warmupWrongAnswers_doNotTriggerDemotionOrStagnation() {
+        val warmups = List(RecommendationRules.WARMUP_PROBLEMS) { attempt("d3-${it + 1}", false) }
+
+        val result =
+            recommend(
+                state(currentDifficulty = 3, recentAttempts = warmups),
+                standardGroups(),
+                seededRandom,
+                lifetimeAttemptCount = warmups.size,
+            )
+
+        assertThat(result!!.reason).isEqualTo(RecommendationReason.START)
+        assertThat(result.targetDifficulty).isEqualTo(3)
+        assertThat(result.showExplanation).isFalse()
+    }
+
+    @Test
+    fun rule0_afterWarmup_onlyLaterAttemptsCountTowardPromotion() {
+        // 워밍업 3문제(오답) 뒤 정답 2개 → 판정은 뒤의 2개만 보므로 승급.
+        val attempts =
+            List(RecommendationRules.WARMUP_PROBLEMS) { attempt("d2-${it + 1}", false) } +
+                listOf(attempt("d3-1", true), attempt("d3-2", true))
+
+        val result =
+            recommend(
+                state(currentDifficulty = 3, recentAttempts = attempts),
+                standardGroups(),
+                seededRandom,
+                lifetimeAttemptCount = attempts.size,
+            )
+
+        assertThat(result!!.reason).isEqualTo(RecommendationReason.ADVANCED)
+        assertThat(result.targetDifficulty).isEqualTo(4)
+    }
+
     @Test
     fun rule5_twinWithSameContentAsTodaysProblem_isNotServed() {
         // id만 다르고 내용이 똑같은 쌍둥이 문항(생성 뱅크에 실제로 있다)은 오늘 낸 문제와 같은 문제로 본다.

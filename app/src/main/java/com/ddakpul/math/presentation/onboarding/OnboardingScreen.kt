@@ -43,13 +43,25 @@ import com.ddakpul.math.domain.model.SessionGoals
 
 private const val STEP_COUNT = 3
 
-// 온보딩 시작 난이도 선택지 → 실제 난이도 값
-private const val LEVEL_EASY = Difficulty.MIN
-private const val LEVEL_MID = Difficulty.DEFAULT
-private const val LEVEL_HARD = 3
+// 온보딩 학년 선택지 → 시작 난이도. 학년은 '시작점'을 고르는 데만 쓴다 — 문제·추천은 학년 축이 없다.
+// "처음이에요/자신 있어요"처럼 막연한 자기평가보다 부모가 바로 답할 수 있고, 저학년이 난2에서 시작해
+// 첫날부터 연속으로 막히는 일을 줄인다. 첫 몇 문제는 여기서 한 칸 더 쉽게 낸다(추천 규칙0 워밍업).
+private data class GradeOption(
+    val difficulty: Int,
+    val titleRes: Int,
+    val bodyRes: Int,
+)
+
+private val GRADE_OPTIONS =
+    listOf(
+        GradeOption(Difficulty.MIN, R.string.onboarding_grade_1_2_title, R.string.onboarding_grade_1_2_body),
+        GradeOption(Difficulty.DEFAULT, R.string.onboarding_grade_3_4_title, R.string.onboarding_grade_3_4_body),
+        GradeOption(Difficulty.DEFAULT + 1, R.string.onboarding_grade_5_6_title, R.string.onboarding_grade_5_6_body),
+        GradeOption(Difficulty.DEFAULT_OPEN_MAX, R.string.onboarding_grade_teen_title, R.string.onboarding_grade_teen_body),
+    )
 
 /**
- * 첫 실행 온보딩 — 앱 소개 → 하루 목표 → 시작 난이도의 3단계.
+ * 첫 실행 온보딩 — 앱 소개 → 하루 목표 → 학년(시작 난이도)의 3단계.
  * [onComplete]에 (시작 난이도, 하루 목표)를 넘기면 본화면으로 넘어간다.
  */
 @Composable
@@ -158,24 +170,14 @@ private fun LevelStep(
     onSelect: (Int) -> Unit,
 ) {
     StepHeader(R.string.onboarding_level_title, R.string.onboarding_level_subtitle)
-    SelectableOption(
-        selected = selected == LEVEL_EASY,
-        onClick = { onSelect(LEVEL_EASY) },
-        titleRes = R.string.onboarding_level_easy_title,
-        bodyRes = R.string.onboarding_level_easy_body,
-    )
-    SelectableOption(
-        selected = selected == LEVEL_MID,
-        onClick = { onSelect(LEVEL_MID) },
-        titleRes = R.string.onboarding_level_mid_title,
-        bodyRes = R.string.onboarding_level_mid_body,
-    )
-    SelectableOption(
-        selected = selected == LEVEL_HARD,
-        onClick = { onSelect(LEVEL_HARD) },
-        titleRes = R.string.onboarding_level_hard_title,
-        bodyRes = R.string.onboarding_level_hard_body,
-    )
+    GRADE_OPTIONS.forEach { option ->
+        SelectableOption(
+            selected = selected == option.difficulty,
+            onClick = { onSelect(option.difficulty) },
+            titleRes = option.titleRes,
+            bodyRes = option.bodyRes,
+        )
+    }
 }
 
 @Composable

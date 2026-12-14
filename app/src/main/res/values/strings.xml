@@ -82,14 +82,16 @@
     <string name="onboarding_goal_title">하루에 몇 문제 풀까요?</string>
     <string name="onboarding_goal_subtitle">언제든 설정에서 바꿀 수 있어요.</string>
     <string name="onboarding_goal_chip">%1$d문제</string>
-    <string name="onboarding_level_title">실력에 맞는 시작을 골라요</string>
-    <string name="onboarding_level_subtitle">풀다 보면 실력에 맞게 저절로 조절돼요.</string>
-    <string name="onboarding_level_easy_title">처음이에요</string>
-    <string name="onboarding_level_easy_body">기초부터 차근차근 시작해요.</string>
-    <string name="onboarding_level_mid_title">조금 해봤어요</string>
-    <string name="onboarding_level_mid_body">적당한 난이도로 시작해요.</string>
-    <string name="onboarding_level_hard_title">자신 있어요</string>
-    <string name="onboarding_level_hard_body">도전적인 문제부터 시작해요.</string>
+    <string name="onboarding_level_title">몇 학년이에요?</string>
+    <string name="onboarding_level_subtitle">시작점만 정해요. 풀다 보면 실력에 맞게 저절로 조절돼요.</string>
+    <string name="onboarding_grade_1_2_title">초등 1~2학년</string>
+    <string name="onboarding_grade_1_2_body">쉬운 문제부터 차근차근 시작해요.</string>
+    <string name="onboarding_grade_3_4_title">초등 3~4학년</string>
+    <string name="onboarding_grade_3_4_body">적당한 난이도로 시작해요.</string>
+    <string name="onboarding_grade_5_6_title">초등 5~6학년</string>
+    <string name="onboarding_grade_5_6_body">조금 더 생각하는 문제부터 시작해요.</string>
+    <string name="onboarding_grade_teen_title">중학생 이상</string>
+    <string name="onboarding_grade_teen_body">도전적인 문제부터 시작해요.</string>
     <string name="onboarding_back">이전</string>
     <string name="onboarding_next">다음</string>
     <string name="onboarding_start">시작하기</string>
@@ -392,4 +394,58 @@
     <string name="home_skill_progress_a11y">%1$d문제 풀었어요</string>
     <string name="report_empty_cta">첫 문제 풀어보기</string>
     <string name="result_goal_reached">오늘 목표를 다 채웠어요! 끝까지 해낸 게 멋져요.</string>
+    <!-- 학습 알림 -->
+    <string name="reminder_channel_name">학습 알림</string>
+    <string name="reminder_channel_desc">정한 시각에 하루 한 번, 오늘의 수학을 알려 드려요.</string>
+    <string-array name="reminder_start_titles">
+        <item>오늘의 수학 한 판, 시작해 볼까요?</item>
+        <item>딱풀 문제가 기다리고 있어요.</item>
+        <item>10분이면 오늘 목표를 채울 수 있어요.</item>
+        <item>틀려도 괜찮아요. 생각하는 만큼 자라요.</item>
+        <item>어제보다 한 문제 더 생각해 봐요.</item>
+    </string-array>
+    <string name="reminder_start_body">오늘 목표 %1$d문제</string>
+    <string name="reminder_continue_title">오늘 목표까지 %1$d문제 남았어요</string>
+    <string-array name="reminder_continue_bodies">
+        <item>아까 하던 데서 이어서 풀어요.</item>
+        <item>조금만 더 하면 오늘 목표 완성이에요.</item>
+        <item>남은 문제도 차근차근 풀어 봐요.</item>
+    </string-array>
+    <string name="settings_reminder_title">학습 알림</string>
+    <string name="settings_reminder_desc">정한 시각에 하루 한 번 알려 드려요. 오늘 목표를 채운 날은 울리지 않아요.</string>
+    <string name="settings_reminder_time">알림 시각</string>
+    <string name="settings_reminder_blocked">휴대폰 설정에서 딱풀 알림이 꺼져 있어요.</string>
+    <string name="settings_reminder_open_system">알림 설정 열기</string>
+    <string name="home_reminder_prompt_title">매일 같은 시간에 알려 드릴까요?</string>
+    <string name="home_reminder_prompt_body">정한 시각에 하루 한 번만 알려 드려요. 오늘 목표를 채우면 울리지 않아요. 시각은 설정에서 바꿀 수 있어요.</string>
+    <string name="home_reminder_prompt_accept">저녁 7시에 알림 받기</string>
+    <string name="home_reminder_prompt_dismiss">괜찮아요</string>
+    <!-- 리포트 · 아이와 나눠 볼 질문 + 요약 보내기 -->
+    <string name="report_talk_title">이번 주 아이와 나눠 볼 질문</string>
+    <string name="report_talk_hint">정답을 맞히는 것보다 \'어떻게 생각했어?\'라고 물어봐 주는 게 더 중요해요.</string>
+    <string name="report_share_button">요약 보내기</string>
+    <string name="report_share_chooser">이번 주 요약 보내기</string>
+    <string name="share_summary_header">[딱풀] 이번 주 수학 요약</string>
+    <string name="share_summary_talk_label">아이와 나눠 볼 질문</string>
+    <string name="share_summary_footer">딱풀 · 초등 수학 매일 연습 (무료)\nhttps://play.google.com/store/apps/details?id=com.ddakpul.math</string>
+    <string-array name="talk_number_operation">
+        <item>마트에서 1,500원짜리 과자 두 개를 사면 얼마일까? 어떻게 계산했는지 말해 줄래?</item>
+        <item>집에 있는 숟가락이 몇 개쯤일지 먼저 어림해 보고, 그다음 같이 세어 볼까?</item>
+        <item>오늘 푼 문제 중에 제일 재미있었던 계산은 뭐였어? 나한테 풀어 줄래?</item>
+    </string-array>
+    <string-array name="talk_change_relation">
+        <item>2, 4, 6, 8 다음엔 뭐가 올까? 규칙을 어떻게 찾았어?</item>
+        <item>용돈을 매주 500원씩 모으면 한 달 뒤엔 얼마가 될까?</item>
+        <item>우리 집에서 규칙이 있는 무늬를 찾아볼까? 벽지, 타일, 옷 무늬도 좋아.</item>
+    </string-array>
+    <string-array name="talk_shape_measurement">
+        <item>이 방에서 삼각형, 사각형, 원 모양을 하나씩 찾아볼까?</item>
+        <item>식탁 길이를 손 뼘으로 재면 몇 뼘일까? 내 뼘이랑 비교해 보자.</item>
+        <item>지금 시계를 보고, 30분 뒤엔 몇 시일지 맞혀 볼래?</item>
+    </string-array>
+    <string-array name="talk_data_possibility">
+        <item>가족이 제일 좋아하는 과일을 물어보고 표로 정리해 볼까?</item>
+        <item>동전을 10번 던지면 앞면이 몇 번 나올까? 예상하고 직접 던져 보자.</item>
+        <item>이번 주 날씨를 맑음, 흐림, 비로 세어 보면 어떤 날이 제일 많았을까?</item>
+    </string-array>
 </resources>

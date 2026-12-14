@@ -1,7 +1,6 @@
-Fixed: you can keep solving 🙏
+A gentler first day
 
-In the last version, "Check answer" and "Not sure" stopped responding from the second problem onward. Sorry for the trouble.
-
-• Solve as many problems in a row as you like.
-• Your daily goal now stays as you set it.
-• Internal cleanup for better stability.
+• Pick your grade to start at the right level, and the first few problems are a little easier.
+• Turn on one daily study reminder. It stays quiet once the day's goal is done.
+• The report now suggests a question to talk about with your child this week, and you can send the summary to family.
+• Fixed repeated problems on the same day and look-alike problems on one worksheet.
