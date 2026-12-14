@@ -67,6 +67,37 @@
 - CHANGELOG 완전 자동화가 필요해지면 **git-cliff**(단일 바이너리) 또는 **release-please**(PR→태그→릴리스).
   현재는 `/release` 스킬(클로드)이 그 역할을 하니 불필요.
 
+## 7. 자동 출시 (GitHub Actions `Release` 워크플로)
+
+키스토어·Play 권한을 GitHub 시크릿에 두면, 사람이 PC에서 빌드하지 않아도 **Actions 탭 → Release →
+Run workflow**로 출시할 수 있다(클로드도 `gh api`로 실행 가능). 업로드는 구글 공식 클라이언트로
+Play Developer API를 직접 부른다(`tools/release/play_upload.py`) — 서드파티 액션·플러그인 없음.
+
+- `upload-internal`: 현재 ref를 테스트 → 서명 빌드 → **업로드 키 SHA1 검증**(불일치면 중단) →
+  내부 테스트 트랙에 출시. AAB·mapping은 워크플로 산출물로 남는다. **VERSION_CODE를 먼저 +1** 해 둘 것.
+- `promote-production`: 이미 내부에 올린 `VERSION_CODE`를 프로덕션에 단계적 출시(`user_fraction`, 기본 0.2).
+  같은 빌드를 다시 만들지 않으므로 내부에서 확인한 그 바이너리가 그대로 나간다.
+
+### 최초 설정 (사람이 한 번)
+
+1. **서비스 계정**: [Play Developer API 시작하기](https://developers.google.com/android-publisher/getting_started)
+   대로 Google Cloud 프로젝트에서 API를 켜고 서비스 계정 + JSON 키를 만든다.
+2. **Play Console → 사용자 및 권한**에서 그 서비스 계정 이메일을 초대하고, 딱풀 앱에 대해
+   "프로덕션·테스트 트랙에 출시" 권한만 준다(관리자 권한 불필요).
+3. **GitHub 저장소 → Settings → Secrets and variables → Actions**에 아래 5개를 넣는다
+   ([방법](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets?tool=webui)).
+
+| 시크릿 | 값 |
+|---|---|
+| `UPLOAD_KEYSTORE_BASE64` | 업로드 키스토어 파일을 base64로 인코딩한 한 줄 (`base64 -w0 ddakpul-upload.keystore`, 맥은 `base64 -i ddakpul-upload.keystore`) |
+| `UPLOAD_KEYSTORE_PASSWORD` | `keystore.properties`의 `storePassword` |
+| `UPLOAD_KEY_ALIAS` | `keyAlias` |
+| `UPLOAD_KEY_PASSWORD` | `keyPassword` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | 1번 JSON 키 파일 내용 전체 |
+
+시크릿 값은 로그에 가려지고(포크 PR에는 전달되지 않음), 워크플로는 수동 실행(쓰기 권한자)뿐이다.
+키스토어 원본·구글 드라이브 백업은 그대로 사람이 관리한다.
+
 ---
 
 ### 근거 / 참고
