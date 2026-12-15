@@ -95,6 +95,21 @@ Play Developer API를 직접 부른다(`tools/release/play_upload.py`) — 서�
 | `UPLOAD_KEY_PASSWORD` | `keyPassword` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | 1번 JSON 키 파일 내용 전체 |
 
+#### PC 없이 휴대폰만으로 설정할 때
+
+`base64` 변환을 휴대폰에서 하기 어렵기 때문에, 키스토어는 **구글 드라이브의 백업 파일을 서비스 계정과
+공유**해서 넘길 수 있다. 이때 `UPLOAD_KEYSTORE_BASE64` 대신 `UPLOAD_KEYSTORE_DRIVE_FILE_ID`를 넣는다.
+
+1. 위 1·2번과 같이 서비스 계정을 만들고 Play Console에 초대한다. 같은 Cloud 프로젝트에서
+   **Google Drive API**도 켠다. 받은 JSON 파일 내용 전체를 `PLAY_SERVICE_ACCOUNT_JSON`에 넣는다.
+2. 드라이브 앱에서 키스토어 파일(`ddakpul-upload.keystore`)을 서비스 계정 이메일에 **뷰어**로 공유한다.
+3. 그 파일의 링크에서 `/d/`와 `/view` 사이 문자열(파일 ID)을 `UPLOAD_KEYSTORE_DRIVE_FILE_ID`에 넣는다.
+4. 비밀번호 3개(`UPLOAD_KEYSTORE_PASSWORD`·`UPLOAD_KEY_ALIAS`·`UPLOAD_KEY_PASSWORD`)는 드라이브의
+   `keystore.properties`를 열어 그대로 넣는다.
+
+워크플로는 `tools/release/drive_fetch.py`로 그 파일만 읽기 전용으로 받는다(서비스 계정 키가 새면
+키스토어도 함께 노출되므로, JSON 키는 이 용도로만 쓰고 필요 없어지면 Cloud 콘솔에서 지운다).
+
 시크릿 값은 로그에 가려지고(포크 PR에는 전달되지 않음), 워크플로는 수동 실행(쓰기 권한자)뿐이다.
 키스토어 원본·구글 드라이브 백업은 그대로 사람이 관리한다.
 

@@ -50,19 +50,35 @@ jobs:
         if: inputs.action == 'upload-internal'
         uses: gradle/actions/setup-gradle@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Play API client
+        run: python3 -m pip install --quiet google-api-python-client google-auth
+
       # 업로드 키는 시크릿에서만 꺼내 러너 디스크에 잠깐 두고, 마지막 스텝에서 지운다.
       - name: Restore upload key
         if: inputs.action == 'upload-internal'
         env:
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_DRIVE_FILE_ID: ${{ secrets.UPLOAD_KEYSTORE_DRIVE_FILE_ID }}
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
-          for v in UPLOAD_KEYSTORE_BASE64 UPLOAD_KEYSTORE_PASSWORD UPLOAD_KEY_ALIAS UPLOAD_KEY_PASSWORD; do
+          for v in UPLOAD_KEYSTORE_PASSWORD UPLOAD_KEY_ALIAS UPLOAD_KEY_PASSWORD; do
             if [ -z "${!v}" ]; then echo "::error::시크릿 $v 가 없다 (docs/RELEASE.md §7)"; exit 1; fi
           done
-          echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > ddakpul-upload.keystore
+          # 키스토어는 base64 시크릿(PC에서 설정) 또는 드라이브 파일(휴대폰에서 설정) 중 하나로 받는다.
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > ddakpul-upload.keystore
+          elif [ -n "$UPLOAD_KEYSTORE_DRIVE_FILE_ID" ]; then
+            python3 tools/release/drive_fetch.py "$UPLOAD_KEYSTORE_DRIVE_FILE_ID" ddakpul-upload.keystore
+          else
+            echo "::error::UPLOAD_KEYSTORE_BASE64 또는 UPLOAD_KEYSTORE_DRIVE_FILE_ID 시크릿이 필요하다"; exit 1
+          fi
           {
             echo "storeFile=ddakpul-upload.keystore"
             echo "storePassword=$UPLOAD_KEYSTORE_PASSWORD"
@@ -115,13 +131,6 @@ jobs:
           name: ddakpul-v${{ steps.version.outputs.name }}-release
           path: dist/
           if-no-files-found: error
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install Play API client
-        run: python3 -m pip install --quiet google-api-python-client google-auth
 
       - name: Upload to internal testing
         if: inputs.action == 'upload-internal'
