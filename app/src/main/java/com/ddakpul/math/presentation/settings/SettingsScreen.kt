@@ -116,6 +116,9 @@ fun SettingsScreen(
         // 하루 목표 — 아이가 스스로 정한다(자율성, SDT).
         DailyGoalCard(dailyGoal = uiState.dailyGoal, onSelect = viewModel::setDailyGoal)
 
+        // 학습 알림 — 기본 꺼짐. 하루 한 번, 목표를 채운 날은 울리지 않는다.
+        ReminderCard(settings = uiState.reminder, onChange = viewModel::setReminder)
+
         // 읽어주기(TTS) 음성 — 엔진·속도 선택. 받은 신경망 모델도 같은 목록에서 고른다.
         val neuralDownloaded by viewModel.ttsDownloaded.collectAsStateWithLifecycle()
         LaunchedEffect(Unit) { viewModel.refreshTtsDownloaded(TtsModels.SUPERTONIC) }
@@ -518,7 +521,7 @@ private fun ResetCard(onResetRequest: () -> Unit) {
 
 /** 설정 화면 공통 카드 틀 — 제목·설명·액션을 세로로 담는다. */
 @Composable
-private fun SettingsCard(
+internal fun SettingsCard(
     title: String,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {

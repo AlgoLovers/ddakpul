@@ -1,5 +1,6 @@
 package com.ddakpul.math.domain.usecase
 
+import com.ddakpul.math.domain.model.AreaStat
 import com.ddakpul.math.domain.model.ConceptStat
 import com.ddakpul.math.domain.model.DailyStat
 import com.ddakpul.math.domain.model.Difficulty
@@ -26,11 +27,12 @@ class BuildLearningReportUseCaseTest {
         recentAccuracy: Float? = null,
         previousAccuracy: Float? = null,
         errorRecoveryRate: Float? = null,
+        areaStats: List<AreaStat> = emptyList(),
     ) = LearningStats(
         totalSolved = dailyStats.sumOf { it.solved },
         correctCount = dailyStats.sumOf { it.correct },
         currentDifficulty = Difficulty.DEFAULT,
-        areaStats = emptyList(),
+        areaStats = areaStats,
         dailyStats = dailyStats,
         conceptStats = conceptStats,
         difficultyProgress = emptyList(),
@@ -150,5 +152,36 @@ class BuildLearningReportUseCaseTest {
     private companion object {
         /** 2026-01-01 기준 epoch day — 특정 날짜에 의존하지 않되 0 경계 효과는 피한다. */
         const val TODAY = 20_454L
+    }
+
+    @Test
+    fun `대화 질문은 보강 필요 개념의 영역을 먼저 고른다`() {
+        val weak = ConceptStat(concept = "규칙 찾기", area = MathArea.CHANGE_RELATION, solved = 5, correct = 2)
+        val areas = listOf(AreaStat(MathArea.NUMBER_OPERATION, solved = 30, correct = 28))
+        val report = buildReport(stats(conceptStats = listOf(weak), areaStats = areas), dailyGoal = 10, today = TODAY)
+
+        assertThat(report.parentTalk?.area).isEqualTo(MathArea.CHANGE_RELATION)
+    }
+
+    @Test
+    fun `보강할 개념이 없으면 가장 많이 푼 영역으로 대화한다`() {
+        val areas =
+            listOf(
+                AreaStat(MathArea.NUMBER_OPERATION, solved = 4, correct = 4),
+                AreaStat(MathArea.SHAPE_MEASUREMENT, solved = 9, correct = 8),
+            )
+        val report = buildReport(stats(areaStats = areas), dailyGoal = 10, today = TODAY)
+
+        assertThat(report.parentTalk?.area).isEqualTo(MathArea.SHAPE_MEASUREMENT)
+    }
+
+    @Test
+    fun `대화 질문은 같은 주에는 같고 다음 주엔 바뀐다`() {
+        val sameWeek = (0L until 7L).map { buildReport(stats(), 10, today = 7 * 3000L + it).parentTalk?.week }
+        val nextWeek = buildReport(stats(), 10, today = 7 * 3001L).parentTalk?.week
+
+        assertThat(sameWeek.toSet()).containsExactly(3000L)
+        assertThat(nextWeek).isEqualTo(3001L)
+        assertThat(buildReport(stats(), 10, today = TODAY).parentTalk?.area).isEqualTo(MathArea.NUMBER_OPERATION)
     }
 }

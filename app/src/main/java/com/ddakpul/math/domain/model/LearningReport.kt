@@ -59,12 +59,24 @@ data class WeeklySummary(
     val weakConcept: String?,
 )
 
+/**
+ * 이번 주 아이와 나눠 볼 수학 대화의 주제. 어느 영역 질문을 고를지는 domain이 정하고,
+ * 질문 문구는 화면 계층이 영역별 리소스에서 [week]로 돌려 고른다(주마다 다른 질문).
+ * 근거: Berkowitz et al. 2015 — 짧고 구조화된 부모-자녀 수학 대화가 성취를 높였다.
+ */
+data class ParentTalk(
+    val area: MathArea,
+    /** 로컬 기준 경과 주 수. 같은 주에는 같은 질문, 다음 주엔 다음 질문. */
+    val week: Long,
+)
+
 /** 통계를 학부모가 읽을 수 있는 형태로 해석해 둔 한 벌. 화면은 이것을 그리기만 한다. */
 data class LearningReport(
     val dayCells: List<DayCell> = emptyList(),
     val insights: List<ReportInsight> = emptyList(),
     val weeklySummary: WeeklySummary? = null,
     val masteryGrid: List<MasteryCell> = emptyList(),
+    val parentTalk: ParentTalk? = null,
 ) {
     companion object {
         /** 아직 통계가 흐르기 전의 빈 리포트. */
