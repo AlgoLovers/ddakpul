@@ -1,0 +1,155 @@
+name: Release
+
+# 수동 실행 전용(Actions 탭 → Release → Run workflow). 저장소 쓰기 권한자만 실행할 수 있다.
+#  - upload-internal    : 이 ref를 서명 빌드해 내부 테스트 트랙에 올린다(새 versionCode 필요).
+#  - promote-production : 이미 올린 versionCode(version.properties 기준)를 프로덕션에 단계적 출시.
+# 필요한 시크릿과 설정 절차는 docs/RELEASE.md §7.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "upload-internal 또는 promote-production"
+        type: choice
+        options: [upload-internal, promote-production]
+        default: upload-internal
+      user_fraction:
+        description: "프로덕션 단계적 출시 비율(0~1, promote-production에서만)"
+        default: "0.2"
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      EXPECTED_UPLOAD_SHA1: "7E:FA:C6:D9:6A:C0:BF:37:82:BE:D2:69:1E:65:FD:FF:BE:59:93:17"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          code=$(grep '^VERSION_CODE=' version.properties | cut -d= -f2 | tr -d '[:space:]')
+          name=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2 | tr -d '[:space:]')
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "v$name (versionCode $code) · ${{ inputs.action }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 17
+        if: inputs.action == 'upload-internal'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        if: inputs.action == 'upload-internal'
+        uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Play API client
+        run: python3 -m pip install --quiet google-api-python-client google-auth
+
+      # 업로드 키는 시크릿에서만 꺼내 러너 디스크에 잠깐 두고, 마지막 스텝에서 지운다.
+      - name: Restore upload key
+        if: inputs.action == 'upload-internal'
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_DRIVE_FILE_ID: ${{ secrets.UPLOAD_KEYSTORE_DRIVE_FILE_ID }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          for v in UPLOAD_KEYSTORE_PASSWORD UPLOAD_KEY_ALIAS UPLOAD_KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::시크릿 $v 가 없다 (docs/RELEASE.md §7)"; exit 1; fi
+          done
+          # 키스토어는 base64 시크릿(PC에서 설정) 또는 드라이브 파일(휴대폰에서 설정) 중 하나로 받는다.
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > ddakpul-upload.keystore
+          elif [ -n "$UPLOAD_KEYSTORE_DRIVE_FILE_ID" ]; then
+            python3 tools/release/drive_fetch.py "$UPLOAD_KEYSTORE_DRIVE_FILE_ID" ddakpul-upload.keystore
+          else
+            echo "::error::UPLOAD_KEYSTORE_BASE64 또는 UPLOAD_KEYSTORE_DRIVE_FILE_ID 시크릿이 필요하다"; exit 1
+          fi
+          {
+            echo "storeFile=ddakpul-upload.keystore"
+            echo "storePassword=$UPLOAD_KEYSTORE_PASSWORD"
+            echo "keyAlias=$UPLOAD_KEY_ALIAS"
+            echo "keyPassword=$UPLOAD_KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Unit tests
+        if: inputs.action == 'upload-internal'
+        run: ./gradlew testDebugUnitTest
+
+      - name: Upload test reports
+        if: failure() && inputs.action == 'upload-internal'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+      - name: Build release bundle
+        if: inputs.action == 'upload-internal'
+        run: ./gradlew :app:bundleRelease
+
+      # 업로드 키가 아닌 키(예: 디버그 키 폴백)로 서명됐으면 여기서 멈춘다.
+      - name: Verify upload signature
+        if: inputs.action == 'upload-internal'
+        run: |
+          aab=app/build/outputs/bundle/release/app-release.aab
+          cert=$(unzip -Z1 "$aab" | grep -E '^META-INF/[^/]+\.(RSA|EC|DSA)$' | head -n 1 || true)
+          if [ -z "$cert" ]; then echo "::error::AAB에 서명 인증서가 없다"; exit 1; fi
+          unzip -p "$aab" "$cert" > /tmp/upload-cert.der
+          sha1=$(keytool -printcert -file /tmp/upload-cert.der | awk '/SHA1:/ && !found {print $2; found=1}')
+          echo "서명 SHA1: $sha1"
+          if [ "$sha1" != "$EXPECTED_UPLOAD_SHA1" ]; then
+            echo "::error::업로드 키 서명이 아니다 (기대값 $EXPECTED_UPLOAD_SHA1)"; exit 1
+          fi
+
+      - name: Keep bundle and mapping
+        if: inputs.action == 'upload-internal'
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/bundle/release/app-release.aab "dist/ddakpul-v${{ steps.version.outputs.name }}-release.aab"
+          gzip -c app/build/outputs/mapping/release/mapping.txt > "dist/ddakpul-v${{ steps.version.outputs.name }}-mapping.txt.gz"
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.action == 'upload-internal'
+        with:
+          name: ddakpul-v${{ steps.version.outputs.name }}-release
+          path: dist/
+          if-no-files-found: error
+
+      - name: Upload to internal testing
+        if: inputs.action == 'upload-internal'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 tools/release/play_upload.py upload \
+            --aab "dist/ddakpul-v${{ steps.version.outputs.name }}-release.aab" --track internal
+
+      - name: Promote to production
+        if: inputs.action == 'promote-production'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          USER_FRACTION: ${{ inputs.user_fraction }}
+        run: |
+          python3 tools/release/play_upload.py promote \
+            --version-code "${{ steps.version.outputs.code }}" --track production \
+            --user-fraction "$USER_FRACTION"
+
+      - name: Remove upload key
+        if: always()
+        run: rm -f ddakpul-upload.keystore keystore.properties
