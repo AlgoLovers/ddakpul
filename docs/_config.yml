@@ -16,6 +16,7 @@ exclude:
   - RELEASE.md
   - ROADMAP.md
   - audits
+  - backlog.md
   - marketing
   - store
 include:
