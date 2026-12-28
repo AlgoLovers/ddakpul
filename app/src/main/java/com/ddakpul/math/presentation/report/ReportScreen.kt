@@ -76,9 +76,9 @@ import com.ddakpul.math.domain.model.ReportInsight
 import com.ddakpul.math.domain.model.WeeklySummary
 import com.ddakpul.math.presentation.common.labelRes
 import com.ddakpul.math.presentation.common.woodTone
+import com.ddakpul.math.presentation.print.PdfPrintAdapter
 import com.ddakpul.math.presentation.print.ReportPdfGenerator
 import com.ddakpul.math.presentation.print.ReportTexts
-import com.ddakpul.math.presentation.print.WorksheetPrintAdapter
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -286,8 +286,8 @@ private fun printReport(
 ) {
     val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
     val adapter =
-        WorksheetPrintAdapter(fileName = "ddakpul-report.pdf") {
-            ReportPdfGenerator(stats, texts).generate()
+        PdfPrintAdapter(fileName = "ddakpul-report.pdf") { paper ->
+            ReportPdfGenerator(paper, stats, texts).generate()
         }
     val attributes =
         PrintAttributes

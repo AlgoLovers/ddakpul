@@ -5,8 +5,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.pdf.PdfDocument
-import android.text.Layout
-import android.text.StaticLayout
 import android.text.TextPaint
 import com.ddakpul.math.core.designsystem.component.dicePips
 import com.ddakpul.math.core.designsystem.component.isoProject
@@ -31,21 +29,20 @@ data class WorksheetTexts(
     val barLabels: List<String>,
 )
 
-// A4 지면 규격은 A4Page(리포트 PDF와 공유)에서. 워크시트 전용 여백값만 아래에 둔다.
-private const val PAGE_WIDTH = A4Page.WIDTH
-private const val PAGE_HEIGHT = A4Page.HEIGHT
-private const val MARGIN = A4Page.MARGIN
-private const val CONTENT_WIDTH = A4Page.CONTENT_WIDTH
-private const val FOOTER_SPACE = 30
-private const val SOLUTION_BOX_HEIGHT = 74
-private const val BLOCK_SPACING = 18
+private const val SOLUTION_BOX_HEIGHT = 74f
+private const val MIN_SOLUTION_BOX_HEIGHT = 44f
+private const val BLOCK_SPACING = 18f
+private const val CHOICE_INDENT = 12f
+private const val EXPLANATION_INDENT = 16f
+private const val FIGURE_GAP = 12f
 private const val CIRCLED_ONE = '①' // ①
 
 /**
  * 학습지 PDF 생성기. 구몬식 관례를 따른다 — 헤더에 이름·날짜 기록란,
- * 문항 바로 아래 풀이 공간, 정답·해설은 별지(마지막 장)로 분리.
+ * 문항 바로 아래 풀이 공간, 정답·해설은 별지(마지막 장)로 분리. 크기는 고른 용지를 따른다.
  */
-class WorksheetPdfGenerator(
+internal class WorksheetPdfGenerator(
+    private val paper: Paper,
     private val problems: List<Problem>,
     private val includeAnswers: Boolean,
     private val texts: WorksheetTexts,
@@ -107,176 +104,115 @@ class WorksheetPdfGenerator(
             color = Color.DKGRAY
         }
 
-    private var pageNumber = 0
+    private val flow = PageFlow(paper, texts.footer, captionPaint)
 
     fun generate(): PdfDocument {
-        val doc = PdfDocument()
-        var page = newPage(doc)
-        var y = drawHeader(page.canvas)
-
+        drawHeader()
         problems.forEachIndexed { index, problem ->
-            val blockHeight = measureProblemBlock(problem)
-            if (y + blockHeight > PAGE_HEIGHT - MARGIN - FOOTER_SPACE) {
-                finishPage(doc, page)
-                page = newPage(doc)
-                y = MARGIN.toFloat()
-            }
-            y = drawProblemBlock(page.canvas, problem, index, y)
+            // 한 문제는 되도록 한 장에. 한 장보다 길면 새 장에서 시작해 다음 장으로 잇는다.
+            // 풀이 칸은 줄일 수 있으므로 가장 작은 칸으로 들어가면 넘기지 않는다.
+            flow.ensure(minOf(measureProblemBlock(problem), flow.pageCapacity))
+            drawProblemBlock(problem, index)
         }
-        finishPage(doc, page)
-
         if (includeAnswers) {
-            drawAnswerPages(doc)
+            flow.newPage()
+            drawAnswers()
         }
-        return doc
+        return flow.finish()
     }
 
-    private fun newPage(doc: PdfDocument): PdfDocument.Page {
-        pageNumber++
-        val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
-        return doc.startPage(info)
-    }
-
-    private fun finishPage(
-        doc: PdfDocument,
-        page: PdfDocument.Page,
-    ) {
-        drawFooter(page.canvas)
-        doc.finishPage(page)
-    }
-
-    /** @return 헤더 아래의 시작 y */
-    private fun drawHeader(canvas: Canvas): Float {
-        var y = MARGIN.toFloat()
-        canvas.drawText(texts.title, MARGIN.toFloat(), y + titlePaint.textSize, titlePaint)
+    private fun drawHeader() {
         val nameLine = "${texts.nameLine}        ${texts.dateLine}"
-        val nameWidth = headerPaint.measureText(nameLine)
-        canvas.drawText(nameLine, PAGE_WIDTH - MARGIN - nameWidth, y + titlePaint.textSize, headerPaint)
-        y += titlePaint.textSize + 14f
-        canvas.drawLine(MARGIN.toFloat(), y, (PAGE_WIDTH - MARGIN).toFloat(), y, dividerPaint)
-        return y + 16f
+        val nameX = paper.right - headerPaint.measureText(nameLine)
+        flow.canvas.drawText(texts.title, paper.margin, flow.y + titlePaint.textSize, titlePaint)
+        // 좁은 종이에서는 제목과 겹치므로 이름 칸을 아랫줄로 내린다.
+        if (nameX < paper.margin + titlePaint.measureText(texts.title) + 12f) {
+            flow.y += headerPaint.textSize + 14f
+        }
+        flow.canvas.drawText(nameLine, maxOf(nameX, paper.margin), flow.y + titlePaint.textSize, headerPaint)
+        drawDivider()
     }
 
-    private fun drawFooter(canvas: Canvas) {
-        val label = "${texts.footer} · $pageNumber"
-        val width = captionPaint.measureText(label)
-        canvas.drawText(label, (PAGE_WIDTH - width) / 2f, (PAGE_HEIGHT - MARGIN / 2).toFloat(), captionPaint)
+    private fun drawDivider() {
+        flow.y += titlePaint.textSize + 14f
+        flow.canvas.drawLine(paper.margin, flow.y, paper.right, flow.y, dividerPaint)
+        flow.y += 16f
     }
-
-    private fun buildLayout(
-        text: String,
-        paint: TextPaint,
-        width: Int = CONTENT_WIDTH,
-    ): StaticLayout =
-        StaticLayout.Builder
-            .obtain(text, 0, text.length, paint, width)
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-            .setLineSpacing(0f, 1.35f)
-            .build()
 
     private fun choiceLines(problem: Problem): List<String> = problem.choices.mapIndexed { index, choice -> "${CIRCLED_ONE + index} $choice" }
 
     private fun measureProblemBlock(problem: Problem): Float {
         var height = tagPaint.textSize + 6f
-        height += buildLayout(statementText(problem), bodyPaint).height.toFloat() + 8f
-        if (problem.figure != null) height += FIGURE_SIZE + 8f
-        choiceLines(problem).forEach { line ->
-            height += buildLayout(line, choicePaint, CONTENT_WIDTH - 12).height.toFloat() + 2f
-        }
-        height += 8f + SOLUTION_BOX_HEIGHT + BLOCK_SPACING
-        return height
+        height += flow.textHeight(problem.statement, bodyPaint) + 8f
+        val figureHeight = if (problem.figure != null) FIGURE_SIZE + FIGURE_GAP else 0f
+        val choicesHeight = choiceLines(problem).sumOf { flow.textHeight(it, choicePaint, CHOICE_INDENT) + 2.0 }.toFloat()
+        height += if (isFigureBesideChoices(problem)) maxOf(figureHeight, choicesHeight) else figureHeight + choicesHeight
+        return height + 8f + MIN_SOLUTION_BOX_HEIGHT
     }
 
-    private fun statementText(problem: Problem): String = problem.statement
+    /** 가로 용지는 위아래가 짧다 — 보기가 짧으면 그림을 보기 오른쪽에 두어 한 장에 담는다. */
+    private fun isFigureBesideChoices(problem: Problem): Boolean =
+        problem.figure != null &&
+            paper.width > paper.height &&
+            choiceLines(problem).all { CHOICE_INDENT + choicePaint.measureText(it) < paper.contentWidth / 2f }
 
-    /** @return 블록 아래의 다음 y */
     private fun drawProblemBlock(
-        canvas: Canvas,
         problem: Problem,
         index: Int,
-        startY: Float,
-    ): Float {
-        var y = startY
-        val areaLabel = texts.areaLabels[problem.area].orEmpty()
-
+    ) {
         // 번호 + 영역·난이도 태그
-        val numberText = "${index + 1}."
-        canvas.drawText(numberText, MARGIN.toFloat(), y + numberPaint.textSize, numberPaint)
-        val tag = "$areaLabel · Lv.${problem.difficulty}"
-        val tagWidth = tagPaint.measureText(tag)
-        canvas.drawText(tag, PAGE_WIDTH - MARGIN - tagWidth, y + numberPaint.textSize, tagPaint)
-        y += tagPaint.textSize + 6f
+        val baseline = flow.y + numberPaint.textSize
+        flow.canvas.drawText("${index + 1}.", paper.margin, baseline, numberPaint)
+        val tag = "${texts.areaLabels[problem.area].orEmpty()} · Lv.${problem.difficulty}"
+        flow.canvas.drawText(tag, paper.right - tagPaint.measureText(tag), baseline, tagPaint)
+        flow.y += tagPaint.textSize + 6f
 
-        // 문제 지문
-        val statementLayout = buildLayout(statementText(problem), bodyPaint)
-        canvas.withTranslate(MARGIN.toFloat(), y) { statementLayout.draw(this) }
-        y += statementLayout.height + 8f
+        flow.text(problem.statement, bodyPaint)
+        flow.y += 8f
 
         // 도형 지시서 — 화면과 같은 그림을 인쇄물에도 그린다.
+        val beside = isFigureBesideChoices(problem)
+        var besideBottom = 0f
         problem.figure?.let { figure ->
-            drawFigure(canvas, figure, PAGE_WIDTH / 2f, y, FIGURE_SIZE, texts.barLabels)
-            y += FIGURE_SIZE + 8f
+            flow.ensure(FIGURE_SIZE + FIGURE_GAP)
+            val centerX = if (beside) paper.margin + paper.contentWidth * 0.75f else paper.width / 2f
+            drawFigure(flow.canvas, figure, centerX, flow.y, FIGURE_SIZE, texts.barLabels)
+            if (beside) besideBottom = flow.y + FIGURE_SIZE + FIGURE_GAP else flow.y += FIGURE_SIZE + FIGURE_GAP
         }
 
         // 보기 ①~④
         choiceLines(problem).forEach { line ->
-            val layout = buildLayout(line, choicePaint, CONTENT_WIDTH - 12)
-            canvas.withTranslate(MARGIN + 12f, y) { layout.draw(this) }
-            y += layout.height + 2f
+            flow.text(line, choicePaint, CHOICE_INDENT)
+            flow.y += 2f
         }
-        y += 8f
+        flow.y = maxOf(flow.y, besideBottom) + 8f
 
         // 풀이 공간 — 문항 바로 아래에 두면 시작·완료율이 올라간다.
-        canvas.drawRoundRect(
-            MARGIN.toFloat(),
-            y,
-            (PAGE_WIDTH - MARGIN).toFloat(),
-            y + SOLUTION_BOX_HEIGHT,
-            6f,
-            6f,
-            boxPaint,
-        )
-        canvas.drawText(texts.solutionSpaceLabel, MARGIN + 8f, y + captionPaint.textSize + 6f, captionPaint)
-        y += SOLUTION_BOX_HEIGHT + BLOCK_SPACING
-        return y
+        // 조금 모자라면 칸을 줄여 문제와 같은 장에 둔다(칸만 다음 장에 가지 않게).
+        flow.ensure(MIN_SOLUTION_BOX_HEIGHT)
+        val boxHeight = minOf(SOLUTION_BOX_HEIGHT, flow.remaining)
+        flow.canvas.drawRoundRect(paper.margin, flow.y, paper.right, flow.y + boxHeight, 6f, 6f, boxPaint)
+        flow.canvas.drawText(texts.solutionSpaceLabel, paper.margin + 8f, flow.y + captionPaint.textSize + 6f, captionPaint)
+        flow.y += boxHeight + BLOCK_SPACING
     }
 
-    private fun drawAnswerPages(doc: PdfDocument) {
-        var page = newPage(doc)
-        var canvas = page.canvas
-        var y = MARGIN.toFloat()
-        canvas.drawText(texts.answerTitle, MARGIN.toFloat(), y + titlePaint.textSize, titlePaint)
-        y += titlePaint.textSize + 14f
-        canvas.drawLine(MARGIN.toFloat(), y, (PAGE_WIDTH - MARGIN).toFloat(), y, dividerPaint)
-        y += 16f
-
+    private fun drawAnswers() {
+        flow.canvas.drawText(texts.answerTitle, paper.margin, flow.y + titlePaint.textSize, titlePaint)
+        drawDivider()
         problems.forEachIndexed { index, problem ->
             // 보기가 없는 문항(구성형)은 정답지에 실을 수 없다 — 인덱스 −1로 크래시하던 자리.
             val correctText = problem.choices.getOrNull(problem.answer.correctChoiceIndex) ?: return@forEachIndexed
-            val answerChar = CIRCLED_ONE + problem.answer.correctChoiceIndex
-            val answerLine = "${index + 1}. $answerChar $correctText"
-            val answerLayout = buildLayout(answerLine, numberPaint)
-            val explanationLayout = problem.explanation?.let { buildLayout(it, headerPaint, CONTENT_WIDTH - 16) }
-            val blockHeight =
-                answerLayout.height + (explanationLayout?.height?.plus(4) ?: 0) + 12f
-
-            if (y + blockHeight > PAGE_HEIGHT - MARGIN - FOOTER_SPACE) {
-                finishPage(doc, page)
-                page = newPage(doc)
-                canvas = page.canvas
-                y = MARGIN.toFloat()
+            val answerLine = "${index + 1}. ${CIRCLED_ONE + problem.answer.correctChoiceIndex} $correctText"
+            val explanation = problem.explanation.orEmpty()
+            val height = flow.textHeight(answerLine, numberPaint) + 4f + flow.textHeight(explanation, headerPaint, EXPLANATION_INDENT)
+            flow.ensure(minOf(height, flow.pageCapacity))
+            flow.text(answerLine, numberPaint)
+            if (explanation.isNotEmpty()) {
+                flow.y += 4f
+                flow.text(explanation, headerPaint, EXPLANATION_INDENT)
             }
-
-            canvas.withTranslate(MARGIN.toFloat(), y) { answerLayout.draw(this) }
-            y += answerLayout.height.toFloat()
-            explanationLayout?.let { layout ->
-                y += 4f
-                canvas.withTranslate(MARGIN + 16f, y) { layout.draw(this) }
-                y += layout.height
-            }
-            y += 12f
+            flow.y += 12f
         }
-        finishPage(doc, page)
     }
 }
 
@@ -769,19 +705,4 @@ private fun drawPdfLShape(
     canvas.drawText("${w.toInt()}cm", left + w * scale / 2f - 8f, top + w * scale + 10f, labelPaint)
     canvas.drawText("${cutW.toInt()}cm", left + (w - cutW / 2f) * scale - 8f, top + cutH * scale - 4f, labelPaint)
     canvas.drawText("${cutH.toInt()}cm", left + (w - cutW) * scale - 24f, top + cutH * scale / 2f + 3f, labelPaint)
-}
-
-/** Canvas 이동을 안전하게 감싸는 헬퍼(save/restore 누락 방지). */
-private inline fun Canvas.withTranslate(
-    dx: Float,
-    dy: Float,
-    block: Canvas.() -> Unit,
-) {
-    val checkpoint = save()
-    translate(dx, dy)
-    try {
-        block()
-    } finally {
-        restoreToCount(checkpoint)
-    }
 }
