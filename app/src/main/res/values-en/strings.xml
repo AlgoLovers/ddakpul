@@ -25,6 +25,7 @@
     </plurals>
     <string name="home_tower_a11y">Today\'s goal is %1$d problems; %2$d solved</string>
     <string name="home_week_title">Blocks from this week</string>
+    <string name="home_week_today">Today</string>
     <string name="home_week_a11y">Problems solved each day this week: %1$s</string>
     <string name="home_streak">%1$d days in a row.</string>
     <string name="onboarding_step_a11y">Step %2$d of %1$d</string>
@@ -136,7 +137,7 @@
     <string name="settings_privacy_open">Learn more</string>
 
     <!-- Report -->
-    <string name="report_title">Learning report</string>
+    <string name="report_title">Report</string>
     <string name="report_total_solved">Total solved</string>
     <string name="report_accuracy">Overall accuracy</string>
     <string name="report_current_level">Current level</string>

@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ddakpul.math.R
@@ -52,14 +53,15 @@ fun ProblemFigureView(
     // 막대그래프 범주 라벨은 언어 따라 바뀐다(한국어 가·나·다 / 영어 A·B·C) — 문제 본문과 일치시키려.
     val barLabels = stringArrayResource(R.array.bar_chart_labels)
 
+    val grid = gridSpan(figure)
     Canvas(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(170.dp)
+                .height(figureHeight(grid))
                 .semantics { contentDescription = figureLabel },
     ) {
-        val side = min(size.width, size.height) * 0.85f
+        val side = figureSide(grid)
         val left = (size.width - side) / 2f
         val top = (size.height - side) / 2f
         when (figure.type) {
@@ -254,6 +256,32 @@ private fun DrawScope.drawTriangleFan(
         }
     drawPath(outline, color = ink, style = Stroke(width = 4f))
 }
+
+private val FIGURE_HEIGHT = 170.dp
+
+/** 격자 그림의 최대 폭·높이와 위아래 여백. */
+private val GRID_MAX_WIDTH = 250.dp
+private val GRID_MAX_HEIGHT = 144.dp
+private val GRID_MARGIN = 14.dp
+
+/** 격자 그림이면 (가로 칸, 세로 칸). 납작한 격자는 옆으로 넓혀 크게 그리고, 남는 위아래 빈 곳은 없앤다. */
+private fun gridSpan(figure: ProblemFigure): Pair<Int, Int>? =
+    when (figure.type) {
+        FigureType.GRID -> (figure.params["w"] ?: 3).coerceIn(1, 30) to (figure.params["h"] ?: 3).coerceIn(1, 30)
+        FigureType.GRID_POLYGON -> (figure.params["cols"] ?: 4).coerceIn(1, 24) to (figure.params["rows"] ?: 4).coerceIn(1, 24)
+        else -> null
+    }
+
+private fun figureHeight(grid: Pair<Int, Int>?): Dp = grid?.let { (cols, rows) -> gridCell(cols, rows) * rows + GRID_MARGIN } ?: FIGURE_HEIGHT
+
+private fun DrawScope.figureSide(grid: Pair<Int, Int>?): Float =
+    grid?.let { (cols, rows) -> min(gridCell(cols, rows).toPx() * maxOf(cols, rows), size.width * 0.95f) }
+        ?: (min(size.width, size.height) * 0.85f)
+
+private fun gridCell(
+    cols: Int,
+    rows: Int,
+): Dp = minOf(GRID_MAX_WIDTH / cols, GRID_MAX_HEIGHT / rows)
 
 /** 격자 위 색칠 다각형(넓이 문제). 옅은 모눈 + 반투명 채움 + 외곽선. */
 private fun DrawScope.drawGridPolygon(

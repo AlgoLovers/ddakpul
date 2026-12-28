@@ -1,20 +1,23 @@
 package com.ddakpul.math.presentation.result
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,19 +26,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
 import com.ddakpul.math.core.designsystem.component.BlockTower
 import com.ddakpul.math.core.designsystem.component.ButtonShape
 import com.ddakpul.math.core.designsystem.component.PrimaryButton
-import com.ddakpul.math.core.designsystem.component.ValueRow
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.GradingResult
 import com.ddakpul.math.domain.model.SolutionVideo
 
@@ -120,7 +123,7 @@ fun ResultSheet(
             ExplanationTabs(result = result, solutionVideo = solutionVideo, onWatchVideo = onWatchVideo)
 
             if (showExplanation) {
-                Text(
+                WordText(
                     text = stringResource(R.string.result_remediation_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
@@ -193,7 +196,7 @@ private fun ResultActions(
 ) {
     if (reviewMode) {
         PrimaryButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
-            Text(
+            WordText(
                 text = stringResource(R.string.review_back),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
@@ -212,7 +215,7 @@ private fun ResultActions(
             // 고정 height는 글자 배율 2.0에서 라벨을 세로로 잘라먹는다.
             modifier = Modifier.heightIn(min = 56.dp),
         ) {
-            Text(
+            WordText(
                 text = stringResource(R.string.result_finish),
                 style = MaterialTheme.typography.titleSmall,
             )
@@ -221,18 +224,18 @@ private fun ResultActions(
             // 규칙 7(오답 직후 재도전)이 이어질 상황이면 버튼이 스스로 무슨 일이 일어날지 말한다.
             if (!result.isCorrect && retryLikely) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
+                    WordText(
                         text = stringResource(R.string.result_retry_cta),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text(
+                    WordText(
                         text = stringResource(R.string.result_retry_sub),
                         style = MaterialTheme.typography.labelSmall,
                     )
                 }
             } else {
-                Text(
+                WordText(
                     text = stringResource(R.string.result_next),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -249,11 +252,11 @@ private fun ResultHeader(
     praise: String,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
+        WordText(
             text = stringResource(if (isCorrect) R.string.result_correct else R.string.result_grow_title),
             style = MaterialTheme.typography.headlineMedium,
         )
-        Text(
+        WordText(
             text = praise,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -261,42 +264,73 @@ private fun ResultHeader(
     }
 }
 
-/** 정답 줄 — 정답 값과 (있으면) 몇 문제째 이어서 맞혔는지. */
+/** 정답 — 크게. (있으면) 몇 문제째 이어서 맞혔는지 함께. */
 @Composable
 private fun CorrectAnswerRow(
     answer: String,
     sessionStreak: Int,
 ) {
-    ValueRow(
-        name = stringResource(R.string.result_answer_label),
-        value = answer,
-        note =
-            if (sessionStreak >= STREAK_PRAISE_THRESHOLD) {
-                stringResource(R.string.result_streak_pill, sessionStreak)
-            } else {
-                null
-            },
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        AnswerValue(label = stringResource(R.string.result_answer_label), value = answer, isCorrect = true)
+        if (sessionStreak >= STREAK_PRAISE_THRESHOLD) {
+            WordText(text = stringResource(R.string.result_streak_pill, sessionStreak), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
 }
 
-/** 오답 비교 — 정답과 내 답을 위아래로. 판정이 아니라 차이를 보여주는 게 목적. */
+/** 오답 비교 — 짧은 답은 나란히, 긴 답은 위아래로. 판정이 아니라 차이를 보여주는 게 목적. */
 @Composable
 private fun AnswerCompare(
     myAnswer: String,
     correctAnswer: String,
 ) {
-    Column {
-        ValueRow(name = stringResource(R.string.result_answer_label), value = correctAnswer)
-        ValueRow(name = stringResource(R.string.result_my_answer_label), value = myAnswer)
+    val sideBySide = maxOf(myAnswer.length, correctAnswer.length) <= SHORT_ANSWER_LENGTH && LocalDensity.current.fontScale <= 1.3f
+    val correct: @Composable (Modifier) -> Unit = {
+        AnswerValue(stringResource(R.string.result_answer_label), correctAnswer, isCorrect = true, modifier = it)
+    }
+    val mine: @Composable (Modifier) -> Unit = {
+        AnswerValue(stringResource(R.string.result_my_answer_label), myAnswer, isCorrect = false, modifier = it)
+    }
+    if (sideBySide) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            correct(Modifier.weight(1f))
+            mine(Modifier.weight(1f))
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            correct(Modifier)
+            mine(Modifier)
+        }
     }
 }
+
+@Composable
+private fun AnswerValue(
+    label: String,
+    value: String,
+    isCorrect: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier = modifier.semantics(mergeDescendants = true) {}) {
+        WordText(text = label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        WordText(
+            text = value,
+            style = if (value.length <= SHORT_ANSWER_LENGTH) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+            color = if (isCorrect) colors.onSecondaryContainer else colors.onSurface,
+        )
+    }
+}
+
+/** 크게 나란히 보여 줄 수 있는 답의 글자 수. */
+private const val SHORT_ANSWER_LENGTH = 7
 
 /** 오개념 — 고른 오답에 맞는 "이런 실수를 한 건 아닐까요?" 피드백. */
 @Composable
 private fun MistakeNote(body: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = stringResource(R.string.result_mistake_label), style = MaterialTheme.typography.titleMedium)
-        Text(text = body, style = MaterialTheme.typography.bodyLarge)
+        WordText(text = stringResource(R.string.result_mistake_label), style = MaterialTheme.typography.titleMedium)
+        WordText(text = body, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -346,7 +380,7 @@ private fun ExplanationTabs(
                 ResultTab.VIDEO, null -> null
             }
         body?.let {
-            Text(text = it, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+            WordText(text = it, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
         }
     }
 }
@@ -364,16 +398,26 @@ private fun ResultTabPill(
             modifier
                 .clickable(onClick = onClick, role = Role.Tab)
                 .semantics { selected = isSelected }
+                .width(IntrinsicSize.Max)
                 .heightIn(min = 48.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Text(
+        WordText(
             text = stringResource(tab.labelRes()),
             style = MaterialTheme.typography.titleMedium,
             color = if (isSelected) colors.onSurface else colors.onSurfaceVariant,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-            textDecoration = if (isSelected) TextDecoration.Underline else null,
         )
+        if (isSelected) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .background(colors.primary),
+            )
+        }
     }
 }
 
@@ -398,7 +442,7 @@ private fun GoalReached(goal: Int) {
             label = stringResource(R.string.home_tower_a11y, goal, goal),
             blockSize = 16.dp,
         )
-        Text(text = stringResource(R.string.result_goal_reached), style = MaterialTheme.typography.titleMedium)
+        WordText(text = stringResource(R.string.result_goal_reached), style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -406,8 +450,8 @@ private fun GoalReached(goal: Int) {
 @Composable
 private fun SoftCutNote() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = stringResource(R.string.result_softcut_title), style = MaterialTheme.typography.titleMedium)
-        Text(
+        WordText(text = stringResource(R.string.result_softcut_title), style = MaterialTheme.typography.titleMedium)
+        WordText(
             text = stringResource(R.string.result_softcut_body),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

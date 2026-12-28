@@ -7,32 +7,36 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ddakpul.math.R
-import com.ddakpul.math.core.designsystem.component.Block
 import com.ddakpul.math.core.designsystem.component.BlockColumn
+import com.ddakpul.math.core.designsystem.component.BlockRow
 import com.ddakpul.math.core.designsystem.component.BlockTower
 import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.MasteryStage
 import com.ddakpul.math.core.designsystem.component.PrimaryButton
 import com.ddakpul.math.core.designsystem.component.Section
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.core.designsystem.component.labelRes
 import com.ddakpul.math.core.designsystem.component.masteryStageOf
 import com.ddakpul.math.domain.model.AreaStat
@@ -41,6 +45,7 @@ import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.presentation.common.labelRes
 import com.ddakpul.math.presentation.common.rememberNotificationPermissionRequest
 import com.ddakpul.math.presentation.common.woodTone
+import java.time.format.TextStyle as DayStyle
 
 @Composable
 fun HomeScreen(
@@ -59,7 +64,7 @@ fun HomeScreen(
         stats = uiState.stats,
         dailyGoal = uiState.dailyGoal,
         reviewDueCount = uiState.reviewDueCount,
-        weekSolved = uiState.weekSolved,
+        week = uiState.week,
         onStartLearning = onStartLearning,
         modifier = modifier,
         showReminderPrompt = uiState.showReminderPrompt,
@@ -76,7 +81,7 @@ private fun HomeContent(
     stats: LearningStats?,
     dailyGoal: Int,
     reviewDueCount: Int,
-    weekSolved: List<Int>,
+    week: List<DayBlocks>,
     onStartLearning: () -> Unit,
     modifier: Modifier = Modifier,
     showReminderPrompt: Boolean = false,
@@ -95,19 +100,19 @@ private fun HomeContent(
         ) {
             TodayTower(solved = stats?.todaySolved ?: 0, goal = dailyGoal)
             PrimaryButton(onClick = onStartLearning, modifier = Modifier.fillMaxWidth()) {
-                Text(
+                WordText(
                     text = stringResource(if (stats?.isEmpty == false) R.string.home_cta_continue else R.string.home_start),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
             if (reviewDueCount > 0) {
-                Text(
+                WordText(
                     text = pluralStringResource(R.plurals.home_review_ready, reviewDueCount, reviewDueCount),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            if (weekSolved.any { it > 0 }) {
-                WeekTowers(weekSolved = weekSolved, streakDays = stats?.streakDays ?: 0)
+            if (week.any { it.solved > 0 }) {
+                WeekTowers(week = week, streakDays = stats?.streakDays ?: 0)
             }
             if (showReminderPrompt) {
                 ReminderPrompt(onAccept = onAcceptReminder, onDismiss = onDismissReminder)
@@ -123,31 +128,43 @@ private fun TodayTower(
     solved: Int,
     goal: Int,
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text =
-                when {
-                    solved == 0 -> stringResource(R.string.home_tower_start)
-                    solved < goal -> pluralStringResource(R.plurals.home_tower_progress, solved, solved)
-                    else -> stringResource(R.string.home_tower_done)
-                },
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text =
-                when {
-                    solved == 0 -> stringResource(R.string.home_tower_start_body)
-                    solved < goal -> pluralStringResource(R.plurals.home_tower_remaining, goal - solved, goal - solved)
-                    else -> pluralStringResource(R.plurals.home_tower_done_body, solved, solved)
-                },
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            WordText(
+                text =
+                    when {
+                        solved == 0 -> stringResource(R.string.home_tower_start)
+                        solved < goal -> pluralStringResource(R.plurals.home_tower_progress, solved, solved)
+                        else -> stringResource(R.string.home_tower_done)
+                    },
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            WordText(
+                text =
+                    when {
+                        solved == 0 -> stringResource(R.string.home_tower_start_body)
+                        solved < goal -> pluralStringResource(R.plurals.home_tower_remaining, goal - solved, goal - solved)
+                        else -> pluralStringResource(R.plurals.home_tower_done_body, solved, solved)
+                    },
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         BlockTower(
             solved = solved,
             total = goal,
             label = stringResource(R.string.home_tower_a11y, goal, solved),
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 20.dp),
+            // 목표가 많을수록 줄이 늘어나니 나무를 줄여 글 옆에 들어가게 한다.
+            blockSize =
+                when {
+                    goal <= 5 -> 40.dp
+                    goal <= 10 -> 32.dp
+                    else -> 24.dp
+                },
         )
     }
 }
@@ -162,15 +179,15 @@ private fun ReminderPrompt(
     onDismiss: () -> Unit,
 ) {
     Section(title = stringResource(R.string.home_reminder_prompt_title)) {
-        Text(
+        WordText(
             text = stringResource(R.string.home_reminder_prompt_body),
             style = MaterialTheme.typography.bodyLarge,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onAccept, shape = ButtonShape) {
-                Text(stringResource(R.string.home_reminder_prompt_accept))
+                WordText(stringResource(R.string.home_reminder_prompt_accept))
             }
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.home_reminder_prompt_dismiss)) }
+            TextButton(onClick = onDismiss) { WordText(stringResource(R.string.home_reminder_prompt_dismiss)) }
         }
     }
 }
@@ -178,29 +195,38 @@ private fun ReminderPrompt(
 /** 일주일 동안 쌓은 나무 — 맨 오른쪽이 오늘. 쉰 날은 점으로만 둔다(끊겼다고 다그치지 않는다). */
 @Composable
 private fun WeekTowers(
-    weekSolved: List<Int>,
+    week: List<DayBlocks>,
     streakDays: Int,
 ) {
     Section(title = stringResource(R.string.home_week_title)) {
         if (streakDays > 1) {
-            Text(
+            WordText(
                 text = stringResource(R.string.home_streak, streakDays),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val tallest = weekSolved.max().coerceAtMost(MAX_WEEK_BLOCKS)
-        val label = stringResource(R.string.home_week_a11y, weekSolved.joinToString(", "))
-        Row(modifier = Modifier.fillMaxWidth().semantics { contentDescription = label }) {
-            weekSolved.forEach { solved ->
-                val blocks = solved.coerceAtMost(MAX_WEEK_BLOCKS)
-                BlockColumn(
-                    filled = blocks,
-                    total = blocks,
-                    maxTotal = tallest,
-                    blockSize = 12.dp,
+        val tallest = week.maxOf { it.solved }.coerceAtMost(MAX_WEEK_BLOCKS)
+        val label = stringResource(R.string.home_week_a11y, week.joinToString(", ") { it.solved.toString() })
+        val locale = LocalConfiguration.current.locales[0]
+        Row(modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }) {
+            week.forEachIndexed { index, day ->
+                val blocks = day.solved.coerceAtMost(MAX_WEEK_BLOCKS)
+                val isToday = index == week.lastIndex
+                Column(
                     modifier = Modifier.weight(1f),
-                )
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    BlockColumn(filled = blocks, total = blocks, maxTotal = tallest, blockSize = 14.dp)
+                    WordText(
+                        text = if (isToday) stringResource(R.string.home_week_today) else day.dayOfWeek.getDisplayName(DayStyle.SHORT, locale),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (isToday) FontWeight.Bold else null,
+                        color = if (isToday) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }
@@ -216,21 +242,29 @@ private fun SkillMap(stats: LearningStats?) {
     Section(title = stringResource(R.string.home_skill_title)) {
         MathArea.entries.forEach { area ->
             val stat = byArea[area] ?: AreaStat(area = area, solved = 0, correct = 0)
+            val stage = masteryStageOf(solved = stat.solved, accuracy = stat.accuracy)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Block(tone = area.woodTone())
-                Text(
+                WordText(
                     text = stringResource(area.labelRes()),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
-                    text = stringResource(masteryStageOf(solved = stat.solved, accuracy = stat.accuracy).labelRes()),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                WordText(
+                    text = stringResource(stage.labelRes()),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (stage == MasteryStage.NOT_ATTEMPTED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                )
+                // 단계만큼 색을 채운다(연습이 필요해요 1 · 연습 중 2 · 잘해요 3).
+                BlockRow(
+                    filled = stage.ordinal,
+                    total = MasteryStage.entries.lastIndex,
+                    label = "",
+                    tone = area.woodTone(),
+                    modifier = Modifier.width(74.dp),
                 )
             }
         }

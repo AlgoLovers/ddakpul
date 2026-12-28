@@ -12,7 +12,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
 import com.ddakpul.math.core.designsystem.component.ButtonShape
 import com.ddakpul.math.core.designsystem.component.Section
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.ExclusionReport
 
 /** 목록에서 한 문제의 지문을 보여 주는 최대 줄 수. */
@@ -38,20 +38,20 @@ internal fun FeedbackExportCard(
     onOpenList: () -> Unit,
 ) {
     Section(title = stringResource(R.string.settings_feedback_title)) {
-        Text(
+        WordText(
             text = stringResource(R.string.settings_feedback_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (excludedCount > 0) {
             OutlinedButton(shape = ButtonShape, onClick = onOpenList) {
-                Text(stringResource(R.string.settings_excluded_open, excludedCount))
+                WordText(stringResource(R.string.settings_excluded_open, excludedCount))
             }
             OutlinedButton(shape = ButtonShape, onClick = onShare) {
-                Text(stringResource(R.string.settings_feedback_share, excludedCount))
+                WordText(stringResource(R.string.settings_feedback_share, excludedCount))
             }
         } else {
-            Text(
+            WordText(
                 text = stringResource(R.string.settings_feedback_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -69,13 +69,13 @@ internal fun ExcludedProblemsDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_excluded_title)) },
+        title = { WordText(stringResource(R.string.settings_excluded_title)) },
         text = {
             if (entries.isEmpty()) {
-                Text(stringResource(R.string.settings_feedback_empty))
+                WordText(stringResource(R.string.settings_feedback_empty))
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.settings_excluded_desc))
+                    WordText(stringResource(R.string.settings_excluded_desc))
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                         items(entries, key = { it.problemId }) { entry ->
                             ExcludedProblemRow(entry = entry, onRestore = { onRestore(entry.problemId) })
@@ -86,7 +86,7 @@ internal fun ExcludedProblemsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_excluded_close)) }
+            TextButton(onClick = onDismiss) { WordText(stringResource(R.string.settings_excluded_close)) }
         },
     )
 }
@@ -104,7 +104,7 @@ private fun ExcludedProblemRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        WordText(
             text = statement,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = STATEMENT_MAX_LINES,
@@ -115,7 +115,7 @@ private fun ExcludedProblemRow(
             onClick = onRestore,
             modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = restoreLabel },
         ) {
-            Text(stringResource(R.string.settings_excluded_restore))
+            WordText(stringResource(R.string.settings_excluded_restore))
         }
     }
 }
