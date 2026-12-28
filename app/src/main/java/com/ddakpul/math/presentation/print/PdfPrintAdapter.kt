@@ -10,12 +10,19 @@ import android.print.PrintDocumentAdapter
 import android.print.PrintDocumentInfo
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.concurrent.Executors
 
-/** 생성한 학습지 PDF를 안드로이드 인쇄 프레임워크로 흘려보내는 어댑터. */
-class WorksheetPrintAdapter(
+/**
+ * PDF를 안드로이드 인쇄 프레임워크로 흘려보내는 어댑터(학습지·리포트 공용).
+ * 인쇄 창에서 용지나 방향을 바꾸면 그 크기로 다시 만든다. 만드는 일은 화면이 멈추지 않게 뒤에서 한다.
+ */
+internal class PdfPrintAdapter(
     private val fileName: String,
-    private val generatePdf: () -> PdfDocument,
+    private val generatePdf: (Paper) -> PdfDocument,
 ) : PrintDocumentAdapter() {
+    private val worker = Executors.newSingleThreadExecutor()
+    private var paper = Paper.A4
+
     override fun onLayout(
         oldAttributes: PrintAttributes?,
         newAttributes: PrintAttributes?,
@@ -27,6 +34,8 @@ class WorksheetPrintAdapter(
             callback.onLayoutCancelled()
             return
         }
+        val media = newAttributes?.mediaSize
+        paper = Paper.ofMils(media?.widthMils, media?.heightMils)
         val info =
             PrintDocumentInfo
                 .Builder(fileName)
@@ -41,11 +50,27 @@ class WorksheetPrintAdapter(
         cancellationSignal: CancellationSignal?,
         callback: WriteResultCallback,
     ) {
-        val document = generatePdf()
+        val target = paper
+        worker.execute { write(target, destination, cancellationSignal, callback) }
+    }
+
+    override fun onFinish() {
+        worker.shutdown()
+    }
+
+    private fun write(
+        target: Paper,
+        destination: ParcelFileDescriptor,
+        cancellationSignal: CancellationSignal?,
+        callback: WriteResultCallback,
+    ) {
+        if (cancellationSignal?.isCanceled == true) {
+            callback.onWriteCancelled()
+            return
+        }
+        val document = generatePdf(target)
         try {
-            FileOutputStream(destination.fileDescriptor).use { output ->
-                document.writeTo(output)
-            }
+            FileOutputStream(destination.fileDescriptor).use { output -> document.writeTo(output) }
             callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
         } catch (e: IOException) {
             callback.onWriteFailed(e.message)

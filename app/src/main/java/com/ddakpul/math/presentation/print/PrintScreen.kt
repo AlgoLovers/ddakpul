@@ -241,8 +241,8 @@ private fun printWorksheet(
     val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
     val jobName = context.getString(R.string.print_job_name)
     val adapter =
-        WorksheetPrintAdapter(fileName = "ddakpul-worksheet.pdf") {
-            WorksheetPdfGenerator(problems, includeAnswers, texts).generate()
+        PdfPrintAdapter(fileName = "ddakpul-worksheet.pdf") { paper ->
+            WorksheetPdfGenerator(paper, problems, includeAnswers, texts).generate()
         }
     val attributes =
         PrintAttributes
