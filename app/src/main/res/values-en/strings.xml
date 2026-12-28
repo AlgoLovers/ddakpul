@@ -315,12 +315,14 @@
 
     <!-- Settings · high-quality neural voice (runtime download) -->
     <string name="tts_supertonic_name">High-quality voice (Supertonic)</string>
-    <string name="tts_error_download_failed">Download failed</string>
-    <string name="tts_error_save_failed">Couldn\'t save: %1$s</string>
+    <string name="tts_error_network">The connection was lost. Check your internet and try again. What you already downloaded is kept.</string>
+    <string name="tts_error_no_space">Not enough storage. Free up %1$dMB and try again.</string>
     <string name="settings_neural_desc">A neural voice that sounds more natural. Download about %1$dMB once and use it offline.</string>
     <string name="settings_neural_download">Download (about %1$dMB)</string>
     <string name="settings_neural_downloading">Downloading… %1$d%%</string>
-    <string name="settings_neural_failed">Download failed: %1$s</string>
+    <string name="settings_neural_pause">Pause download</string>
+    <string name="settings_neural_resume">Resume (about %1$dMB left)</string>
+    <string name="settings_neural_discard">Delete what was downloaded</string>
 
     <string name="settings_reset">Reset learning records</string>
     <string name="settings_reset_desc">Returns all solving history and level to the starting state.</string>
