@@ -41,6 +41,10 @@
         <item quantity="one">%1$d topic is due for review</item>
         <item quantity="other">%1$d topics are due for review</item>
     </plurals>
+    <plurals name="home_wrong_count">
+        <item quantity="one">%1$d problem</item>
+        <item quantity="other">%1$d problems</item>
+    </plurals>
     <string name="home_skill_title">My skill map</string>
     <string name="home_unit_count">%1$d</string>
     <string name="home_unit_percent">%1$d%%</string>
