@@ -36,6 +36,9 @@
     <plurals name="home_review_ready">
         <item quantity="other">복습할 때가 된 개념이 %1$d개 있어요</item>
     </plurals>
+    <plurals name="home_wrong_count">
+        <item quantity="other">%1$d문제</item>
+    </plurals>
     <string name="home_skill_title">내 실력 지도</string>
     <string name="home_unit_count">%1$d</string>
     <string name="home_unit_percent">%1$d%%</string>

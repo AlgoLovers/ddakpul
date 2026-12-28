@@ -1,18 +1,24 @@
 package com.ddakpul.math.presentation.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +56,7 @@ import java.time.format.TextStyle as DayStyle
 @Composable
 fun HomeScreen(
     onStartLearning: () -> Unit,
+    onOpenReviewNote: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -64,8 +71,10 @@ fun HomeScreen(
         stats = uiState.stats,
         dailyGoal = uiState.dailyGoal,
         reviewDueCount = uiState.reviewDueCount,
+        wrongCount = uiState.wrongCount,
         week = uiState.week,
         onStartLearning = onStartLearning,
+        onOpenReviewNote = onOpenReviewNote,
         modifier = modifier,
         showReminderPrompt = uiState.showReminderPrompt,
         onAcceptReminder = { requestPermission(context) },
@@ -81,8 +90,10 @@ private fun HomeContent(
     stats: LearningStats?,
     dailyGoal: Int,
     reviewDueCount: Int,
+    wrongCount: Int,
     week: List<DayBlocks>,
     onStartLearning: () -> Unit,
+    onOpenReviewNote: () -> Unit,
     modifier: Modifier = Modifier,
     showReminderPrompt: Boolean = false,
     onAcceptReminder: () -> Unit = {},
@@ -111,6 +122,9 @@ private fun HomeContent(
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
+            if (wrongCount > 0) {
+                ReviewNoteRow(wrongCount = wrongCount, onClick = onOpenReviewNote)
+            }
             if (week.any { it.solved > 0 }) {
                 WeekTowers(week = week, streakDays = stats?.streakDays ?: 0)
             }
@@ -118,6 +132,43 @@ private fun HomeContent(
                 ReminderPrompt(onAccept = onAcceptReminder, onDismiss = onDismissReminder)
             }
             SkillMap(stats = stats)
+        }
+    }
+}
+
+/** 오답 노트로 바로 가는 줄. 리포트를 끝까지 내려야만 열리던 것을 홈에서 한 번에(#55). */
+@Composable
+private fun ReviewNoteRow(
+    wrongCount: Int,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = ButtonShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 56.dp).padding(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WordText(
+                text = stringResource(R.string.review_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            WordText(
+                text = pluralStringResource(R.plurals.home_wrong_count, wrongCount, wrongCount),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

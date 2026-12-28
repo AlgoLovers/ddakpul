@@ -11,6 +11,7 @@ import com.ddakpul.math.domain.usecase.DismissReminderPromptUseCase
 import com.ddakpul.math.domain.usecase.ObserveDailyGoalUseCase
 import com.ddakpul.math.domain.usecase.ObserveLearningStatsUseCase
 import com.ddakpul.math.domain.usecase.ObserveReminderPromptUseCase
+import com.ddakpul.math.domain.usecase.ObserveWrongProblemsUseCase
 import com.ddakpul.math.domain.usecase.RescheduleStudyReminderUseCase
 import com.ddakpul.math.domain.usecase.SetStudyReminderUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,6 +29,8 @@ data class HomeUiState(
     val dailyGoal: Int = SessionGoals.DAILY_GOAL_PROBLEMS,
     /** 오늘 복습이 만기된 그룹 수 — 0이면 복습 카드를 숨긴다. */
     val reviewDueCount: Int = 0,
+    /** 오답 노트에 있는 문제 수 — 0이면 홈의 오답 노트 줄을 숨긴다. */
+    val wrongCount: Int = 0,
     /** 워밍업을 마친 뒤 한 번만 보이는 "매일 알림 받을까요?" 안내. */
     val showReminderPrompt: Boolean = false,
     /** 최근 7일 동안 하루에 푼 문제 수(오래된 날부터 오늘까지) — '일주일 동안 쌓은 나무'. */
@@ -48,6 +51,7 @@ class HomeViewModel
         observeDailyGoal: ObserveDailyGoalUseCase,
         countDueReviews: CountDueReviewsUseCase,
         observeReminderPrompt: ObserveReminderPromptUseCase,
+        observeWrongProblems: ObserveWrongProblemsUseCase,
         private val setStudyReminder: SetStudyReminderUseCase,
         private val dismissReminderPrompt: DismissReminderPromptUseCase,
         rescheduleStudyReminder: RescheduleStudyReminderUseCase,
@@ -66,7 +70,8 @@ class HomeViewModel
                 ),
                 observeDailyGoal(),
                 observeReminderPrompt(),
-            ) { stats, goal, showReminderPrompt ->
+                observeWrongProblems(),
+            ) { stats, goal, showReminderPrompt, wrongProblems ->
                 // 시도 기록이 바뀔 때마다 stats가 다시 흐르므로, 복습 만기 수도 같은 타이밍에 재계산된다.
                 val now = clock.nowMillis()
                 HomeUiState(
@@ -77,6 +82,7 @@ class HomeViewModel
                             zoneOffsetMillis = clock.zoneOffsetMillis(),
                             nowMillis = now,
                         ),
+                    wrongCount = wrongProblems.size,
                     showReminderPrompt = showReminderPrompt,
                     week = weekOf(stats, today = Math.floorDiv(now + clock.zoneOffsetMillis(), MILLIS_PER_DAY)),
                 )

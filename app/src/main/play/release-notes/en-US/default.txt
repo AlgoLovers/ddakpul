@@ -1,5 +1,6 @@
-A fresh new look: every problem you solve adds a block to today's tower.
+A fresh new look and app icon: every problem you solve adds a block to today's tower.
 Faster first start, with a welcome screen instead of a blank one.
+Open your review notes right from Home.
 Bring back problems you removed, right from Settings.
 Review problems no longer change your level.
 Your past records stay visible when you switch languages.
