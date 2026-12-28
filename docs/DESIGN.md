@@ -15,6 +15,7 @@
 앱의 모든 진행은 **쌓기나무**로 보여 준다. 문제 속 쌓기나무와 같은 그림이라 "한 문제 = 나무 하나"가 바로 읽힌다.
 오늘 목표 = 탑(`BlockTower`), 풀이 진행·난이도 = 한 줄(`BlockRow`), 일주일·영역 = 기둥(`BlockColumn`).
 고리·막대·알약 배지로 같은 것을 또 그리지 않는다. 시안은 `docs/design/v2-mockup.html?v=b`.
+앱 아이콘과 스토어 그림도 같은 나무로 그린다(`tools/branding/blocks.py`, 색은 `Color.kt`와 같은 값).
 
 - 한 화면에 채운 버튼은 하나(`PrimaryButton`). 나머지는 테두리 버튼이나 글자 버튼. 버튼·보기 모양은 `ButtonShape`,
   고르는 칩은 `ChoiceChip`.

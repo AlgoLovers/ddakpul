@@ -134,23 +134,34 @@ fun OnboardingScreen(
 
 @Composable
 private fun IntroStep() {
-    WordText(
-        text = stringResource(R.string.onboarding_welcome_title),
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
-    )
-    WordText(
-        text = stringResource(R.string.onboarding_welcome_subtitle),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    BlockTower(
-        solved = INTRO_BLOCKS,
-        total = INTRO_BLOCKS,
-        label = "",
-        blockSize = 36.dp,
-        modifier = Modifier.padding(vertical = 12.dp),
-    )
+    // 홈과 같은 자리 - 탑을 글 옆에 두어 작은 폰에서도 소개 세 가지가 버튼에 가리지 않는다.
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WordText(
+                text = stringResource(R.string.onboarding_welcome_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            WordText(
+                text = stringResource(R.string.onboarding_welcome_subtitle),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        BlockTower(
+            solved = INTRO_BLOCKS,
+            total = INTRO_BLOCKS,
+            label = "",
+            blockSize = 40.dp,
+        )
+    }
     TitledText(stringResource(R.string.onboarding_value1_title), stringResource(R.string.onboarding_value1_body))
     TitledText(stringResource(R.string.onboarding_value2_title), stringResource(R.string.onboarding_value2_body))
     TitledText(stringResource(R.string.onboarding_value3_title), stringResource(R.string.onboarding_value3_body))

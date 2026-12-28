@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 런처 아이콘 — 쌓기나무 셋. tools/branding/render_icon.py가 만든다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFE6A3"
+        android:pathData="M54.00,24.50 L67.42,32.25 L54.00,40.00 L40.58,32.25 Z" />
+    <path
+        android:fillColor="#FAC94B"
+        android:pathData="M40.58,32.25 L54.00,40.00 L54.00,55.50 L40.58,47.75 Z" />
+    <path
+        android:fillColor="#DFA422"
+        android:pathData="M54.00,40.00 L67.42,32.25 L67.42,47.75 L54.00,55.50 Z" />
+    <path
+        android:fillColor="#A8CBFF"
+        android:pathData="M40.58,47.75 L54.00,55.50 L40.58,63.25 L27.15,55.50 Z" />
+    <path
+        android:fillColor="#5590F0"
+        android:pathData="M27.15,55.50 L40.58,63.25 L40.58,78.75 L27.15,71.00 Z" />
+    <path
+        android:fillColor="#2F62C9"
+        android:pathData="M40.58,63.25 L54.00,55.50 L54.00,71.00 L40.58,78.75 Z" />
+    <path
+        android:fillColor="#FFBDAE"
+        android:pathData="M67.42,47.75 L80.85,55.50 L67.42,63.25 L54.00,55.50 Z" />
+    <path
+        android:fillColor="#F58069"
+        android:pathData="M54.00,55.50 L67.42,63.25 L67.42,78.75 L54.00,71.00 Z" />
+    <path
+        android:fillColor="#D25A45"
+        android:pathData="M67.42,63.25 L80.85,55.50 L80.85,71.00 L67.42,78.75 Z" />
+</vector>
