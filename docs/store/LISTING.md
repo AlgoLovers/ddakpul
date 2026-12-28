@@ -42,7 +42,7 @@
 아이가 어느 영역(수와 연산·변화와 관계·도형과 측정·자료와 가능성)이 강하고 어디가 약한지 한눈에 보이는 리포트를 제공합니다. 숫자만 보여주는 데서 멈추지 않고, "지금은 이 부분을 함께 보세요" 같은 실행 가능한 코칭까지 드립니다. 리포트는 인쇄해 보관할 수 있습니다.
 
 ■ 계정도, 광고도 없이 — 안심하고 맡기는 학습
-문제 풀이·채점·추천·리포트 같은 핵심 학습은 인터넷 없이 기기 안에서 완결됩니다(읽어주기 음성과 해설 영상만 원할 때 내려받아요). 회원가입이 필요 없고, 아이의 학습 기록은 단 한 건도 기기 밖으로 나가지 않습니다. 광고는 아이에게 보여주지 않습니다.
+문제 풀이·채점·추천·리포트 같은 핵심 학습은 인터넷 없이 기기 안에서 완결됩니다(해설 영상만 원할 때 내려받아요). 회원가입이 필요 없고, 아이의 학습 기록은 단 한 건도 기기 밖으로 나가지 않습니다. 광고는 아이에게 보여주지 않습니다.
 
 ■ 별사탕·기프티콘으로 낚지 않습니다
 코인·리더보드·실물 보상 같은 자극 대신, '푸는 재미'와 '해냈다'는 경험으로만 학습을 이어갑니다. 정답보다 '어떻게 풀었는지'를 칭찬하도록 설계했습니다.
@@ -86,7 +86,7 @@ Every problem explains *how* to solve it, so children understand on their own. A
 See at a glance which of the four areas your child is strong or weak in — and get an actionable "next step," not just statistics. Reports can be printed.
 
 ■ No account, no ads — learning you can trust
-Solving, grading, recommendation and reports all run on-device, fully offline (only optional read-aloud voices and solution videos are downloaded). No sign-up, and your child's records never leave the device. No ads shown to children.
+Solving, grading, recommendation and reports all run on-device, fully offline (only optional solution videos are downloaded). No sign-up, and your child's records never leave the device. No ads shown to children.
 
 ■ No candy, no gift cards
 No coins, leaderboards or physical rewards — just the joy of solving and the "I did it" moment. Designed to praise *how* you solved, not just the answer.
