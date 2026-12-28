@@ -49,7 +49,8 @@ app/src/main/java/com/ddakpul/math/
    그룹(영역) 선택은 **그날 가장 적게 낸 영역 우선**으로 4영역 균형(소프트). 은행이 얇으면 best-effort.
    / 6. `Difficulty.MIN~MAX`로 clamp
 7. 재도전: 직전 1문제만 틀렸으면 같은 그룹의 **다른** 문제
-8. 간격 복습: 숙달 그룹을 Leitner 박스(1·3·7·14·30일)로, 3문제마다 1복습 슬롯(난이도 불변)
+8. 간격 복습: 숙달 그룹을 Leitner 박스(1·3·7·14·30일)로, 3문제마다 1복습 슬롯(난이도 불변 —
+   복습 시도는 승급·강등·정체·재도전 판정에 세지 않는다)
 
 **우선순위: 0(워밍업) > 4(정체) > 8(복습) > 1·2(승급/강등) > 7(재도전) > 3(유지)**
 구현: `domain/usecase/RecommendNextProblemUseCase.kt`(+`ComputeReviewQueueUseCase.kt`).

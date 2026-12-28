@@ -21,6 +21,7 @@ class SubmitDissectionUseCase
             timeSpentSec: Int,
             timestamp: Long,
             reviewMode: Boolean = false,
+            scheduledReview: Boolean = false,
         ): DissectionValidation {
             val puzzle =
                 problem.dissection
@@ -32,6 +33,7 @@ class SubmitDissectionUseCase
                 timeSpentSec = timeSpentSec,
                 timestamp = timestamp,
                 reviewMode = reviewMode,
+                scheduledReview = scheduledReview,
             )
             return result
         }

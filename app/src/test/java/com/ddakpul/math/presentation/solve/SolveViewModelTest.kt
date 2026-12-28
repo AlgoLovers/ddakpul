@@ -159,6 +159,29 @@ class SolveViewModelTest {
             vm.uiState.first { it.phase == SolvePhase.GRADED }
 
             assertThat(learner.recordedAttempts.single().reviewMode).isTrue()
+            assertThat(learner.recordedAttempts.single().scheduledReview).isFalse()
+        }
+
+    @Test
+    fun `복습 슬롯에서 푼 문제는 예정된 복습으로 기록된다`() =
+        runTest {
+            val day = 24L * 60 * 60 * 1000
+            repeat(3) { learner.recordAttempt(TestFixtures.attempt("d1-1", false, timestamp = START_MILLIS - day * 11)) }
+            // 열흘 전에 숙달해 만기가 지난 그룹 + 오늘 이미 2문제 → 세 번째가 복습 슬롯.
+            listOf("d2-1", "d2-2").forEach { learner.recordAttempt(TestFixtures.attempt(it, true, timestamp = START_MILLIS - day * 10)) }
+            listOf("d3-1" to true, "d3-2" to false).forEach { (id, ok) -> learner.recordAttempt(TestFixtures.attempt(id, ok, timestamp = START_MILLIS)) }
+
+            val vm = viewModel()
+            assertThat(vm.awaitSolving().isScheduledReview).isTrue()
+            vm.selectChoice(WRONG_INDEX)
+            vm.submit()
+            val graded = vm.uiState.first { it.phase == SolvePhase.GRADED }
+
+            val recorded = learner.recordedAttempts.last()
+            assertThat(recorded.scheduledReview).isTrue()
+            assertThat(recorded.reviewMode).isFalse()
+            // 복습 오답은 재도전(규칙7)으로 이어지지 않으므로 "비슷한 문제 한 번 더"를 약속하지 않는다.
+            assertThat(graded.retryLikely).isFalse()
         }
 
     /**

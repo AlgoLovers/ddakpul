@@ -239,6 +239,7 @@ class SolveViewModel
                             timeSpentSec = elapsedOnQuestionSec(),
                             timestamp = clock.nowMillis(),
                             reviewMode = current.reviewMode,
+                            scheduledReview = current.isScheduledReview,
                         )
                     _uiState.update {
                         it.copy(
@@ -247,7 +248,7 @@ class SolveViewModel
                             goalJustReached = it.problemOrdinal == it.dailyGoal,
                             result = gradingResult,
                             retryLikely =
-                                !gradingResult.isCorrect && it.sessionStreak >= 1 && !it.reviewMode,
+                                !gradingResult.isCorrect && it.sessionStreak >= 1 && !it.isReview,
                             sessionStreak = if (gradingResult.isCorrect) it.sessionStreak + 1 else 0,
                         )
                     }
@@ -275,6 +276,7 @@ class SolveViewModel
                             timeSpentSec = elapsedOnQuestionSec(),
                             timestamp = clock.nowMillis(),
                             reviewMode = current.reviewMode,
+                            scheduledReview = current.isScheduledReview,
                         )
                     _uiState.update {
                         it.copy(
@@ -338,6 +340,7 @@ class SolveViewModel
                             timeSpentSec = elapsedOnQuestionSec(),
                             timestamp = clock.nowMillis(),
                             reviewMode = current.reviewMode,
+                            scheduledReview = current.isScheduledReview,
                         )
                     _uiState.update {
                         it.copy(

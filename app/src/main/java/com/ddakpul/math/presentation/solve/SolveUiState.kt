@@ -61,6 +61,9 @@ data class SolveUiState(
     /** 복습 문제 여부 — 화면에 배지로 표시한다. */
     val isReview: Boolean get() = reason == RecommendationReason.REVIEW
 
+    /** 추천이 복습 슬롯(규칙8)으로 낸 문제인지 — 오답 노트에서 연 것([reviewMode])과 구분한다. */
+    val isScheduledReview: Boolean get() = isReview && !reviewMode
+
     /**
      * 세션 소프트 컷 — 목표를 채웠거나 집중 한계(20분)를 넘겼으면 부드러운 종료를 제안한다.
      * 강제 종료가 아니라 제안이다(자율성 존중).

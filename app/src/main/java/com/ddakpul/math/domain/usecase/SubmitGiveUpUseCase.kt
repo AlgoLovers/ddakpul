@@ -19,6 +19,7 @@ class SubmitGiveUpUseCase
             timeSpentSec: Int,
             timestamp: Long,
             reviewMode: Boolean = false,
+            scheduledReview: Boolean = false,
         ): GradingResult {
             recordAttempt(
                 problem = problem,
@@ -26,6 +27,7 @@ class SubmitGiveUpUseCase
                 timeSpentSec = timeSpentSec,
                 timestamp = timestamp,
                 reviewMode = reviewMode,
+                scheduledReview = scheduledReview,
             )
             return GradingResult(
                 problem = problem,

@@ -23,6 +23,7 @@ class RecordAttemptUseCase
             timeSpentSec: Int,
             timestamp: Long,
             reviewMode: Boolean,
+            scheduledReview: Boolean,
         ) {
             learnerRepository.recordAttempt(
                 Attempt(
@@ -31,6 +32,7 @@ class RecordAttemptUseCase
                     timeSpentSec = timeSpentSec.coerceIn(0, Attempt.MAX_TIME_SPENT_SEC),
                     timestamp = timestamp,
                     reviewMode = reviewMode,
+                    scheduledReview = scheduledReview,
                 ),
             )
         }
