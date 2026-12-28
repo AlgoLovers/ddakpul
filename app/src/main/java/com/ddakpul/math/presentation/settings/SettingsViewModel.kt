@@ -3,6 +3,7 @@ package com.ddakpul.math.presentation.settings
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ddakpul.math.domain.model.ExclusionReport
 import com.ddakpul.math.domain.model.ReminderSettings
 import com.ddakpul.math.domain.model.SessionGoals
 import com.ddakpul.math.domain.usecase.BuildExclusionReportUseCase
@@ -11,6 +12,7 @@ import com.ddakpul.math.domain.usecase.ObserveExcludedCountUseCase
 import com.ddakpul.math.domain.usecase.ObserveReminderSettingsUseCase
 import com.ddakpul.math.domain.usecase.ObserveUnlockAllLevelsUseCase
 import com.ddakpul.math.domain.usecase.ResetProgressUseCase
+import com.ddakpul.math.domain.usecase.RestoreProblemUseCase
 import com.ddakpul.math.domain.usecase.SetDailyGoalUseCase
 import com.ddakpul.math.domain.usecase.SetStudyReminderUseCase
 import com.ddakpul.math.domain.usecase.SetUnlockAllLevelsUseCase
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -53,6 +56,7 @@ class SettingsViewModel
         private val setUnlockAllLevels: SetUnlockAllLevelsUseCase,
         private val resetProgress: ResetProgressUseCase,
         private val buildExclusionReport: BuildExclusionReportUseCase,
+        private val restoreProblem: RestoreProblemUseCase,
         private val ttsModelManager: TtsModelManager,
         @ApplicationContext private val context: Context,
     ) : ViewModel() {
@@ -106,6 +110,20 @@ class SettingsViewModel
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
                 initialValue = SettingsUiState(),
             )
+
+        /** 뺀 문제 목록(되돌리기 창). 수가 바뀔 때마다 다시 읽는다. */
+        val excludedProblems: StateFlow<List<ExclusionReport.Entry>> =
+            observeExcludedCount()
+                .map { buildExclusionReport()?.entries.orEmpty() }
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                    initialValue = emptyList(),
+                )
+
+        fun restoreExcluded(problemId: String) {
+            viewModelScope.launch { restoreProblem(problemId) }
+        }
 
         // 내보내기 텍스트가 준비되면 UI가 공유 시트를 띄우고 소비(consume)하는 일회성 이벤트.
         private val _pendingShareText = MutableStateFlow<String?>(null)

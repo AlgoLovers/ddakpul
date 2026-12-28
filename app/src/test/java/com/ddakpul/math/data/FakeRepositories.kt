@@ -45,6 +45,14 @@ class FakeProblemFeedbackRepository : ProblemFeedbackRepository {
             ExcludedProblem(problemId = problemId, reason = reason, excludedAtMillis = timestampMillis)
     }
 
+    override suspend fun restore(problemId: String) {
+        exclusions.value = exclusions.value.filterNot { it.problemId == problemId }
+    }
+
+    override suspend fun restoreAll() {
+        exclusions.value = emptyList()
+    }
+
     override suspend fun getExcludedIds(): Set<String> = exclusions.value.mapTo(mutableSetOf()) { it.problemId }
 
     override suspend fun getAllExclusions(): List<ExcludedProblem> = exclusions.value.sortedBy { it.excludedAtMillis }
