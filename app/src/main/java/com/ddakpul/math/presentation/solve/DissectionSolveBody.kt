@@ -45,7 +45,6 @@ fun DissectionSolveBody(
         SolveProgressRow(
             uiState = uiState,
             reviewMode = reviewMode,
-            engineLabel = "",
             onExcludeRequest = onExcludeRequest,
         )
         SolveMetaRow(uiState = uiState, reviewMode = reviewMode)

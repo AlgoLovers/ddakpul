@@ -2,14 +2,8 @@ package com.ddakpul.math.presentation.settings
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,22 +11,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,17 +38,9 @@ import com.ddakpul.math.R
 import com.ddakpul.math.core.common.LocaleManagerCompat
 import com.ddakpul.math.domain.model.SessionGoals
 import com.ddakpul.math.presentation.common.ParentGateDialog
-import com.ddakpul.math.presentation.common.SpeechSettings
-import com.ddakpul.math.presentation.common.rememberSpeaker
-import com.ddakpul.math.presentation.common.tts.DownloadState
-import com.ddakpul.math.presentation.common.tts.TtsModel
-import com.ddakpul.math.presentation.common.tts.TtsModels
 
 /** 제외 문제 피드백 수신 주소 — "제외한 문제 보내기"가 이 주소로 메일을 미리 채워 띄운다. */
 private const val FEEDBACK_EMAIL = "jayden12282125@gmail.com"
-
-/** 다운로드 크기를 MB로 보여줄 때 쓰는 나눗셈 상수. */
-private const val BYTES_PER_MB = 1024 * 1024
 
 @Composable
 fun SettingsScreen(
@@ -119,25 +101,6 @@ fun SettingsScreen(
 
         // 학습 알림 — 기본 꺼짐. 하루 한 번, 목표를 채운 날은 울리지 않는다.
         ReminderCard(settings = uiState.reminder, onChange = viewModel::setReminder)
-
-        // 읽어주기(TTS) 음성 — 엔진·속도 선택. 받은 신경망 모델도 같은 목록에서 고른다.
-        val neuralDownloaded by viewModel.ttsDownloaded.collectAsStateWithLifecycle()
-        LaunchedEffect(Unit) { viewModel.refreshTtsDownloaded(TtsModels.SUPERTONIC) }
-        val downloadedNeural = if (neuralDownloaded) TtsModels.ALL else emptyList()
-        TtsCard(neuralModels = downloadedNeural, onDeleteNeural = viewModel::deleteTtsModel)
-
-        // 고품질 신경망 음성 — 런타임 다운로드(선택). '받기 전'에만 보여 주는 획득용 카드다.
-        // 받고 나면 이 카드는 사라지고, 위 '읽어주기 음성' 목록의 칩으로 선택/삭제한다.
-        if (!neuralDownloaded) {
-            val downloadState by viewModel.ttsDownloadState.collectAsStateWithLifecycle()
-            NeuralVoiceCard(
-                model = TtsModels.SUPERTONIC,
-                downloadState = downloadState,
-                onDownload = { viewModel.downloadTtsModel(TtsModels.SUPERTONIC) },
-                onPause = viewModel::pauseTtsDownload,
-                onDiscard = { viewModel.deleteTtsModel(TtsModels.SUPERTONIC) },
-            )
-        }
 
         // 별로였던 문제 내보내기 — 부모가 개발 채널로 보내면 다음 업데이트에 반영된다.
         FeedbackExportCard(
@@ -274,235 +237,6 @@ private fun DailyGoalCard(
                     label = { Text(stringResource(R.string.settings_goal_option, option)) },
                 )
             }
-        }
-    }
-}
-
-/**
- * 고품질 신경망 음성(Supertonic) **획득용** 카드 — 모델(+.so) 다운로드와 진행률만 담당한다.
- * '받기 전'에만 보이고(부모가 `!downloaded`일 때만 렌더), 받고 나면 사라진다. 받은 뒤의 선택·
- * 삭제는 위 [TtsCard]의 칩/삭제 버튼으로 옮겼다 — 같은 음성을 두 군데서 관리하던 중복을 없앴다.
- *
- * 다른 카드와 마찬가지로 상태를 밖에서 받는다(ViewModel을 통째로 넘기지 않는다) — 미리보기·재사용 가능.
- */
-@Composable
-private fun NeuralVoiceCard(
-    model: TtsModel,
-    downloadState: DownloadState,
-    onDownload: () -> Unit,
-    onPause: () -> Unit,
-    onDiscard: () -> Unit,
-) {
-    val sizeMb = (model.totalBytes / BYTES_PER_MB).toInt()
-
-    SettingsCard(title = stringResource(model.displayNameRes)) {
-        Text(
-            text = stringResource(R.string.settings_neural_desc, sizeMb),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        val state = downloadState
-        if (state is DownloadState.Downloading) {
-            LinearProgressIndicator(
-                progress = { state.percent / 100f },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(R.string.settings_neural_downloading, state.percent),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(onClick = onPause) {
-                Text(stringResource(R.string.settings_neural_pause))
-            }
-        } else {
-            if (state is DownloadState.Failed) {
-                Text(
-                    text = state.message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            if (state is DownloadState.Paused) {
-                val leftMb = ((state.total - state.done) / BYTES_PER_MB).toInt().coerceAtLeast(1)
-                Button(onClick = onDownload) {
-                    Text(stringResource(R.string.settings_neural_resume, leftMb))
-                }
-                TextButton(onClick = onDiscard) {
-                    Text(stringResource(R.string.settings_neural_discard))
-                }
-            } else {
-                Button(onClick = onDownload) {
-                    Text(stringResource(R.string.settings_neural_download, sizeMb))
-                }
-            }
-        }
-    }
-}
-
-/**
- * 읽어주기 음성 설정 — 설치된 시스템 TTS 엔진 + 받아둔 신경망 모델을 **한 목록**에서 고른다.
- * 속도·미리 듣기(재생/정지 토글)·시스템 음성 설정 연결 포함.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun TtsCard(
-    neuralModels: List<TtsModel>,
-    onDeleteNeural: (TtsModel) -> Unit,
-) {
-    val context = LocalContext.current
-    var engines by remember { mutableStateOf<List<TextToSpeech.EngineInfo>>(emptyList()) }
-    var defaultEngine by remember { mutableStateOf<String?>(null) }
-    // 선택 상태는 SpeechSettings의 StateFlow를 관찰한다 — 탭하면 즉시 반영·미리듣기도 새 엔진.
-    val selectedEngine by SpeechSettings.engine.collectAsStateWithLifecycle()
-    val rate by SpeechSettings.rate.collectAsStateWithLifecycle()
-
-    // 설치된 TTS 엔진 목록 + 기기 기본 엔진을 임시 인스턴스로 읽는다(getEngines가 반환하는 엔진).
-    DisposableEffect(Unit) {
-        var probe: TextToSpeech? = null
-        probe =
-            TextToSpeech(context) {
-                engines = probe?.engines.orEmpty()
-                defaultEngine = probe?.defaultEngine
-            }
-        onDispose { probe?.shutdown() }
-    }
-    val defaultLabel = engines.firstOrNull { it.name == defaultEngine }?.label
-    // 미리 듣기용 — 선택이 바뀌면 새 엔진/속도로 즉시 다시 붙는다(SpeechSettings flow 구독).
-    val speaker = rememberSpeaker()
-
-    SettingsCard(title = stringResource(R.string.settings_tts_title)) {
-        Text(
-            text = stringResource(R.string.settings_tts_desc),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (engines.isNotEmpty()) {
-            Text(stringResource(R.string.settings_tts_engine), style = MaterialTheme.typography.labelLarge)
-            TtsEnginePicker(engines, defaultEngine, defaultLabel, selectedEngine, neuralModels)
-        }
-        // 지금 어떤 음성으로 읽는지 명확히 — 사용자 혼동 방지. 기기 기본이면 실제 엔진명을 쓴다.
-        val activeLabel = if (selectedEngine == null) defaultLabel ?: speaker.engineLabel else speaker.engineLabel
-        Text(
-            text = stringResource(R.string.settings_tts_active, activeLabel),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-        )
-        // 한국어 음성 안내 — 삼성은 안드로이드 15+에서 앱 사용이 막혀 Supertonic을 권한다.
-        Text(
-            text = stringResource(R.string.settings_tts_korean_tip),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        // 받아둔 고품질 음성의 관리 — 선택 중이면 준비시간 안내, 그리고 삭제(용량 회수) 버튼.
-        // 선택은 위 엔진 칩으로 하므로 여기엔 삭제만 둔다(별도 카드 없이 한곳에서 관리).
-        neuralModels.forEach { m ->
-            if (selectedEngine == TtsModels.engineValue(m)) {
-                Text(
-                    text = stringResource(R.string.settings_tts_neural_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            TextButton(
-                onClick = { onDeleteNeural(m) },
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_tts_neural_remove, (m.totalBytes / 1024 / 1024).toInt()),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Text(stringResource(R.string.settings_tts_speed), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                0.8f to R.string.settings_tts_slow,
-                1.0f to R.string.settings_tts_normal,
-                1.2f to R.string.settings_tts_fast,
-            ).forEach { (r, res) ->
-                FilterChip(
-                    selected = rate == r,
-                    onClick = { SpeechSettings.setRate(context, r) },
-                    label = { Text(stringResource(res)) },
-                )
-            }
-        }
-        TtsPreviewRow(speaker = speaker, context = context)
-    }
-}
-
-/** 시스템 TTS 엔진 + 받아둔 신경망 음성을 한 목록의 칩으로 고른다. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun TtsEnginePicker(
-    engines: List<TextToSpeech.EngineInfo>,
-    defaultEngine: String?,
-    defaultLabel: String?,
-    selectedEngine: String?,
-    neuralModels: List<TtsModel>,
-) {
-    val context = LocalContext.current
-    // 줄바꿈으로 모든 엔진 칩을 한눈에(가로 스크롤에 숨지 않게).
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        FilterChip(
-            selected = selectedEngine == null,
-            onClick = { SpeechSettings.setEngine(context, null, null) },
-            // '기기 기본' 워딩 대신 실제로 쓰는 엔진 이름을 그대로 보여준다("Google 음성
-            // 인식 및 합성" 등). 이름이 아직 안 잡혔을 때만 중립 문구로 대체.
-            label = { Text(defaultLabel ?: stringResource(R.string.settings_tts_engine_default)) },
-        )
-        // 기본 엔진과 같은 엔진은 명시 칩을 숨긴다(기본 칩과 중복 방지).
-        engines.filter { it.name != defaultEngine }.forEach { e ->
-            FilterChip(
-                selected = selectedEngine == e.name,
-                onClick = { SpeechSettings.setEngine(context, e.name, e.label) },
-                label = { Text(e.label) },
-            )
-        }
-        // 받아둔 신경망 음성(Supertonic 등)도 같은 목록에서 선택.
-        neuralModels.forEach { m ->
-            val value = TtsModels.engineValue(m)
-            FilterChip(
-                selected = selectedEngine == value,
-                onClick = { SpeechSettings.setEngine(context, value, m.displayName(context)) },
-                label = { Text(stringResource(m.displayNameRes)) },
-            )
-        }
-    }
-}
-
-/** 미리 듣기(재생/정지 토글) + 시스템 음성 설정 바로가기. */
-@Composable
-private fun TtsPreviewRow(
-    speaker: com.ddakpul.math.presentation.common.SpeakerController,
-    context: android.content.Context,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        // 미리 듣기 = 재생/정지 토글(재생 중 다시 누르면 멈춤).
-        OutlinedButton(onClick = { speaker.toggle(context.getString(R.string.settings_tts_sample)) }) {
-            Text(
-                if (speaker.isSpeaking) {
-                    stringResource(R.string.settings_tts_stop)
-                } else {
-                    stringResource(R.string.settings_tts_test)
-                },
-            )
-        }
-        TextButton(onClick = {
-            runCatching {
-                context.startActivity(
-                    Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }
-        }) {
-            Text(stringResource(R.string.settings_tts_system))
         }
     }
 }

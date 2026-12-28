@@ -35,8 +35,6 @@
     <string name="solve_area_label">%1$s · Level %2$d</string>
     <string name="solve_review_badge">🔁 Review</string>
     <string name="solve_nth_problem">Problem %1$d</string>
-    <string name="solve_tool_read">Read</string>
-    <string name="solve_tool_stop">Stop</string>
     <string name="solve_tool_scratchpad">Notes</string>
     <string name="solve_more_cd">More</string>
     <string name="scratch_title">Scratchpad — work it out by hand</string>
@@ -291,38 +289,6 @@
     <string name="settings_goal_title">Daily goal</string>
     <string name="settings_goal_desc">Setting your own goal makes studying last longer and feel better.</string>
     <string name="settings_goal_option">%1$d</string>
-
-    <!-- Settings · read-aloud (TTS) voice -->
-    <string name="settings_tts_title">Read-aloud voice</string>
-    <string name="settings_tts_desc">Choose the voice that reads problems out loud.</string>
-    <string name="settings_tts_korean_tip">💡 Uses your device\'s voice. You can add or change voices in your device\'s text-to-speech settings.</string>
-    <string name="settings_tts_engine">Engine</string>
-    <string name="settings_tts_engine_default">Default voice</string>
-    <string name="settings_tts_speed">Speed</string>
-    <string name="settings_tts_slow">Slow</string>
-    <string name="settings_tts_normal">Normal</string>
-    <string name="settings_tts_fast">Fast</string>
-    <string name="settings_tts_test">🔊 Preview</string>
-    <string name="settings_tts_stop">⏹ Stop</string>
-    <string name="settings_tts_active">Reading with this voice now · %1$s</string>
-    <string name="settings_tts_neural_hint">💡 The high-quality voice takes 1–2 sec to prepare the first sentence.</string>
-    <string name="settings_tts_neural_remove">🗑 Remove high-quality voice · frees about %1$dMB</string>
-    <string name="settings_tts_system">System voice settings</string>
-    <string name="settings_tts_sample">DdakPul will read thinking problems in this voice.</string>
-
-    <!-- Read problem aloud -->
-    <string name="solve_reading_with">%1$s</string>
-
-    <!-- Settings · high-quality neural voice (runtime download) -->
-    <string name="tts_supertonic_name">High-quality voice (Supertonic)</string>
-    <string name="tts_error_network">The connection was lost. Check your internet and try again. What you already downloaded is kept.</string>
-    <string name="tts_error_no_space">Not enough storage. Free up %1$dMB and try again.</string>
-    <string name="settings_neural_desc">A neural voice that sounds more natural. Download about %1$dMB once and use it offline.</string>
-    <string name="settings_neural_download">Download (about %1$dMB)</string>
-    <string name="settings_neural_downloading">Downloading… %1$d%%</string>
-    <string name="settings_neural_pause">Pause download</string>
-    <string name="settings_neural_resume">Resume (about %1$dMB left)</string>
-    <string name="settings_neural_discard">Delete what was downloaded</string>
 
     <string name="settings_reset">Reset learning records</string>
     <string name="settings_reset_desc">Returns all solving history and level to the starting state.</string>

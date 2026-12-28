@@ -63,10 +63,8 @@ import com.ddakpul.math.domain.model.GradingResult
 import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.SolutionVideo
-import com.ddakpul.math.presentation.common.SpeakerController
 import com.ddakpul.math.presentation.common.areaColor
 import com.ddakpul.math.presentation.common.labelRes
-import com.ddakpul.math.presentation.common.rememberSpeaker
 import com.ddakpul.math.presentation.result.ResultSheet
 
 @Composable
@@ -125,9 +123,6 @@ private fun SolveContent(
     var showScratchpad by rememberSaveable { mutableStateOf(false) }
     // 채점 시트 — 새 결과가 올 때마다 다시 연다. 내려도 하단 '결과 보기'로 다시 열 수 있다.
     var showResultSheet by rememberSaveable(uiState.result) { mutableStateOf(true) }
-    // 읽어주기 엔진은 화면 단위로 한 번만 만든다 — 문제마다 재생성하면 초기화 전에 누른
-    // 첫 탭이 조용히 무시된다(2026-08 QA: 문제가 뜨자마자 🔊를 누르면 아무 일도 안 일어남).
-    val speaker = rememberSpeaker()
 
     GradingHaptics(problemId = uiState.problem?.id, graded = uiState.result != null)
 
@@ -167,7 +162,6 @@ private fun SolveContent(
                         onShowResult = { showResultSheet = true },
                         onAdvance = onPrimaryAdvance,
                         modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH),
-                        speaker = speaker,
                     )
                     uiState.result?.let { result ->
                         if (uiState.phase == SolvePhase.GRADED && showResultSheet) {
@@ -266,7 +260,7 @@ private fun ExcludeConfirmDialog(
 
 /**
  * 문제풀기 리디자인(2026-07 시안) — 한 줄에 몰려 있던 6가지 정보를 3층으로 분리한다:
- * ① 진행 점 + ⋯ 메뉴 / ② 영역·난이도 칩 / ③ 하단 툴바(연습장·읽어주기·채점).
+ * ① 진행 점 + ⋯ 메뉴 / ② 영역·난이도 칩 / ③ 하단 툴바(연습장·채점).
  * 채점하기는 스크롤과 무관하게 항상 손 닿는 곳(하단 고정)에 둔다.
  */
 @Composable
@@ -281,7 +275,6 @@ private fun SolvingBody(
     modifier: Modifier = Modifier,
     onShowResult: (() -> Unit)? = null,
     onAdvance: (() -> Unit)? = null,
-    speaker: SpeakerController,
 ) {
     val problem = uiState.problem ?: return
     val result = uiState.result
@@ -289,7 +282,6 @@ private fun SolvingBody(
         SolveProgressRow(
             uiState = uiState,
             reviewMode = reviewMode,
-            engineLabel = speaker.engineLabel,
             onExcludeRequest = onExcludeRequest,
         )
         SolveMetaRow(uiState = uiState, reviewMode = reviewMode)
@@ -329,11 +321,9 @@ private fun SolvingBody(
             }
         }
 
-        // ③ 하단 툴바 — 풀이 중엔 연습장·읽어주기+채점하기, 채점 후엔 결과 보기+다음.
+        // ③ 하단 툴바 — 풀이 중엔 연습장+채점하기, 채점 후엔 결과 보기+다음.
         if (result == null) {
             SolveBottomBar(
-                speaker = speaker,
-                statement = problem.statement,
                 canSubmit = uiState.canSubmit,
                 onScratchpad = onScratchpad,
                 onSubmit = onSubmit,
@@ -354,7 +344,6 @@ private fun SolvingBody(
 internal fun SolveProgressRow(
     uiState: SolveUiState,
     reviewMode: Boolean,
-    engineLabel: String,
     onExcludeRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -374,11 +363,8 @@ internal fun SolveProgressRow(
         } else {
             Spacer(modifier = Modifier.weight(1f))
         }
-        SolveMoreMenu(
-            engineLabel = engineLabel,
-            showExclude = !reviewMode,
-            onExcludeRequest = onExcludeRequest,
-        )
+        // 복습에선 메뉴에 넣을 항목이 없어 버튼 자체를 감춘다.
+        if (!reviewMode) SolveMoreMenu(onExcludeRequest = onExcludeRequest)
     }
 }
 
@@ -489,16 +475,12 @@ private fun GradedBottomBar(
     }
 }
 
-/** ⋯ 메뉴 — '이 문제 별로예요'와 현재 읽어주기 음성 안내를 접어 둔다(본문 초점 유지). */
+/** ⋯ 메뉴 — '이 문제 별로예요'를 접어 둔다(본문 초점 유지). */
 @Composable
 private fun SolveMoreMenu(
-    engineLabel: String,
-    showExclude: Boolean,
     onExcludeRequest: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    // 보여줄 항목이 하나도 없으면(복습 모드 퍼즐) 버튼 자체를 감춘다 — 빈 팝업만 뜨던 자리.
-    if (!showExclude && engineLabel.isBlank()) return
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(
@@ -508,29 +490,13 @@ private fun SolveMoreMenu(
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (showExclude) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.solve_exclude_button)) },
-                    onClick = {
-                        expanded = false
-                        onExcludeRequest()
-                    },
-                )
-            }
-            // 어떤 음성으로 읽는지는 여기서 확인(사용자 혼동 방지) — 행동이 아니라 정보라 비활성.
-            if (engineLabel.isNotBlank()) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = stringResource(R.string.solve_reading_with, engineLabel),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    onClick = {},
-                    enabled = false,
-                )
-            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.solve_exclude_button)) },
+                onClick = {
+                    expanded = false
+                    onExcludeRequest()
+                },
+            )
         }
     }
 }
@@ -583,11 +549,9 @@ private fun LevelChip(
     }
 }
 
-/** 하단 툴바 — 56dp 도구 버튼 2개 + 채점하기. 텍스트 버튼 말줄임 문제를 구조로 없앤다. */
+/** 하단 툴바 — 56dp 연습장 버튼 + 채점하기. 텍스트 버튼 말줄임 문제를 구조로 없앤다. */
 @Composable
 private fun SolveBottomBar(
-    speaker: SpeakerController,
-    statement: String,
     canSubmit: Boolean,
     onScratchpad: () -> Unit,
     onSubmit: () -> Unit,
@@ -606,15 +570,6 @@ private fun SolveBottomBar(
                     label = stringResource(R.string.solve_tool_scratchpad),
                     onClick = onScratchpad,
                 )
-                SolveToolButton(
-                    emoji = if (speaker.isSpeaking) "⏹" else "🔊",
-                    label =
-                        stringResource(
-                            if (speaker.isSpeaking) R.string.solve_tool_stop else R.string.solve_tool_read,
-                        ),
-                    onClick = { speaker.toggle(statement) },
-                    active = speaker.isSpeaking,
-                )
                 GradientPrimaryButton(
                     onClick = onSubmit,
                     enabled = canSubmit,
@@ -631,27 +586,24 @@ private fun SolveBottomBar(
     }
 }
 
-/** 56dp 사각 도구 버튼 — 이모지 + 라벨 세로 스택. 재생 중이면 primary로 강조. */
+/** 56dp 사각 도구 버튼 — 이모지 + 라벨 세로 스택. */
 @Composable
 private fun SolveToolButton(
     emoji: String,
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    active: Boolean = false,
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier.size(56.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor =
-            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         shape = RoundedCornerShape(18.dp),
         border =
             BorderStroke(
                 width = 1.dp,
-                color =
-                    if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                color = MaterialTheme.colorScheme.outlineVariant,
             ),
     ) {
         Column(

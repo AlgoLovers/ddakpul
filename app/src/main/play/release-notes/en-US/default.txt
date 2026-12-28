@@ -2,4 +2,4 @@ Faster first start, with a welcome screen instead of a blank one.
 Bring back problems you removed, right from Settings.
 Review problems no longer change your level.
 Your past records stay visible when you switch languages.
-Pause and resume the high-quality voice download.
+Read-aloud has been removed, so the app is lighter.

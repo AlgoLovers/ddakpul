@@ -1,8 +1,5 @@
 import java.io.FileInputStream
-import java.net.URL
-import java.security.MessageDigest
 import java.util.Properties
-import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -13,59 +10,6 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
-
-// ── sherpa-onnx 네이티브 런타임(.so)을 빌드 시점에 받아 AAB에 동봉한다 ─────────────────
-// Google Play 정책상 실행 코드(.so)는 스토어 밖에서 런타임 다운로드가 금지라(Device & Network
-// Abuse), 모델 파일(데이터)만 런타임에 받고 .so는 앱과 함께 배포한다. AAB의 ABI 분할 덕에
-// 기기당 추가 용량은 자기 ABI 한 벌(arm64 기준 ~22MB)이다. 해시 고정으로 공급망 변조를 막는다.
-val sherpaAarUrl =
-    "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.4/" +
-        "sherpa-onnx-static-link-onnxruntime-1.13.4.aar"
-val sherpaAarSha256 = "dc5ac19a28dee3bffc5e5a5d50cb6afa977703fc4a7ee535a308506990fdd295"
-val sherpaJniDir = layout.buildDirectory.dir("sherpaJniLibs")
-
-val fetchSherpaJni =
-    tasks.register("fetchSherpaJni") {
-        description = "sherpa-onnx AAR을 받아(해시 검증) 모든 ABI의 .so를 jniLibs로 추출한다"
-        outputs.dir(sherpaJniDir)
-        doLast {
-            val outDir = sherpaJniDir.get().asFile
-            val marker = File(outDir, ".ok-1.13.4")
-            if (marker.exists()) return@doLast
-            outDir.mkdirs()
-            val aar = File(outDir, "sherpa.aar")
-            URL(sherpaAarUrl).openStream().use { input ->
-                aar.outputStream().use { output -> input.copyTo(output) }
-            }
-            val digest = MessageDigest.getInstance("SHA-256")
-            aar.inputStream().use { input ->
-                val buf = ByteArray(1 shl 16)
-                var n = input.read(buf)
-                while (n >= 0) {
-                    digest.update(buf, 0, n)
-                    n = input.read(buf)
-                }
-            }
-            val hex = digest.digest().joinToString("") { "%02x".format(it) }
-            check(hex == sherpaAarSha256) { "sherpa AAR 해시 불일치: $hex (변조/버전 변경 의심)" }
-            ZipFile(aar).use { zip ->
-                zip
-                    .entries()
-                    .asSequence()
-                    .filter { it.name.startsWith("jni/") && it.name.endsWith(".so") }
-                    .forEach { entry ->
-                        // jni/<abi>/<lib>.so → jniLibs/<abi>/<lib>.so (x86는 .so가 2개라 전부 추출)
-                        val target = File(outDir, "jniLibs/" + entry.name.removePrefix("jni/"))
-                        target.parentFile.mkdirs()
-                        zip.getInputStream(entry).use { input ->
-                            target.outputStream().use { output -> input.copyTo(output) }
-                        }
-                    }
-            }
-            aar.delete()
-            marker.writeText("ok")
-        }
-    }
 
 // 업로드 키 정보는 gitignore된 keystore.properties에서만 읽는다(비밀번호를 저장소에 넣지 않기 위함).
 // 이 파일이 없으면(CI 등) 릴리스 빌드는 디버그 키로 폴백해 빌드 자체는 통과한다.
@@ -124,15 +68,15 @@ android {
 
     buildTypes {
         release {
-            // R8: 코드 축소·난독화·최적화. keep 규칙은 proguard-rules.pro(직렬화 DTO·sherpa JNI 경계).
+            // R8: 코드 축소·난독화·최적화. keep 규칙은 proguard-rules.pro(직렬화 DTO).
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // .so에 심볼이 있으면 AAB에 포함(크래시 분석용). 단 현재 native는 전부 서드파티 prebuilt
-            // (sherpa-onnx TTS)라 이미 stripped → 실질 효과 없음. 심볼 포함 lib 추가 대비해 남겨둔다.
+            // .so에 심볼이 있으면 AAB에 포함(크래시 분석용). 단 현재 native는 전부 라이브러리에 딸린 prebuilt라
+            // 이미 stripped → 실질 효과 없음. 심볼 포함 lib 추가 대비해 남겨둔다.
             ndk {
                 debugSymbolLevel = "FULL"
             }
@@ -153,7 +97,7 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-    // 텔레그램 배달용 단일 ABI 빌드(-PabiSplit): 4개 ABI 동봉 시 111MB로 봇 한도(50MB) 초과.
+    // 텔레그램 배달용 단일 ABI 빌드(-PabiSplit) — 봇 한도(50MB)를 넉넉히 지키려고 arm64만 담는다.
     // 평소 빌드에는 영향 없음 — CI의 배달 스텝만 이 속성을 켠다.
     if (project.hasProperty("abiSplit")) {
         splits {
@@ -170,12 +114,7 @@ android {
         compose = true
         buildConfig = true
     }
-
-    // 빌드 시점에 받은 sherpa-onnx .so를 앱 네이티브 라이브러리로 포함(AAB가 ABI별 분할 배포).
-    sourceSets["main"].jniLibs.srcDir(sherpaJniDir.map { it.dir("jniLibs") })
 }
-
-tasks.named("preBuild") { dependsOn(fetchSherpaJni) }
 
 detekt {
     buildUponDefaultConfig = true
@@ -183,15 +122,7 @@ detekt {
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
 }
 
-// 벤더링한 sherpa-onnx Kotlin 바인딩(외부 코드)은 정적분석 제외.
-tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
-    exclude("**/com/k2fsa/**")
-}
-
 dependencies {
-    // 온디바이스 신경망 TTS(Supertonic)는 sherpa-onnx 1.13.4 Kotlin 바인딩(com.k2fsa.sherpa.onnx.Tts)을
-    // 소스로 포함하고, 네이티브 .so는 APK에 넣지 않는다 — 모델과 함께 런타임에 받아 filesDir에서 로드해
-    // 기본 APK를 가볍게 유지한다(안 쓰는 사용자엔 부담 0).
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)

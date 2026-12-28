@@ -13,8 +13,7 @@ plugins {
 spotless {
     kotlin {
         target("**/*.kt")
-        // 벤더링한 sherpa-onnx Kotlin 바인딩(외부 코드)은 스타일 검사 제외.
-        targetExclude("**/build/**/*.kt", "**/com/k2fsa/**/*.kt")
+        targetExclude("**/build/**/*.kt")
         ktlint()
         trimTrailingWhitespace()
         endWithNewline()
