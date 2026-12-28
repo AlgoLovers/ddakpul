@@ -68,6 +68,7 @@ fun SettingsScreen(
 ) {
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     var showResetGate by rememberSaveable { mutableStateOf(false) }
+    var showExcludedList by rememberSaveable { mutableStateOf(false) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pendingShareText by viewModel.pendingShareText.collectAsStateWithLifecycle()
 
@@ -140,6 +141,7 @@ fun SettingsScreen(
         FeedbackExportCard(
             excludedCount = uiState.excludedCount,
             onShare = viewModel::requestExclusionShare,
+            onOpenList = { showExcludedList = true },
         )
 
         ResetCard(onResetRequest = { showResetDialog = true })
@@ -155,6 +157,14 @@ fun SettingsScreen(
         )
     }
 
+    if (showExcludedList) {
+        val excludedProblems by viewModel.excludedProblems.collectAsStateWithLifecycle()
+        ExcludedProblemsDialog(
+            entries = excludedProblems,
+            onRestore = viewModel::restoreExcluded,
+            onDismiss = { showExcludedList = false },
+        )
+    }
     if (showResetDialog) {
         ResetConfirmDialog(
             // 초기화는 되돌릴 수 없는 파괴적 동작 — 설명 후 부모 확인 게이트를 거친다.
@@ -476,31 +486,6 @@ private fun TtsPreviewRow(
             }
         }) {
             Text(stringResource(R.string.settings_tts_system))
-        }
-    }
-}
-
-@Composable
-private fun FeedbackExportCard(
-    excludedCount: Int,
-    onShare: () -> Unit,
-) {
-    SettingsCard(title = stringResource(R.string.settings_feedback_title)) {
-        Text(
-            text = stringResource(R.string.settings_feedback_desc),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (excludedCount > 0) {
-            OutlinedButton(onClick = onShare) {
-                Text(stringResource(R.string.settings_feedback_share, excludedCount))
-            }
-        } else {
-            Text(
-                text = stringResource(R.string.settings_feedback_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

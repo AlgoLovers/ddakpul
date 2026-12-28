@@ -48,7 +48,7 @@
     <string name="solve_empty">No problems available right now.</string>
     <string name="solve_exclude_button">Something\'s off with this one</string>
     <string name="solve_exclude_dialog_title">Stop showing this problem?</string>
-    <string name="solve_exclude_dialog_body">Problems you flag won\'t come back. Please use this only when a problem is truly wrong — not just because it\'s hard!</string>
+    <string name="solve_exclude_dialog_body">Problems you flag won\'t come back unless you restore them in Settings. Please use this only when a problem is truly wrong — not just because it\'s hard!</string>
     <string name="solve_exclude_dialog_confirm">Stop showing it</string>
     <string name="solve_exclude_dialog_cancel">Keep solving</string>
 
@@ -331,6 +331,13 @@
     <string name="settings_feedback_title">Flagged problems</string>
     <string name="settings_feedback_desc">Email us the list you flagged as \"something\'s off\" and we\'ll improve the problem bank in the next update.</string>
     <string name="settings_feedback_share">Send %1$d flagged problems</string>
+    <string name="settings_excluded_open">See and restore flagged problems (%1$d)</string>
+    <string name="settings_excluded_title">Flagged problems</string>
+    <string name="settings_excluded_desc">Restored problems can show up again in practice and worksheets.</string>
+    <string name="settings_excluded_restore">Restore</string>
+    <string name="settings_excluded_restore_a11y">Restore: %1$s</string>
+    <string name="settings_excluded_missing">This problem isn\'t in the current problem set.</string>
+    <string name="settings_excluded_close">Close</string>
     <string name="settings_feedback_empty">No flagged problems yet.</string>
     <string name="feedback_email_subject">DdakPul – flagged problem feedback</string>
     <!-- Flagged-problem export share text (sent to the dev channel) -->

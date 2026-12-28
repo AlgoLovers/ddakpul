@@ -11,6 +11,12 @@ interface ProblemFeedbackRepository {
         timestampMillis: Long,
     )
 
+    /** 제외를 풀어 다시 출제될 수 있게 한다. 제외한 적이 없으면 아무 일도 하지 않는다. */
+    suspend fun restore(problemId: String)
+
+    /** 제외를 모두 푼다(학습 기록 초기화). */
+    suspend fun restoreAll()
+
     /** 추천·학습지에서 걸러낼 제외 문제 ID 집합. */
     suspend fun getExcludedIds(): Set<String>
 

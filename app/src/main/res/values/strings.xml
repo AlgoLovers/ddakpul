@@ -46,7 +46,7 @@
     <string name="solve_empty">지금은 낼 문제가 없어요.\n설정에서 \'상위 난이도 열기\'를 켜면 더 많은 문제를 만날 수 있어요.</string>
     <string name="solve_exclude_button">이 문제 별로예요</string>
     <string name="solve_exclude_dialog_title">이 문제를 그만 볼까요?</string>
-    <string name="solve_exclude_dialog_body">별로라고 표시한 문제는 다시 나오지 않아요. 어려워서가 아니라 문제가 정말 이상할 때만 눌러 주세요!</string>
+    <string name="solve_exclude_dialog_body">별로라고 표시한 문제는 나오지 않아요. 설정에서 다시 넣을 수 있어요. 어려워서가 아니라 문제가 정말 이상할 때만 눌러 주세요!</string>
     <string name="solve_exclude_dialog_confirm">그만 보기</string>
     <string name="solve_exclude_dialog_cancel">계속 풀기</string>
 
@@ -326,6 +326,13 @@
     <string name="settings_feedback_title">별로였던 문제</string>
     <string name="settings_feedback_desc">\"이 문제 별로예요\"로 제외한 목록을 메일로 보내 주시면 다음 업데이트에서 문제은행을 개선해요.</string>
     <string name="settings_feedback_share">제외한 문제 %1$d개 보내기</string>
+    <string name="settings_excluded_open">뺀 문제 %1$d개 보고 다시 넣기</string>
+    <string name="settings_excluded_title">뺀 문제</string>
+    <string name="settings_excluded_desc">다시 넣은 문제는 풀이와 학습지에 또 나올 수 있어요.</string>
+    <string name="settings_excluded_restore">다시 넣기</string>
+    <string name="settings_excluded_restore_a11y">다시 넣기: %1$s</string>
+    <string name="settings_excluded_missing">지금 문제 목록에 없는 문제예요.</string>
+    <string name="settings_excluded_close">닫기</string>
     <string name="settings_feedback_empty">아직 제외한 문제가 없어요.</string>
     <string name="feedback_email_subject">딱풀 – 별로예요 문제 피드백</string>
     <!-- 제외 문제 내보내기 공유 텍스트(개발 채널로 전달) -->

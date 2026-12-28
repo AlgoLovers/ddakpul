@@ -28,6 +28,14 @@ class ProblemFeedbackRepositoryImpl
             )
         }
 
+        override suspend fun restore(problemId: String) {
+            excludedProblemDao.delete(problemId)
+        }
+
+        override suspend fun restoreAll() {
+            excludedProblemDao.deleteAll()
+        }
+
         override suspend fun getExcludedIds(): Set<String> = excludedProblemDao.getIds().toSet()
 
         override suspend fun getAllExclusions(): List<ExcludedProblem> =

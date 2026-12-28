@@ -13,6 +13,13 @@ interface ExcludedProblemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: ExcludedProblemEntity)
 
+    /** 제외를 푼다. 목록에 없는 문제면 아무 일도 하지 않는다. */
+    @Query("DELETE FROM excluded_problem WHERE problemId = :problemId")
+    suspend fun delete(problemId: String)
+
+    @Query("DELETE FROM excluded_problem")
+    suspend fun deleteAll()
+
     @Query("SELECT problemId FROM excluded_problem")
     suspend fun getIds(): List<String>
 
