@@ -4,7 +4,7 @@
 > 태블릿 3장(`tab1~tab3.png`)이 캡션 오버레이까지 렌더된 상태로 업로드돼 있다.
 > **Play는 폰 최대 8장** — 3장이 비어 있다.
 >
-> 생성기: `docs/store/marketing/gen_store_assets.py`(폰) / `gen_tablet_assets.py`(태블릿)
+> 생성기: `docs/store/marketing/gen_store_assets.py`(폰·태블릿·피처그래픽)
 > 원본 캡처: `docs/store/screenshots/phone/`, `docs/store/screenshots/tablet/`
 
 ---

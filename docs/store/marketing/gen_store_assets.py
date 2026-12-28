@@ -1,212 +1,140 @@
-# -*- coding: utf-8 -*-
-"""딱풀 스토어 마케팅 자산 생성 (PIL). 시장조사 규칙 반영."""
-import os
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+#!/usr/bin/env python3
+"""딱풀 스토어 그림 생성 — 쌓기나무 디자인(#70). 맥의 기본 한글 글꼴과 Pillow를 쓴다.
 
-SRC = "/Users/na982/claude/DDAKPUL/docs/store"
-OUT = "/private/tmp/claude-501/-Users-na982-claude-DDAKPUL/d7d914b5-a280-480f-8f16-48e981f03a2d/scratchpad/marketing"
-os.makedirs(OUT, exist_ok=True)
+입력: docs/store/screenshots/{phone,tablet}/*.png (에뮬레이터 원본)
+산출: marketing/ss1~5.png(폰 1080x1920) · tab1~3.png(태블릿 2160x1215) · feature-1024x500.png
+한 장 넘길 때마다 나무가 하나씩 늘어난다. 그림자·그라데이션·이모지는 쓰지 않는다(docs/DESIGN.md).
+실행: python3 docs/store/marketing/gen_store_assets.py
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+OUT = Path(__file__).resolve().parent
+STORE = OUT.parent
+sys.path.insert(0, str(STORE.parents[1] / "tools/branding"))
+from blocks import CYCLE, HALF_WIDTH, NAVY, draw_blocks, draw_logo  # noqa: E402
 
 FONT = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
-def f(size, index=0):
+BOLD, MEDIUM = 6, 2
+INK, BODY, FRAME, WHITE, PALE = "#17191D", "#545A66", "#17191D", "#FFFFFF", "#C9D8F7"
+BLUE_SOFT, YELLOW_SOFT, GREEN_SOFT, RED_SOFT = "#E8F0FE", "#FBF2D6", "#E3F6EE", "#FBEAE6"
+
+PROBLEM = ("5분 생각하는\n사고력 문제", "계산 드릴이 아니라\n연습장 펴고 푸는 문제")
+NEXT = ("실력 따라\n다음 문제 자동 추천", "단계별 풀이로 이해까지")
+REPORT = ("부모를 위한\n성장 리포트", "다음 한 걸음까지 알려 줘요")
+AREAS = ("네 영역\n강점과 약점 한눈에", "어디를 더 보면 좋을지 보여요")
+TRUST = "믿고 맡기는 학습"
+FACTS = ("완전 무료", "광고 없음", "인터넷 없이 학습", "아동 데이터 수집 0")
+
+PHONE = [
+    ("02-solve-figure.png", PROBLEM, BLUE_SOFT),
+    ("03-result-explanation.png", NEXT, GREEN_SOFT),
+    ("04-report-level.png", REPORT, YELLOW_SOFT),
+    ("05-report-areas.png", AREAS, RED_SOFT),
+]
+TABLET = [("02-solve.png", PROBLEM, BLUE_SOFT), ("03-report.png", REPORT, YELLOW_SOFT)]
+
+
+# 원본에서 시스템 표시줄을 뺀 영역(left, top, right, bottom)
+PHONE_CROP = (0, 54, 900, 1600)
+TABLET_CROP = (0, 48, 2560, 1478)
+
+
+def font(size, index=BOLD):
     return ImageFont.truetype(FONT, size, index=index)
 
-# 브랜드 팔레트
-INDIGO   = (74, 73, 196)
-PERI     = (108, 100, 225)
-PERI_LT  = (142, 134, 238)
-LAV      = (245, 243, 255)
-MINT     = (150, 235, 200)
-AMBER    = (240, 186, 74)
-INK      = (38, 38, 60)
-WHITE    = (255, 255, 255)
 
-def lerp(a, b, t):
-    return tuple(int(a[i] + (b[i]-a[i])*t) for i in range(3))
+def text(img, xy, value, size, color, index=BOLD, leading=1.32):
+    """줄바꿈이 든 글을 쓰고 끝난 높이를 돌려준다."""
+    d, (x, y) = ImageDraw.Draw(img), xy
+    for line in value.split("\n"):
+        d.text((x, y), line, font=font(size, index), fill=color)
+        y += round(size * leading)
+    return y
 
-def vgrad(w, h, top, bot):
-    img = Image.new("RGB", (w, h), top)
+
+def tower(img, cx, bottom, count, s):
+    draw_blocks(img, [(cx, bottom - s - i * s, CYCLE[i % len(CYCLE)]) for i in range(count)], s)
+
+
+def framed(img, shot, x, y, width, radius, border):
+    """화면 원본을 얇은 테두리에 넣는다. 아래로 넘치는 부분은 잘린다."""
+    height = round(width * shot.height / shot.width)
+    big = Image.new("L", (width * 2, height * 2), 0)
+    ImageDraw.Draw(big).rounded_rectangle([0, 0, width * 2 - 1, height * 2 - 1], radius * 2, fill=255)
+    outer = [x - border, y - border, x + width + border - 1, y + height + border - 1]
+    ImageDraw.Draw(img).rounded_rectangle(outer, radius + border, fill=FRAME)
+    img.paste(shot.resize((width, height), Image.LANCZOS), (x, y), big.resize((width, height), Image.LANCZOS))
+
+
+def phone_panel(index, name, words, color):
+    img = Image.new("RGB", (1080, 1920), color)
+    y = text(img, (84, 104), words[0], 88, INK)
+    text(img, (86, y + 20), words[1], 42, BODY, MEDIUM)
+    tower(img, 930, 448, index, 58)
+    shot = Image.open(STORE / "screenshots/phone" / name).convert("RGB").crop(PHONE_CROP)
+    framed(img, shot, 120, 520, 840, 56, 12)
+    img.save(OUT / f"ss{index}.png")
+
+
+def phone_trust(index):
+    img = Image.new("RGB", (1080, 1920), NAVY)
+    draw_logo(img, 540, 560, 170)
     d = ImageDraw.Draw(img)
-    for y in range(h):
-        d.line([(0, y), (w, y)], fill=lerp(top, bot, y/max(1, h-1)))
-    return img
+    d.text((540, 960), TRUST, font=font(92), fill=WHITE, anchor="ma")
+    for row, fact in enumerate(FACTS):
+        cy = 1200 + row * 124
+        draw_blocks(img, [(300, cy, CYCLE[row + 1])], 30)
+        d.text((364, cy), fact, font=font(58, MEDIUM), fill=WHITE, anchor="lm")
+    img.save(OUT / f"ss{index}.png")
 
-def wrap(draw, text, font, maxw):
-    words = text.split(" ")
-    lines, cur = [], ""
-    for wd in words:
-        t = (cur + " " + wd).strip()
-        if draw.textlength(t, font=font) <= maxw:
-            cur = t
-        else:
-            if cur: lines.append(cur)
-            cur = wd
-    if cur: lines.append(cur)
-    return lines
 
-def text_center(draw, cx, y, text, font, fill, stroke=0, stroke_fill=None, ls=1.16):
-    lines = text.split("\n")
-    asc, desc = font.getmetrics()
-    lh = int((asc+desc)*ls)
-    for i, ln in enumerate(lines):
-        w = draw.textlength(ln, font=font)
-        draw.text((cx - w/2, y + i*lh), ln, font=font, fill=fill,
-                  stroke_width=stroke, stroke_fill=stroke_fill)
-    return y + len(lines)*lh
+def tablet_panel(index, name, words, color):
+    img = Image.new("RGB", (2160, 1215), color)
+    tower(img, 172, 430, index, 62)
+    y = text(img, (110, 500), words[0], 92, INK)
+    text(img, (112, y + 24), words[1], 46, BODY, MEDIUM)
+    shot = Image.open(STORE / "screenshots/tablet" / name).convert("RGB").crop(TABLET_CROP)
+    framed(img, shot, 800, 170, 1480, 40, 12)
+    img.save(OUT / f"tab{index}.png")
 
-def rounded_card(shot, pad=0, radius=54):
-    """스크린샷을 흰 카드에 라운드 + 그림자."""
-    w, h = shot.size
-    card = Image.new("RGB", (w, h), WHITE)
-    card.paste(shot, (0, 0))
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w, h], radius=radius, fill=255)
-    return card, mask
 
-def paste_with_shadow(bg, card, mask, pos, blur=38, sh_alpha=110, dy=22):
-    x, y = pos
-    w, h = card.size
-    shadow = Image.new("RGBA", bg.size, (0,0,0,0))
-    sd = ImageDraw.Draw(shadow)
-    sd.rounded_rectangle([x, y+dy, x+w, y+h+dy], radius=54, fill=(20,18,60, sh_alpha))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(blur))
-    bg.paste(shadow, (0,0), shadow)
-    bg.paste(card, (x, y), mask)
+def tablet_trust(index):
+    img = Image.new("RGB", (2160, 1215), NAVY)
+    draw_logo(img, 560, 640, 190)
+    text(img, (1060, 300), TRUST, 104, WHITE)
+    for row, fact in enumerate(FACTS):
+        cy = 560 + row * 122
+        draw_blocks(img, [(1094, cy, CYCLE[row + 1])], 32)
+        ImageDraw.Draw(img).text((1160, cy), fact, font=font(62, MEDIUM), fill=WHITE, anchor="lm")
+    img.save(OUT / f"tab{index}.png")
 
-# ---------- 폰 마케팅 스크린샷 ----------
-PANELS = [
-    ("02-solve-figure.png",      "5분 생각하는\n사고력 문제",        "계산 드릴이 아니라, 연습장 펴고 푸는 문제"),
-    ("03-result-explanation.png","실력 따라\n다음 문제 자동 추천",   "단계별·심화 풀이로 이해까지"),
-    ("04-report-level.png",      "부모를 위한\n성장 리포트",         "'다음 한 걸음'까지 알려주는 코칭"),
-    ("05-report-areas.png",      "네 영역\n강점·약점 한눈에",        "어디가 강하고 어디를 더 볼지"),
-]
 
-def make_panel(idx, shot_name, headline, sub, top, bot):
-    W, H = 1080, 1920
-    bg = vgrad(W, H, top, bot)
-    d = ImageDraw.Draw(bg)
-    # 캡션
-    y = 96
-    hl = f(78)
-    y = text_center(d, W//2, y, headline, hl, WHITE, stroke=1, stroke_fill=(50,48,120), ls=1.14)
-    sf = f(37)
-    for ln in wrap(d, sub, sf, 860):
-        w = d.textlength(ln, font=sf)
-        d.text((W/2 - w/2, y+8), ln, font=sf, fill=(232,230,255))
-        y += 52
-    # 스크린샷 카드
-    shot = Image.open(os.path.join(SRC, "screenshots/phone", shot_name)).convert("RGB")
-    tw = 812
-    th = int(tw * shot.height / shot.width)
-    shot = shot.resize((tw, th), Image.LANCZOS)
-    card, mask = rounded_card(shot, radius=48)
-    x = (W - tw)//2
-    yc = 470
-    paste_with_shadow(bg, card, mask, (x, yc))
-    bg.save(os.path.join(OUT, f"ss{idx}.png"))
+def feature():
+    img = Image.new("RGB", (1024, 500), NAVY)
+    text(img, (80, 104), "딱풀", 136, WHITE)
+    text(img, (86, 278), "초등 사고력 수학", 50, WHITE, MEDIUM)
+    text(img, (86, 352), "딱 맞는 문제로 생각의 힘을", 34, PALE, MEDIUM)
+    s = 54
+    blocks = []
+    for column, height in enumerate((1, 2, 3, 5)):
+        x = 640 + column * 2 * HALF_WIDTH * s
+        blocks += [(x, 420 - s - level * s, CYCLE[level]) for level in range(height)]
+    draw_blocks(img, blocks, s)
+    img.save(STORE / "feature-1024x500.png")
 
-grads = [(PERI, INDIGO), (PERI_LT, PERI), (INDIGO, PERI), (PERI, INDIGO)]
-for i, (sn, hl, sub) in enumerate(PANELS, 1):
-    make_panel(i, sn, hl, sub, *grads[i-1])
 
-# 패널 6: 신뢰 슬라이드 (스크린샷 없음)
-def make_trust():
-    W, H = 1080, 1920
-    bg = vgrad(W, H, INDIGO, (48,46,140))
-    d = ImageDraw.Draw(bg)
-    # 전구 심볼
-    cx, cy = W//2, 430
-    d.ellipse([cx-120, cy-120, cx+120, cy+120], fill=AMBER)
-    d.rounded_rectangle([cx-44, cy+96, cx+44, cy+168], radius=18, fill=(214,210,235))
-    # 체크
-    d.line([(cx-52, cy+6),(cx-14, cy+48),(cx+66, cy-52)], fill=WHITE, width=26, joint="curve")
-    y = text_center(d, cx, 660, "믿고 맡기는 학습", f(78), WHITE, stroke=1, stroke_fill=(40,38,110))
-    chips = ["완전 무료", "광고 없음", "오프라인 학습", "아동 데이터 수집 0"]
-    cf = f(58)
-    yy = 830
-    for c in chips:
-        w = d.textlength(c, font=cf)
-        pad = 46
-        cw = w + pad*2
-        x0 = (W-cw)//2
-        d.rounded_rectangle([x0, yy, x0+cw, yy+118], radius=59, fill=(255,255,255,255))
-        d.text((W/2 - w/2, yy+26), c, font=cf, fill=INDIGO)
-        yy += 158
-    text_center(d, cx, yy+30, "계정 없이, 인터넷 없이도\n기기 안에서 모두 완결됩니다", f(40), (222,220,250), ls=1.3)
-    bg.save(os.path.join(OUT, "ss5.png"))
-make_trust()
+def main():
+    for index, panel in enumerate(PHONE, 1):
+        phone_panel(index, *panel)
+    phone_trust(len(PHONE) + 1)
+    for index, panel in enumerate(TABLET, 1):
+        tablet_panel(index, *panel)
+    tablet_trust(len(TABLET) + 1)
+    feature()
 
-# ---------- 피처그래픽 1024x500 ----------
-def make_feature():
-    W, H = 1024, 500
-    bg = vgrad(W, H, PERI, INDIGO)
-    d = ImageDraw.Draw(bg)
-    # 우측 비주얼: 격자 + 기울어진 사각형 (도형 문제 모티프) + 전구
-    import math
-    gx, gy, cell = 690, 150, 55
-    for i in range(5):
-        d.line([(gx, gy+i*cell),(gx+4*cell, gy+i*cell)], fill=(255,255,255,60), width=2)
-        d.line([(gx+i*cell, gy),(gx+i*cell, gy+4*cell)], fill=(255,255,255,60), width=2)
-    # 기울어진 사각형
-    ccx, ccy, r = gx+2*cell, gy+2*cell, 118
-    pts = []
-    for a in [25, 115, 205, 295]:
-        pts.append((ccx + r*math.cos(math.radians(a)), ccy + r*math.sin(math.radians(a))))
-    d.polygon(pts, fill=(150,235,200,90), outline=WHITE)
-    d.line(pts+[pts[0]], fill=WHITE, width=5, joint="curve")
-    # 전구 (우상단)
-    bx, by = 930, 96
-    d.ellipse([bx-46, by-46, bx+46, by+46], fill=AMBER)
-    d.rounded_rectangle([bx-17, by+38, bx+17, by+64], radius=7, fill=(214,210,235))
-    # 좌측 텍스트 (가장자리·중앙 회피)
-    d.text((70, 116), "딱풀", font=f(150), fill=WHITE)
-    d.text((78, 292), "초등 사고력 수학", font=f(56), fill=(226,224,252))
-    d.text((80, 372), "딱 맞는 문제로, 생각의 힘을", font=f(44), fill=MINT)
-    bg.save(os.path.join(OUT, "feature.png"))
-make_feature()
 
-# ---------- 아이콘 컨셉 2종 512 ----------
-def rrect_bg(size, top, bot, radius=110):
-    img = vgrad(size, size, top, bot)
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0,0,size,size], radius=radius, fill=255)
-    out = Image.new("RGB", (size, size), WHITE)
-    out.paste(img, (0,0), mask)
-    return out
-
-def icon_A():  # 밝은 전구+체크 (현행 개선: 더 밝고 따뜻하게)
-    S = 512
-    img = rrect_bg(S, PERI_LT, PERI)
-    d = ImageDraw.Draw(img)
-    cx, cy = 256, 232
-    # 후광
-    glow = Image.new("RGBA", (S,S), (0,0,0,0))
-    ImageDraw.Draw(glow).ellipse([cx-150, cy-150, cx+150, cy+150], fill=(255,255,255,40))
-    img.paste(Image.alpha_composite(img.convert("RGBA"), glow.filter(ImageFilter.GaussianBlur(30))).convert("RGB"),(0,0))
-    d = ImageDraw.Draw(img)
-    d.ellipse([cx-108, cy-108, cx+108, cy+108], fill=AMBER)
-    d.rounded_rectangle([cx-40, cy+92, cx+40, cy+150], radius=16, fill=(224,220,242))
-    d.line([cx-8, cy+104, cx-8, cy+150], fill=(150,146,180), width=4)
-    d.line([(cx-56, cy+6),(cx-18, cy+48),(cx+60, cy-56)], fill=WHITE, width=30, joint="curve")
-    img.save(os.path.join(OUT, "icon-conceptA.png"))
-
-def icon_B():  # 전구+퍼즐조각 (todo 오인 제거, 사고력 시그널)
-    S = 512
-    img = rrect_bg(S, INDIGO, PERI)
-    d = ImageDraw.Draw(img)
-    cx, cy = 256, 226
-    d.ellipse([cx-112, cy-112, cx+112, cy+112], fill=AMBER)
-    d.rounded_rectangle([cx-42, cy+96, cx+42, cy+156], radius=16, fill=(224,220,242))
-    d.line([cx-8, cy+108, cx-8, cy+156], fill=(150,146,180), width=4)
-    # 퍼즐 조각 (흰색, 전구 안)
-    ps = 96
-    px, py = cx-ps//2, cy-ps//2-6
-    d.rounded_rectangle([px, py, px+ps, py+ps], radius=18, fill=WHITE)
-    d.ellipse([cx+ps//2-22, cy-24, cx+ps//2+24, cy+22], fill=WHITE)          # 우측 볼록
-    d.ellipse([cx-24, py-24, cx+24, py+22], fill=WHITE)                      # 상단 볼록
-    d.ellipse([px-24, cy-24, px+22, cy+22], fill=AMBER)                      # 좌측 오목
-    img.save(os.path.join(OUT, "icon-conceptB.png"))
-
-icon_A(); icon_B()
-
-print("생성 완료:", sorted(os.listdir(OUT)))
+if __name__ == "__main__":
+    main()
