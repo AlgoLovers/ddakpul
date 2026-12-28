@@ -1,5 +1,6 @@
 package com.ddakpul.math.presentation.solve
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ddakpul.math.R
+import com.ddakpul.math.core.common.requestInAppReview
 import com.ddakpul.math.core.designsystem.component.ChoiceOption
 import com.ddakpul.math.core.designsystem.component.ChoiceState
 import com.ddakpul.math.core.designsystem.component.GradientPrimaryButton
@@ -76,12 +78,17 @@ fun SolveScreen(
     viewModel: SolveViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current
+    // 후기 창은 시트를 떠나는 순간에 부탁한다 — 풀이를 읽는 중에 가리지 않게.
+    val leaving: (() -> Unit) -> Unit = { go ->
+        if (uiState.canAskForReview && activity != null) activity.requestInAppReview(go) else go()
+    }
     SolveContent(
         uiState = uiState,
         onSelect = viewModel::selectChoice,
         onSubmit = viewModel::submit,
         onGiveUp = viewModel::giveUp,
-        onNext = viewModel::loadNext,
+        onNext = { leaving(viewModel::loadNext) },
         onExclude = viewModel::excludeCurrent,
         dissection =
             DissectionCallbacks(
@@ -90,7 +97,7 @@ fun SolveScreen(
                 onClear = viewModel::clearDissection,
                 onSubmit = viewModel::submitDissection,
             ),
-        onGoHome = onGoHome,
+        onGoHome = { leaving(onGoHome) },
         onWatchVideo = onWatchVideo,
         onExitReview = onExitReview,
         modifier = modifier,

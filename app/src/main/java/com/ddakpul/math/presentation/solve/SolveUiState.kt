@@ -65,6 +65,13 @@ data class SolveUiState(
     val isScheduledReview: Boolean get() = isReview && !reviewMode
 
     /**
+     * 채점 시트를 떠날 때 후기를 부탁해도 되는지 — 하루 목표를 막 채웠고 그 문제를 맞혔을 때만.
+     * 틀린 직후나 오답 노트 복습에서는 부탁하지 않는다.
+     */
+    val canAskForReview: Boolean
+        get() = phase == SolvePhase.GRADED && goalJustReached && result?.isCorrect == true && !reviewMode
+
+    /**
      * 세션 소프트 컷 — 목표를 채웠거나 집중 한계(20분)를 넘겼으면 부드러운 종료를 제안한다.
      * 강제 종료가 아니라 제안이다(자율성 존중).
      *
