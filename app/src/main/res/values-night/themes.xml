@@ -2,13 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- 다크 창 테마 — 시스템 다크 모드에서 창 배경·시스템 바 기본을 어둡게(흰 배경 비침 방지). -->
     <style name="Theme.DdakPul" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#121318</item>
+        <item name="android:windowBackground">#141414</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
     <!-- 시작 화면 — 첫 화면이 준비될 때까지 앱 아이콘을 보인다. -->
     <style name="Theme.DdakPul.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#121318</item>
+        <item name="windowSplashScreenBackground">#141414</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.DdakPul</item>
     </style>

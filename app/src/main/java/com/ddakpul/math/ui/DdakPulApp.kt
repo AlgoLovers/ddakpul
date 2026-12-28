@@ -1,6 +1,7 @@
 package com.ddakpul.math.ui
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,11 +11,15 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
@@ -22,6 +27,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -159,14 +165,18 @@ private fun AppNavHost(
 @Composable
 private fun DdakPulBottomBar(navController: NavHostController) {
     val currentRoute = navController.currentRoute()
-    NavigationBar {
-        DdakPulDestination.entries.forEach { destination ->
-            NavigationBarItem(
-                selected = currentRoute == destination.route,
-                onClick = { navController.switchTab(destination.route) },
-                icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
-                label = { Text(stringResource(destination.labelRes)) },
-            )
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        NavigationBar(containerColor = MaterialTheme.colorScheme.background) {
+            DdakPulDestination.entries.forEach { destination ->
+                NavigationBarItem(
+                    selected = currentRoute == destination.route,
+                    onClick = { navController.switchTab(destination.route) },
+                    icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
+                    label = { Text(stringResource(destination.labelRes)) },
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.onSurface),
+                )
+            }
         }
     }
 }
@@ -174,13 +184,14 @@ private fun DdakPulBottomBar(navController: NavHostController) {
 @Composable
 private fun DdakPulNavigationRail(navController: NavHostController) {
     val currentRoute = navController.currentRoute()
-    NavigationRail {
+    NavigationRail(containerColor = MaterialTheme.colorScheme.background) {
         DdakPulDestination.entries.forEach { destination ->
             NavigationRailItem(
                 selected = currentRoute == destination.route,
                 onClick = { navController.switchTab(destination.route) },
                 icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
                 label = { Text(stringResource(destination.labelRes)) },
+                colors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.onSurface),
             )
         }
     }

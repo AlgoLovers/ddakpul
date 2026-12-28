@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -36,6 +33,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ddakpul.math.BuildConfig
 import com.ddakpul.math.R
 import com.ddakpul.math.core.common.LocaleManagerCompat
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.ChoiceChip
+import com.ddakpul.math.core.designsystem.component.Section
 import com.ddakpul.math.domain.model.SessionGoals
 import com.ddakpul.math.presentation.common.ParentGateDialog
 
@@ -82,7 +82,7 @@ fun SettingsScreen(
 
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         Text(
             text = stringResource(R.string.settings_title),
@@ -116,7 +116,7 @@ fun SettingsScreen(
 
         Text(
             // 버전 표기 — 어떤 빌드가 설치됐는지 확인용(업데이트 반영 여부 진단).
-            text = stringResource(R.string.settings_about) + "  ·  v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")",
+            text = stringResource(R.string.settings_about) + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -157,7 +157,7 @@ private fun UnlockLevelsCard(
     unlocked: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
-    SettingsCard(title = stringResource(R.string.settings_unlock_levels_title)) {
+    Section(title = stringResource(R.string.settings_unlock_levels_title)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -183,19 +183,19 @@ private fun UnlockLevelsCard(
 private fun LanguageCard() {
     val context = LocalContext.current
     val current = LocaleManagerCompat.currentLang(context)
-    SettingsCard(title = stringResource(R.string.settings_language_title)) {
+    Section(title = stringResource(R.string.settings_language_title)) {
         Text(
             text = stringResource(R.string.settings_language_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            ChoiceChip(
                 selected = current == LocaleManagerCompat.KOREAN,
                 onClick = { LocaleManagerCompat.apply(context, LocaleManagerCompat.KOREAN) },
                 label = { Text(stringResource(R.string.settings_language_ko)) },
             )
-            FilterChip(
+            ChoiceChip(
                 selected = current == LocaleManagerCompat.ENGLISH,
                 onClick = { LocaleManagerCompat.apply(context, LocaleManagerCompat.ENGLISH) },
                 label = { Text(stringResource(R.string.settings_language_en)) },
@@ -206,13 +206,13 @@ private fun LanguageCard() {
 
 @Composable
 private fun PrivacyCard(onOpenPrivacy: () -> Unit) {
-    SettingsCard(title = stringResource(R.string.settings_privacy_title)) {
+    Section(title = stringResource(R.string.settings_privacy_title)) {
         Text(
             text = stringResource(R.string.settings_privacy_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        OutlinedButton(onClick = onOpenPrivacy) {
+        OutlinedButton(shape = ButtonShape, onClick = onOpenPrivacy) {
             Text(stringResource(R.string.settings_privacy_open))
         }
     }
@@ -223,7 +223,7 @@ private fun DailyGoalCard(
     dailyGoal: Int,
     onSelect: (Int) -> Unit,
 ) {
-    SettingsCard(title = stringResource(R.string.settings_goal_title)) {
+    Section(title = stringResource(R.string.settings_goal_title)) {
         Text(
             text = stringResource(R.string.settings_goal_desc),
             style = MaterialTheme.typography.bodyMedium,
@@ -231,7 +231,7 @@ private fun DailyGoalCard(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SessionGoals.GOAL_OPTIONS.forEach { option ->
-                FilterChip(
+                ChoiceChip(
                     selected = dailyGoal == option,
                     onClick = { onSelect(option) },
                     label = { Text(stringResource(R.string.settings_goal_option, option)) },
@@ -243,34 +243,14 @@ private fun DailyGoalCard(
 
 @Composable
 private fun ResetCard(onResetRequest: () -> Unit) {
-    SettingsCard(title = stringResource(R.string.settings_reset)) {
+    Section(title = stringResource(R.string.settings_reset)) {
         Text(
             text = stringResource(R.string.settings_reset_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        OutlinedButton(onClick = onResetRequest) {
+        OutlinedButton(shape = ButtonShape, onClick = onResetRequest) {
             Text(stringResource(R.string.settings_reset_confirm))
-        }
-    }
-}
-
-/** 설정 화면 공통 카드 틀 — 제목·설명·액션을 세로로 담는다. */
-@Composable
-internal fun SettingsCard(
-    title: String,
-    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            content()
         }
     }
 }

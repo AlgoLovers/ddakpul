@@ -1,26 +1,19 @@
 package com.ddakpul.math.presentation.result
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -30,14 +23,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
-import com.ddakpul.math.core.designsystem.component.GradientPrimaryButton
+import com.ddakpul.math.core.designsystem.component.BlockTower
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.PrimaryButton
+import com.ddakpul.math.core.designsystem.component.ValueRow
 import com.ddakpul.math.domain.model.GradingResult
 import com.ddakpul.math.domain.model.SolutionVideo
 
@@ -61,6 +59,7 @@ fun ResultSheet(
     solutionVideo: SolutionVideo?,
     retryLikely: Boolean,
     goalJustReached: Boolean,
+    dailyGoal: Int,
     onDismiss: () -> Unit,
     onNext: () -> Unit,
     onFinishToday: () -> Unit,
@@ -79,7 +78,7 @@ fun ResultSheet(
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
+                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             ResultHeader(
@@ -106,7 +105,7 @@ fun ResultSheet(
                 }
 
                 else -> {
-                    AnswerCompareTiles(
+                    AnswerCompare(
                         myAnswer = choices[selected],
                         correctAnswer = choices[result.correctIndex],
                     )
@@ -115,7 +114,7 @@ fun ResultSheet(
 
             // 오개념 피드백(고른 오답에 맞는 설명이 있을 때)
             result.mistake?.let { mistake ->
-                MistakeCard(body = mistake.misconception)
+                MistakeNote(body = mistake.misconception)
             }
 
             ExplanationTabs(result = result, solutionVideo = solutionVideo, onWatchVideo = onWatchVideo)
@@ -132,11 +131,11 @@ fun ResultSheet(
             // 하루 목표를 채운 순간은 아이에게 가장 큰 사건인데 아무 표시가 없었다.
             // 연출은 희소할수록 정보가 된다 — 목표를 막 채운 그 한 번만, 과장 없이 한 줄로.
             if (goalJustReached && !reviewMode) {
-                GoalReachedCard()
+                GoalReached(goal = dailyGoal)
             }
             // 세션 소프트 컷 — 목표 달성/집중 한계 도달 시 부드러운 종료 제안(강제 아님). 복습 모드엔 무의미해 감춘다.
             if (softCutSuggested && !reviewMode) {
-                SoftCutCard()
+                SoftCutNote()
             }
 
             ResultActions(
@@ -193,7 +192,7 @@ private fun ResultActions(
     onFinishToday: () -> Unit,
 ) {
     if (reviewMode) {
-        GradientPrimaryButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+        PrimaryButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.review_back),
                 style = MaterialTheme.typography.titleMedium,
@@ -209,7 +208,7 @@ private fun ResultActions(
     ) {
         OutlinedButton(
             onClick = onFinishToday,
-            shape = RoundedCornerShape(18.dp),
+            shape = ButtonShape,
             // 고정 height는 글자 배율 2.0에서 라벨을 세로로 잘라먹는다.
             modifier = Modifier.heightIn(min = 56.dp),
         ) {
@@ -218,7 +217,7 @@ private fun ResultActions(
                 style = MaterialTheme.typography.titleSmall,
             )
         }
-        GradientPrimaryButton(onClick = onNext, modifier = Modifier.weight(1f)) {
+        PrimaryButton(onClick = onNext, modifier = Modifier.weight(1f)) {
             // 규칙 7(오답 직후 재도전)이 이어질 상황이면 버튼이 스스로 무슨 일이 일어날지 말한다.
             if (!result.isCorrect && retryLikely) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -243,166 +242,61 @@ private fun ResultActions(
     }
 }
 
-/**
- * 결과 헤더 — 정답은 축하, 오답은 "여기서 한 뼘 자라요" 중립 성장 프레이밍.
- * 코랄 실패 배너는 성장 마인드셋 문구와 모순이라 없앴다.
- */
+/** 결과 제목 — 정답은 축하, 오답은 "여기서 한 뼘 자라요". 실패를 알리는 색이나 그림은 쓰지 않는다. */
 @Composable
 private fun ResultHeader(
     isCorrect: Boolean,
     praise: String,
 ) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(56.dp)
-                    .background(
-                        color = if (isCorrect) colors.secondaryContainer else colors.primaryContainer,
-                        shape = CircleShape,
-                    ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = if (isCorrect) "✅" else "🧠",
-                style = MaterialTheme.typography.headlineSmall,
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-                text = stringResource(if (isCorrect) R.string.result_correct else R.string.result_grow_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = if (isCorrect) colors.onSecondaryContainer else colors.onSurface,
-            )
-            Text(
-                text = praise,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(if (isCorrect) R.string.result_correct else R.string.result_grow_title),
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Text(
+            text = praise,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
-/** 정답 행 — 정답 값과 (있으면) 연속 정답 필. */
+/** 정답 줄 — 정답 값과 (있으면) 몇 문제째 이어서 맞혔는지. */
 @Composable
 private fun CorrectAnswerRow(
     answer: String,
     sessionStreak: Int,
 ) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        color = colors.surfaceContainerHigh,
-        shape = RoundedCornerShape(18.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.result_answer_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onSurfaceVariant,
-            )
-            Text(
-                text = answer,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = colors.onSurface,
-            )
-            Spacer(modifier = Modifier.weight(1f))
+    ValueRow(
+        name = stringResource(R.string.result_answer_label),
+        value = answer,
+        note =
             if (sessionStreak >= STREAK_PRAISE_THRESHOLD) {
-                Surface(
-                    color = colors.secondaryContainer,
-                    contentColor = colors.onSecondaryContainer,
-                    shape = CircleShape,
-                ) {
-                    Text(
-                        text = stringResource(R.string.result_streak_pill, sessionStreak),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                    )
-                }
-            }
-        }
-    }
+                stringResource(R.string.result_streak_pill, sessionStreak)
+            } else {
+                null
+            },
+    )
 }
 
-/** 오답 비교 — 내 답과 정답을 나란히. 판정이 아니라 차이를 보여주는 게 목적. */
+/** 오답 비교 — 정답과 내 답을 위아래로. 판정이 아니라 차이를 보여주는 게 목적. */
 @Composable
-private fun AnswerCompareTiles(
+private fun AnswerCompare(
     myAnswer: String,
     correctAnswer: String,
 ) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        AnswerTile(
-            label = stringResource(R.string.result_my_answer_label),
-            value = myAnswer,
-            container = colors.errorContainer,
-            content = colors.onErrorContainer,
-            modifier = Modifier.weight(1f),
-        )
-        AnswerTile(
-            label = stringResource(R.string.result_answer_label),
-            value = correctAnswer,
-            container = colors.secondaryContainer,
-            content = colors.onSecondaryContainer,
-            modifier = Modifier.weight(1f),
-        )
+    Column {
+        ValueRow(name = stringResource(R.string.result_answer_label), value = correctAnswer)
+        ValueRow(name = stringResource(R.string.result_my_answer_label), value = myAnswer)
     }
 }
 
+/** 오개념 — 고른 오답에 맞는 "이런 실수를 한 건 아닐까요?" 피드백. */
 @Composable
-private fun AnswerTile(
-    label: String,
-    value: String,
-    container: Color,
-    content: Color,
-    modifier: Modifier = Modifier,
-) {
-    Surface(color = container, contentColor = content, shape = RoundedCornerShape(16.dp), modifier = modifier) {
-        Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium)
-            Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-/** 오개념 카드 — 고른 오답에 맞는 "이런 실수를 한 건 아닐까요?" 피드백. */
-@Composable
-private fun MistakeCard(body: String) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        color = colors.tertiaryContainer,
-        contentColor = colors.onTertiaryContainer,
-        shape = RoundedCornerShape(18.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.result_mistake_label),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(text = body, style = MaterialTheme.typography.bodyMedium)
-        }
+private fun MistakeNote(body: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(text = stringResource(R.string.result_mistake_label), style = MaterialTheme.typography.titleMedium)
+        Text(text = body, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -430,15 +324,7 @@ private fun ExplanationTabs(
     var selected by remember(result) { mutableStateOf(tabs.firstOrNull { it != ResultTab.VIDEO }) }
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(colors.background)
-                    .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             tabs.forEach { tab ->
                 ResultTabPill(
                     tab = tab,
@@ -450,7 +336,6 @@ private fun ExplanationTabs(
                             selected = tab
                         }
                     },
-                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -477,19 +362,17 @@ private fun ResultTabPill(
     Box(
         modifier =
             modifier
-                .clip(RoundedCornerShape(11.dp))
-                .background(if (isSelected) colors.surfaceContainerHigh else Color.Transparent)
-                .clickable(onClick = onClick)
-                // 탭 필도 손가락 타겟 — 9dp 패딩이면 38dp라 하드룰 6(48dp) 미달.
-                .heightIn(min = 48.dp)
-                .padding(vertical = 9.dp),
-        contentAlignment = Alignment.Center,
+                .clickable(onClick = onClick, role = Role.Tab)
+                .semantics { selected = isSelected }
+                .heightIn(min = 48.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
         Text(
             text = stringResource(tab.labelRes()),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+            style = MaterialTheme.typography.titleMedium,
             color = if (isSelected) colors.onSurface else colors.onSurfaceVariant,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+            textDecoration = if (isSelected) TextDecoration.Underline else null,
         )
     }
 }
@@ -501,54 +384,33 @@ private fun ResultTab.labelRes(): Int =
         ResultTab.VIDEO -> R.string.result_tab_video
     }
 
-/** 오늘 목표를 방금 채웠을 때 한 번만 뜨는 축하 — 수집물·점수 없이 사실만 알린다. */
+/** 오늘 목표를 방금 채웠을 때 한 번만 — 다 쌓은 탑을 보여 준다. 수집물·점수 없이 사실만 알린다. */
 @Composable
-private fun GoalReachedCard() {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        color = colors.secondaryContainer,
-        contentColor = colors.onSecondaryContainer,
-        shape = RoundedCornerShape(18.dp),
+private fun GoalReached(goal: Int) {
+    Row(
         modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(text = "\uD83C\uDF89", style = MaterialTheme.typography.titleLarge)
-            Text(
-                text = stringResource(R.string.result_goal_reached),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+        BlockTower(
+            solved = goal,
+            total = goal,
+            label = stringResource(R.string.home_tower_a11y, goal, goal),
+            blockSize = 16.dp,
+        )
+        Text(text = stringResource(R.string.result_goal_reached), style = MaterialTheme.typography.titleMedium)
     }
 }
 
-/** 소프트 컷 안내 — 종료는 아래 '마치기' 버튼이 담당하므로 카드는 말만 건넨다. */
+/** 쉬어 가기 안내 — 끝내기는 아래 버튼이 맡으므로 말만 건넨다. */
 @Composable
-private fun SoftCutCard() {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        color = colors.tertiaryContainer,
-        contentColor = colors.onTertiaryContainer,
-        shape = RoundedCornerShape(18.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.result_softcut_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.result_softcut_body),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+private fun SoftCutNote() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(text = stringResource(R.string.result_softcut_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.result_softcut_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

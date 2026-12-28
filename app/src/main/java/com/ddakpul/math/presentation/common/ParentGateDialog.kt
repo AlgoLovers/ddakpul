@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.ButtonShape
 import kotlin.random.Random
 
 /**
@@ -71,6 +72,7 @@ fun ParentGateDialog(
                 ) {
                     buttons.forEach { digit ->
                         OutlinedButton(
+                            shape = ButtonShape,
                             onClick = {
                                 if (progress < target.size && digit == target[progress]) {
                                     progress += 1

@@ -23,6 +23,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.theme.WoodInk
+import com.ddakpul.math.core.designsystem.theme.WoodPlain
 import com.ddakpul.math.domain.model.FigureType
 import com.ddakpul.math.domain.model.ProblemFigure
 import kotlin.math.cos
@@ -42,13 +44,9 @@ fun ProblemFigureView(
     // 그림이 문제의 절반인데 Canvas라 스크린리더에는 통째로 존재하지 않았다.
     val figureLabel = stringResource(R.string.figure_description)
     val accent = MaterialTheme.colorScheme.primary
-    // 쌓기나무 세 면(윗면·오른면·왼면)을 밝기 차로 입체감 있게.
-    val cubeFaces =
-        listOf(
-            MaterialTheme.colorScheme.surfaceContainerHighest,
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-            MaterialTheme.colorScheme.surfaceContainer,
-        )
+    // 쌓기나무 세 면(윗면·오른면·왼면) — 앱 전체의 나무와 같은 색.
+    val cubeFaces = listOf(WoodPlain.top, WoodPlain.right, WoodPlain.left)
+    val cubeInk = WoodInk
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     // 막대그래프 범주 라벨은 언어 따라 바뀐다(한국어 가·나·다 / 영어 A·B·C) — 문제 본문과 일치시키려.
@@ -89,7 +87,7 @@ fun ProblemFigureView(
             }
 
             FigureType.CUBE_STACK -> {
-                drawCubeStack(figure, ink, cubeFaces, left, top, side)
+                drawCubeStack(figure, cubeInk, cubeFaces, left, top, side)
             }
 
             FigureType.GRID_POLYGON -> {
