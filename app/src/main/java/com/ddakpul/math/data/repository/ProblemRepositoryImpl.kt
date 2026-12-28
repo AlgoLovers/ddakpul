@@ -6,7 +6,6 @@ import com.ddakpul.math.data.local.seed.AssetProblemSource
 import com.ddakpul.math.data.local.seed.ProblemCatalog
 import com.ddakpul.math.data.mapper.toDomain
 import com.ddakpul.math.data.mapper.toEntity
-import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.ProblemGroup
 import com.ddakpul.math.domain.repository.ProblemRepository
@@ -102,11 +101,7 @@ class ProblemRepositoryImpl
                 problemDao.getById(id)?.toDomain()
             }
 
-        override suspend fun areaByProblemId(): Map<String, MathArea> =
-            withContext(Dispatchers.IO) {
-                ensureSeeded()
-                problemDao.getAreaIndex().associate { it.id to MathArea.valueOf(it.area) }
-            }
+        override suspend fun getHiddenProblems(): List<Problem> = if (assetProblemSource.langTag == LocaleManagerCompat.KOREAN) emptyList() else ProblemCatalog.problems
 
         private fun List<Problem>.toGroup(groupId: String): ProblemGroup {
             val representative = first()
