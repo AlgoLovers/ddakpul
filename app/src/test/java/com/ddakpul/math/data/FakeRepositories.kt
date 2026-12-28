@@ -25,7 +25,14 @@ import kotlinx.coroutines.flow.map
 class FakeProblemRepository(
     private val groups: List<ProblemGroup>,
 ) : ProblemRepository {
-    override suspend fun getAllGroups(): List<ProblemGroup> = groups
+    /** 문제은행을 읽은 횟수 — 미리 준비가 실제로 도는지 확인하는 용도. */
+    var loadCount = 0
+        private set
+
+    override suspend fun getAllGroups(): List<ProblemGroup> {
+        loadCount++
+        return groups
+    }
 
     override suspend fun getProblem(id: String): Problem? = groups.flatMap { it.problems }.firstOrNull { it.id == id }
 
