@@ -62,7 +62,10 @@ object TtsModels {
         TtsModel(
             id = "supertonic-ko-int8",
             displayNameRes = R.string.tts_supertonic_name,
-            baseUrl = "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-tts-int8-2026-03-06/resolve/main",
+            // main이 아니라 커밋으로 고정한다 — 이어받는 사이 원본이 바뀌어 앞뒤가 다른 파일이 되지 않게.
+            baseUrl =
+                "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-tts-int8-2026-03-06/resolve/" +
+                    "5dec5897b86e2b293790eedb5e1f561a3295651f",
             files =
                 listOf(
                     ModelFile("tts.json", 8_192),

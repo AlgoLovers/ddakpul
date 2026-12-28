@@ -23,6 +23,7 @@ import com.ddakpul.math.presentation.common.tts.TtsModelManager
 import com.ddakpul.math.presentation.common.tts.TtsModels
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -70,17 +71,27 @@ class SettingsViewModel
 
         fun refreshTtsDownloaded(model: TtsModel) {
             _ttsDownloaded.value = ttsModelManager.isDownloaded(model)
+            ttsModelManager.refresh(model)
+        }
+
+        private var ttsDownloadJob: Job? = null
+
+        /** 받기를 멈춘다. 받은 만큼은 남아 다음에 이어받는다. */
+        fun pauseTtsDownload() {
+            ttsDownloadJob?.cancel()
         }
 
         fun downloadTtsModel(model: TtsModel) {
-            viewModelScope.launch {
-                ttsModelManager.download(model)
-                val ok = ttsModelManager.isDownloaded(model)
-                _ttsDownloaded.value = ok
-                // 받자마자 이 음성으로 바로 읽어 준다 — 다운로드 카드가 사라진 뒤에도 "받은 게
-                // 켜졌다"는 걸 위 '읽어주기 음성' 칩/안내로 즉시 확인시켜 준다(따로 안 눌러도 됨).
-                if (ok) SpeechSettings.setEngine(context, TtsModels.engineValue(model), model.displayName(context))
-            }
+            if (ttsDownloadJob?.isActive == true) return
+            ttsDownloadJob =
+                viewModelScope.launch {
+                    ttsModelManager.download(model)
+                    val ok = ttsModelManager.isDownloaded(model)
+                    _ttsDownloaded.value = ok
+                    // 받자마자 이 음성으로 바로 읽어 준다 — 다운로드 카드가 사라진 뒤에도 "받은 게
+                    // 켜졌다"는 걸 위 '읽어주기 음성' 칩/안내로 즉시 확인시켜 준다(따로 안 눌러도 됨).
+                    if (ok) SpeechSettings.setEngine(context, TtsModels.engineValue(model), model.displayName(context))
+                }
         }
 
         fun deleteTtsModel(model: TtsModel) {

@@ -134,6 +134,8 @@ fun SettingsScreen(
                 model = TtsModels.SUPERTONIC,
                 downloadState = downloadState,
                 onDownload = { viewModel.downloadTtsModel(TtsModels.SUPERTONIC) },
+                onPause = viewModel::pauseTtsDownload,
+                onDiscard = { viewModel.deleteTtsModel(TtsModels.SUPERTONIC) },
             )
         }
 
@@ -288,6 +290,8 @@ private fun NeuralVoiceCard(
     model: TtsModel,
     downloadState: DownloadState,
     onDownload: () -> Unit,
+    onPause: () -> Unit,
+    onDiscard: () -> Unit,
 ) {
     val sizeMb = (model.totalBytes / BYTES_PER_MB).toInt()
 
@@ -308,16 +312,29 @@ private fun NeuralVoiceCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            OutlinedButton(onClick = onPause) {
+                Text(stringResource(R.string.settings_neural_pause))
+            }
         } else {
             if (state is DownloadState.Failed) {
                 Text(
-                    text = stringResource(R.string.settings_neural_failed, state.message),
+                    text = state.message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            Button(onClick = onDownload) {
-                Text(stringResource(R.string.settings_neural_download, sizeMb))
+            if (state is DownloadState.Paused) {
+                val leftMb = ((state.total - state.done) / BYTES_PER_MB).toInt().coerceAtLeast(1)
+                Button(onClick = onDownload) {
+                    Text(stringResource(R.string.settings_neural_resume, leftMb))
+                }
+                TextButton(onClick = onDiscard) {
+                    Text(stringResource(R.string.settings_neural_discard))
+                }
+            } else {
+                Button(onClick = onDownload) {
+                    Text(stringResource(R.string.settings_neural_download, sizeMb))
+                }
             }
         }
     }
