@@ -10,7 +10,7 @@ import com.ddakpul.math.presentation.onboarding.OnboardingViewModel
 
 /**
  * 앱 최상위 진입점 — 첫 실행이면 온보딩을, 이미 마쳤으면 본화면(탭)을 보여준다.
- * 완료 여부는 로컬 DB에서 관찰하므로 확인 전(null)에는 잠깐 빈 화면이다(아주 짧음).
+ * 완료 여부는 로컬 DB에서 관찰한다. 확인 전(null)에는 MainActivity가 시작 화면(스플래시)을 유지한다.
  */
 @Composable
 fun AppRoot(

@@ -6,4 +6,11 @@
         <item name="android:windowBackground">#F6F7F9</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
+
+    <!-- 시작 화면 — 첫 화면이 준비될 때까지 앱 아이콘을 보인다. -->
+    <style name="Theme.DdakPul.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F6F7F9</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.DdakPul</item>
+    </style>
 </resources>

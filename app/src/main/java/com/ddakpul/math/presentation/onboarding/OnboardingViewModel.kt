@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ddakpul.math.domain.usecase.CompleteOnboardingUseCase
 import com.ddakpul.math.domain.usecase.ObserveOnboardingCompleteUseCase
+import com.ddakpul.math.domain.usecase.PrepareProblemBankUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +22,12 @@ class OnboardingViewModel
     constructor(
         observeOnboardingComplete: ObserveOnboardingCompleteUseCase,
         private val completeOnboarding: CompleteOnboardingUseCase,
+        prepareProblemBank: PrepareProblemBankUseCase,
     ) : ViewModel() {
+        init {
+            viewModelScope.launch { prepareProblemBank() }
+        }
+
         /** null = 아직 확인 중, true/false = 온보딩 완료 여부. */
         val onboardingComplete: StateFlow<Boolean?> =
             observeOnboardingComplete()
