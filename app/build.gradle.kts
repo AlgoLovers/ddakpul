@@ -207,6 +207,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
+    // 구글 플레이의 인앱 후기 창 — 하루 목표를 채운 뒤에만 부른다.
+    implementation(libs.play.review)
 
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)

@@ -223,6 +223,25 @@ class SolveViewModelTest {
             assertThat(vm.uiState.first { it.phase == SolvePhase.GRADED }.sessionStreak).isEqualTo(0)
         }
 
+    @Test
+    fun `후기는 목표를 막 채운 문제를 맞혔을 때만 부탁한다`() {
+        fun graded(
+            correct: Boolean,
+            reached: Boolean,
+            review: Boolean = false,
+        ) = SolveUiState(
+            phase = SolvePhase.GRADED,
+            result = GradeAttemptUseCase()(TestFixtures.problem("p", 1), if (correct) CORRECT_INDEX else WRONG_INDEX),
+            goalJustReached = reached,
+            reviewMode = review,
+        )
+
+        assertThat(graded(correct = true, reached = true).canAskForReview).isTrue()
+        assertThat(graded(correct = false, reached = true).canAskForReview).isFalse()
+        assertThat(graded(correct = true, reached = false).canAskForReview).isFalse()
+        assertThat(graded(correct = true, reached = true, review = true).canAskForReview).isFalse()
+    }
+
     private companion object {
         /** 2026-01-01 00:00 UTC — 특정 날짜에 의존하지 않되 epoch 0의 경계 효과는 피한다. */
         const val START_MILLIS = 1_767_225_600_000L
