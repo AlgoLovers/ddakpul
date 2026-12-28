@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 딱풀 런처 아이콘 monochrome(테마 아이콘용) — 아이디어 전구 실루엣(유리+소켓). 시스템이 tint. -->
+<!-- 한 색 아이콘(테마 아이콘·알림). tools/branding/render_icon.py가 만든다. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,8 +7,29 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#1A1A1A"
-        android:pathData="M33,47 A21,21 0 1,1 75,47 A21,21 0 1,1 33,47 Z" />
+        android:pathData="M54.00,25.25 L66.12,32.25 L54.00,39.25 L41.88,32.25 Z" />
     <path
         android:fillColor="#1A1A1A"
-        android:pathData="M51,64 L57,64 Q61,64 61,68 L61,74 Q61,78 57,78 L51,78 Q47,78 47,74 L47,68 Q47,64 51,64 Z" />
+        android:pathData="M41.23,33.38 L53.35,40.38 L53.35,54.38 L41.23,47.38 Z" />
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M54.65,40.38 L66.77,33.38 L66.77,47.38 L54.65,54.38 Z" />
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M40.58,48.50 L52.70,55.50 L40.58,62.50 L28.45,55.50 Z" />
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M27.80,56.62 L39.93,63.62 L39.93,77.62 L27.80,70.62 Z" />
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M41.23,63.62 L53.35,56.62 L53.35,70.62 L41.23,77.62 Z" />
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M67.42,48.50 L79.55,55.50 L67.42,62.50 L55.30,55.50 Z" />
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M54.65,56.62 L66.77,63.62 L66.77,77.62 L54.65,70.62 Z" />
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M68.07,63.62 L80.20,56.62 L80.20,70.62 L68.07,77.62 Z" />
 </vector>

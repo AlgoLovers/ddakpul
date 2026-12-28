@@ -108,7 +108,12 @@ fun ReportScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val stats = uiState.stats
-    if (stats == null || stats.isEmpty) {
+    if (stats == null) {
+        // 읽는 중에 "푼 문제가 없어요"를 보이면 기록이 사라진 줄 안다 - 준비될 때까지 비워 둔다.
+        Box(modifier = modifier.fillMaxSize())
+        return
+    }
+    if (stats.isEmpty) {
         Column(
             modifier = modifier.fillMaxSize().padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
