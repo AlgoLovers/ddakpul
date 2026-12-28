@@ -113,6 +113,7 @@ private fun AppNavHost(
         composable(DdakPulDestination.HOME.route) {
             HomeScreen(
                 onStartLearning = { navController.switchTab(DdakPulDestination.SOLVE.route) },
+                onOpenReviewNote = { navController.navigate(REVIEW_ROUTE) { launchSingleTop = true } },
             )
         }
         composable(DdakPulDestination.SOLVE.route) {
