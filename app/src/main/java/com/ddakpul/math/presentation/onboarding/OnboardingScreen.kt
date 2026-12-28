@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -156,13 +158,14 @@ private fun IntroStep() {
     TitledText(stringResource(R.string.onboarding_value3_title), stringResource(R.string.onboarding_value3_body))
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GoalStep(
     selected: Int,
     onSelect: (Int) -> Unit,
 ) {
     StepHeader(R.string.onboarding_goal_title, R.string.onboarding_goal_subtitle)
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         SessionGoals.GOAL_OPTIONS.forEach { goal ->
             ChoiceChip(
                 selected = selected == goal,

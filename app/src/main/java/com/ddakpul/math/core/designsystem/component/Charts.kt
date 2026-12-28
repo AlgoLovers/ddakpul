@@ -17,11 +17,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 // 리포트용 미니 차트 모음. 전부 단일 시리즈라 범례 없이 직접 라벨만 쓰고,
 // 그리드·축은 희미하게(outlineVariant), 데이터 마크는 가늘게 그린다.
@@ -39,15 +39,15 @@ fun MiniBarChart(
     val baseline = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val textMeasurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Canvas(modifier = Modifier.fillMaxWidth().height(120.dp)) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(chartHeight(120.dp))) {
             val max = entries.maxOfOrNull { it.value }?.takeIf { it > 0f } ?: 1f
             val n = entries.size
             if (n == 0) return@Canvas
             val gap = 2.dp.toPx()
-            val labelSpace = 14.dp.toPx()
+            val labelSpace = textMeasurer.measure("0", labelStyle).size.height + 2.dp.toPx()
             val chartHeight = size.height - 1.dp.toPx()
             val barWidth = (size.width - gap * (n - 1)) / n
             val maxIndex = entries.indexOfFirst { it.value == entries.maxOf { e -> e.value } }
@@ -120,10 +120,10 @@ fun TrendLineChart(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val textMeasurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Canvas(modifier = Modifier.fillMaxWidth().height(120.dp)) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(chartHeight(120.dp))) {
             val n = values.size
             if (n == 0) return@Canvas
             val pad = 6.dp.toPx()
@@ -199,12 +199,13 @@ fun StepLineChart(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val textMeasurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
 
-    Canvas(modifier = modifier.fillMaxWidth().height(110.dp)) {
+    Canvas(modifier = modifier.fillMaxWidth().height(chartHeight(110.dp))) {
         if (values.isEmpty() || maxValue <= minValue) return@Canvas
-        val pad = 6.dp.toPx()
-        val leftPad = 18.dp.toPx()
+        // 맨 위·아래 숫자의 절반이 그래프 밖으로 나가므로 그만큼 비워 둔다.
+        val pad = maxOf(6.dp.toPx(), textMeasurer.measure("0", labelStyle).size.height / 2f)
+        val leftPad = textMeasurer.measure(maxValue.toString(), labelStyle).size.width + 6.dp.toPx()
         val w = size.width - leftPad - pad
         val h = size.height - pad * 2
         val n = values.size
@@ -248,3 +249,7 @@ fun StepLineChart(
         }
     }
 }
+
+/** 글자를 크게 쓰면 숫자가 차지하는 만큼 그래프도 높인다. */
+@Composable
+private fun chartHeight(base: Dp): Dp = base * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)

@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -224,6 +226,7 @@ private fun TodayTower(
  * "매일 같은 시간에 알려 드릴까요?" — 첫 성공(워밍업) 뒤 한 번만 묻는다. 부모가 함께 읽을 수 있게
  * 하루 한 번·목표 채우면 안 울림·설정에서 시각 변경을 함께 적는다.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReminderPrompt(
     onAccept: () -> Unit,
@@ -234,7 +237,7 @@ private fun ReminderPrompt(
             text = stringResource(R.string.home_reminder_prompt_body),
             style = MaterialTheme.typography.bodyLarge,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onAccept, shape = ButtonShape) {
                 WordText(stringResource(R.string.home_reminder_prompt_accept))
             }
