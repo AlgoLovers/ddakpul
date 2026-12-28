@@ -308,6 +308,41 @@ class BuildLearningStatsTest {
     }
 
     @Test
+    fun hiddenProblemAttempts_keepTotalsButNeverShowTheProblem() {
+        // 언어를 바꿔 숨은 문제 — 기록은 합계·영역에 남고, 못 읽는 문제 글은 오답 목록에 안 나온다.
+        val hidden = problem("ko-only", difficulty = 2, area = MathArea.SHAPE_MEASUREMENT, concepts = listOf("한글 개념"))
+        val stats =
+            buildLearningStats(
+                attempts = listOf(attempt("ko-only", false, timestamp = DAY * 100)),
+                problemsById = emptyMap(),
+                currentDifficulty = 2,
+                zoneOffsetMillis = 0L,
+                nowMillis = DAY * 100,
+                hiddenById = mapOf(hidden.id to hidden),
+            )
+
+        assertThat(stats.totalSolved).isEqualTo(1)
+        assertThat(stats.areaStats.single { it.area == MathArea.SHAPE_MEASUREMENT }.solved).isEqualTo(1)
+        assertThat(stats.recentMistakes).isEmpty()
+        assertThat(stats.conceptStats).isEmpty()
+    }
+
+    @Test
+    fun streak_survivesWhenSolvedProblemLeavesTheBank() {
+        val stats =
+            build(
+                listOf(
+                    attempt("num1", true, timestamp = DAY * 98),
+                    attempt("ghost", true, timestamp = DAY * 99),
+                    attempt("num1", true, timestamp = DAY * 100),
+                ),
+            )
+
+        assertThat(stats.streakDays).isEqualTo(3)
+        assertThat(stats.totalSolved).isEqualTo(2)
+    }
+
+    @Test
     fun timeSpent_clampedToMaxForLegacyOutliers() {
         // 상한 도입 전 기록된 '밤새 열어둔' 시도(예: 8시간)는 집계 시점에 30분으로 clamp —
         // 난이도별 평균 시간·오늘 학습 시간이 한 번의 사고로 왜곡되지 않는다.

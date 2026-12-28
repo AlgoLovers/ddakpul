@@ -4,7 +4,6 @@ import com.ddakpul.math.domain.model.Attempt
 import com.ddakpul.math.domain.model.Difficulty
 import com.ddakpul.math.domain.model.ExcludedProblem
 import com.ddakpul.math.domain.model.LearnerState
-import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.ProblemGroup
 import com.ddakpul.math.domain.model.ReminderSettings
@@ -24,12 +23,13 @@ import kotlinx.coroutines.flow.map
 
 class FakeProblemRepository(
     private val groups: List<ProblemGroup>,
+    private val hidden: List<Problem> = emptyList(),
 ) : ProblemRepository {
     override suspend fun getAllGroups(): List<ProblemGroup> = groups
 
     override suspend fun getProblem(id: String): Problem? = groups.flatMap { it.problems }.firstOrNull { it.id == id }
 
-    override suspend fun areaByProblemId(): Map<String, MathArea> = groups.flatMap { it.problems }.associate { it.id to it.area }
+    override suspend fun getHiddenProblems(): List<Problem> = hidden
 }
 
 class FakeProblemFeedbackRepository : ProblemFeedbackRepository {
