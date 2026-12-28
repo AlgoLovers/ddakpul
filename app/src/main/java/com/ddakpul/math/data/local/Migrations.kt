@@ -141,3 +141,14 @@ val MIGRATION_12_13 =
             )
         }
     }
+
+/**
+ * v13 → v14: 복습 슬롯(규칙8)이 낸 시도를 구분하는 플래그 추가. 기존 시도는 구분할 정보가 없어
+ * 모두 보통 시도(0)로 남는다 — 최근 10개만 판정에 쓰므로 며칠 안에 자연히 밀려난다.
+ */
+val MIGRATION_13_14 =
+    object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE attempt ADD COLUMN scheduledReview INTEGER NOT NULL DEFAULT 0")
+        }
+    }

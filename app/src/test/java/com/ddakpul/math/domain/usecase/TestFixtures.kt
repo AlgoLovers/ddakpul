@@ -53,12 +53,14 @@ object TestFixtures {
         isCorrect: Boolean,
         timestamp: Long = 0L,
         timeSpentSec: Int = 10,
+        scheduledReview: Boolean = false,
     ): Attempt =
         Attempt(
             problemId = problemId,
             isCorrect = isCorrect,
             timeSpentSec = timeSpentSec,
             timestamp = timestamp,
+            scheduledReview = scheduledReview,
         )
 
     /** 난이도 1~5 각각에 문제 3개를 담은 표준 그룹 목록. 문제 id는 "d{난이도}-{n}". */

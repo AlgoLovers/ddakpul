@@ -20,6 +20,7 @@ class SubmitAnswerUseCase
             timeSpentSec: Int,
             timestamp: Long,
             reviewMode: Boolean = false,
+            scheduledReview: Boolean = false,
         ): GradingResult {
             val result = grade(problem, selectedIndex)
             recordAttempt(
@@ -28,6 +29,7 @@ class SubmitAnswerUseCase
                 timeSpentSec = timeSpentSec,
                 timestamp = timestamp,
                 reviewMode = reviewMode,
+                scheduledReview = scheduledReview,
             )
             return result
         }

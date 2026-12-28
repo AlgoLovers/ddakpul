@@ -66,7 +66,7 @@ class GetNextProblemUseCase
                     reviewDueGroupIds = reviewQueue,
                     todaySolved = todaySolved,
                     todayProblemIds = todayProblemIds,
-                    lifetimeAttemptCount = allAttempts.size,
+                    lifetimeAttemptCount = allAttempts.count { it.affectsDifficulty },
                 ) ?: return AppResult.Failure(AppError.NoProblemAvailable)
 
             // '상위 난이도 열기'가 꺼져 있으면 추천 난이도를 기본 상한으로 고정한다(그 위 문제는 애초에 걸러졌다).

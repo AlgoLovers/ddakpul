@@ -18,4 +18,6 @@ data class AttemptEntity(
     val timestamp: Long,
     /** 오답 노트 복습 재풀이 여부 — 추천 입력에서 걸러내되 통계에는 남긴다. */
     val reviewMode: Boolean = false,
+    /** 복습 슬롯(규칙8)이 낸 문제인지 — 추천 입력에서만 걸러낸다. */
+    val scheduledReview: Boolean = false,
 )

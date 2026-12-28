@@ -76,7 +76,7 @@ class FakeLearnerRepository(
         LearnerState(
             currentDifficulty = currentDifficulty,
             areaMastery = emptyMap(),
-            recentAttempts = attempts.value.takeLast(RECENT_WINDOW),
+            recentAttempts = attempts.value.filter { it.affectsDifficulty }.takeLast(RECENT_WINDOW),
         )
 
     override suspend fun getCurrentDifficulty(): Int = currentDifficulty

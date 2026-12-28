@@ -10,6 +10,7 @@ fun AttemptEntity.toDomain(): Attempt =
         timeSpentSec = timeSpentSec,
         timestamp = timestamp,
         reviewMode = reviewMode,
+        scheduledReview = scheduledReview,
     )
 
 fun Attempt.toEntity(): AttemptEntity =
@@ -19,4 +20,5 @@ fun Attempt.toEntity(): AttemptEntity =
         timeSpentSec = timeSpentSec,
         timestamp = timestamp,
         reviewMode = reviewMode,
+        scheduledReview = scheduledReview,
     )
