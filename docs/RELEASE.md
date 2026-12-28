@@ -95,6 +95,10 @@ Play Developer API를 직접 부른다(`tools/release/play_upload.py`) — 서�
 | `UPLOAD_KEY_PASSWORD` | `keyPassword` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | 1번 JSON 키 파일 내용 전체 |
 
+**PC에서는 3번을 한 번에**: 1번 JSON을 받은 뒤 열쇠가 있는 원래 폴더에서 `python3 scripts/setup-release.py`를
+사람이 직접 실행한다. 업로드 키 지문을 확인하고 시크릿 5개를 넣은 다음, 2번에서 초대할 이메일을 알려 준다.
+값은 화면에 찍지 않는다.
+
 #### PC 없이 휴대폰만으로 설정할 때
 
 `base64` 변환을 휴대폰에서 하기 어렵기 때문에, 키스토어는 **구글 드라이브의 백업 파일을 서비스 계정과
