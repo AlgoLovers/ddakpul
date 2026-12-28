@@ -561,7 +561,7 @@ private fun CenterMessage(content: @Composable () -> Unit) {
 private val CONTENT_MAX_WIDTH = 640.dp
 
 /** 글자가 차지하는 폭 — 한글은 영어·숫자 두 글자만큼. */
-private fun String.displayWidth(): Int = sumOf { char -> if (char in '가'..'힣') 2 else 1 }
+private fun String.displayWidth(): Int = length + count { it in '가'..'힣' }
 
 /** 보기를 두 칸씩 놓는 폭([displayWidth])·글자 배율 상한. */
 private const val SHORT_CHOICE_WIDTH = 12
