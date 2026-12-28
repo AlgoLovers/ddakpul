@@ -77,7 +77,7 @@ class SolveViewModelTest {
             submitGiveUp = SubmitGiveUpUseCase(RecordAttemptUseCase(learner)),
             excludeProblem = ExcludeProblemUseCase(feedback),
             getSolutionVideo = GetSolutionVideoUseCase(FakeSolutionVideoRepository()),
-            observeStats = ObserveLearningStatsUseCase(learner, problems),
+            observeStats = ObserveLearningStatsUseCase(learner, problems, dispatcher),
             observeDailyGoal = ObserveDailyGoalUseCase(preferences),
             clock = clock,
             savedStateHandle =

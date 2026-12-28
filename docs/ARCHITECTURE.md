@@ -101,6 +101,8 @@ ViewModel 테스트는 0개였고, `Clock` 도입 직후 작성한 첫 테스트
   "어떤 인사이트를 언제 띄우는지"(연속일 기준, 정답률 변화 임계폭, 취약 개념 판정선)는
   교육 정책이므로 `BuildLearningReportUseCase`에 있다.
 - 시간은 `Clock`으로 받는다.
+- 워커 스레드가 필요하면 `@ComputationDispatcher`를 주입받는다. `Dispatchers.Default`를 직접 쓰면
+  테스트가 끝난 뒤 남은 스레드가 다음 테스트를 가끔 깨뜨린다(2026-12 CI 실패).
 
 ## Compose 규약
 
@@ -114,4 +116,4 @@ ViewModel 테스트는 0개였고, `Clock` 도입 직후 작성한 첫 테스트
 - `WorksheetPdfGenerator`(787줄)·`ReportScreen`(799줄)은 파일 분리 여지가 있다. 함수
   단위는 작아 시급하지 않다.
 - `LearningStats` 집계는 전체 시도를 여러 번 순회한다. 기록이 수천 건으로 늘면 한 번의
-  순회로 접는 것을 검토한다(현재는 `Dispatchers.Default` + `conflate`로 충분).
+  순회로 접는 것을 검토한다(현재는 `@ComputationDispatcher` + `conflate`로 충분).

@@ -11,8 +11,9 @@ description: 턴 종료 의식 — 포맷·정적분석·테스트·커밋·푸�
 ## 절차
 
 1. `git status --porcelain`으로 변경 파악. keystore/AAB/APK가 보이면 **절대 커밋 금지**(gitignore 확인).
-2. Kotlin 변경이 있으면: `./gradlew -q spotlessApply detekt` → 위반은 지금 고친다.
-   - domain/usecase 로직을 건드렸으면 `./gradlew -q testDebugUnitTest`까지.
+2. Kotlin 변경이 있으면: `./gradlew -q spotlessApply detekt testDebugUnitTest` → 위반은 지금 고친다.
+   - **화면만 고쳤어도 테스트까지 돌린다.** spotless·detekt는 컴파일하지 않아서, 이것만 돌리고 올리면
+     컴파일 오류가 CI에서야 드러난다(2026-12-28 실제 실패). 마지막 수정 뒤에 다시 돌린다.
    - 문서·에셋만 변경이면 gradle은 건너뛴다.
 3. Conventional Commits로 커밋: `feat|fix|refactor|test|docs|chore(scope): 한국어 요약`.
    한 커밋 = 한 논리적 변경. 여러 주제가 섞였으면 나눠 커밋.

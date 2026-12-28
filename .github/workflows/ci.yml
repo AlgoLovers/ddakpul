@@ -15,16 +15,16 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       # 문제은행 결정성 게이트 — 재생성 산출이 커밋본과 바이트 동일해야 한다(0-diff).
       # 파이프라인(생성기)과 데이터(JSON)가 어긋난 채 머지되는 것을 차단하고,
@@ -36,6 +36,10 @@ jobs:
             app/src/main/assets/problems_generated.json \
             app/src/main/assets/problems_generated_en.json \
             tools/problemgen/method_codes.json
+
+      # 컴파일 오류와 테스트 실패를 스텝 이름만 보고 가를 수 있게 먼저 따로 돌린다(결과는 뒤 스텝이 재사용).
+      - name: Compile
+        run: ./gradlew compileDebugUnitTestKotlin
 
       - name: Check formatting
         run: ./gradlew spotlessCheck
@@ -49,7 +53,7 @@ jobs:
       # 테스트가 실패하면 HTML·XML 리포트(예외 스택 포함)를 남긴다 — 로그에는 요약만 찍힌다.
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: unit-test-reports
           path: |
@@ -61,7 +65,7 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ddakpul-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -76,6 +80,7 @@ jobs:
 
       # 전송 실패(크기 초과·봇 미시작 등)는 빌드 실패가 아니므로 경고 + 링크 폴백.
       - name: Send debug APK to Telegram
+        continue-on-error: true
         if: ${{ github.event_name == 'push' && github.ref_name == 'main' && env.TELEGRAM_BOT_TOKEN != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -101,6 +106,7 @@ jobs:
 
       # 장애 알림 — 어느 스텝이든 실패하면 텔레그램으로 즉시 알린다.
       - name: Notify CI failure to Telegram
+        continue-on-error: true
         if: ${{ failure() && env.TELEGRAM_BOT_TOKEN != '' }}
         run: |
           curl -sS \

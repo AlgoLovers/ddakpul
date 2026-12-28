@@ -1,5 +1,6 @@
 package com.ddakpul.math.domain.usecase
 
+import com.ddakpul.math.domain.common.ComputationDispatcher
 import com.ddakpul.math.domain.common.MILLIS_PER_DAY
 import com.ddakpul.math.domain.model.AreaStat
 import com.ddakpul.math.domain.model.Attempt
@@ -13,7 +14,7 @@ import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.problemsById
 import com.ddakpul.math.domain.repository.LearnerRepository
 import com.ddakpul.math.domain.repository.ProblemRepository
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.emitAll
@@ -32,6 +33,7 @@ class ObserveLearningStatsUseCase
     constructor(
         private val learnerRepository: LearnerRepository,
         private val problemRepository: ProblemRepository,
+        @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
     ) {
         operator fun invoke(
             zoneOffsetMillis: Long,
@@ -58,7 +60,7 @@ class ObserveLearningStatsUseCase
                 // 수집자는 대개 viewModelScope(Main)이라 여기서 워커로 옮기지 않으면 UI가 멈춘다.
                 // conflate: 연속 emit이 몰리면 최신 것만 계산하면 된다.
                 .conflate()
-                .flowOn(Dispatchers.Default)
+                .flowOn(computationDispatcher)
     }
 
 /** 정답률 추이 비교 구간(최근 N일 vs 그 전 N일). */
