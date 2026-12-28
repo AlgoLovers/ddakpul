@@ -28,6 +28,8 @@ data class HomeUiState(
     val reviewDueCount: Int = 0,
     /** 워밍업을 마친 뒤 한 번만 보이는 "매일 알림 받을까요?" 안내. */
     val showReminderPrompt: Boolean = false,
+    /** 최근 7일 동안 하루에 푼 문제 수(오래된 날부터 오늘까지) — '일주일 동안 쌓은 나무'. */
+    val weekSolved: List<Int> = emptyList(),
 )
 
 @HiltViewModel
@@ -68,6 +70,7 @@ class HomeViewModel
                             nowMillis = now,
                         ),
                     showReminderPrompt = showReminderPrompt,
+                    weekSolved = weekSolved(stats, today = Math.floorDiv(now + clock.zoneOffsetMillis(), MILLIS_PER_DAY)),
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -87,5 +90,15 @@ class HomeViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MILLIS = 5_000L
+            const val MILLIS_PER_DAY = 86_400_000L
+            const val DAYS_IN_WEEK = 7
+
+            fun weekSolved(
+                stats: LearningStats,
+                today: Long,
+            ): List<Int> {
+                val solvedByDay = stats.dailyStats.associate { it.epochDay to it.solved }
+                return (today - DAYS_IN_WEEK + 1..today).map { solvedByDay[it] ?: 0 }
+            }
         }
     }

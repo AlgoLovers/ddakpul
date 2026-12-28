@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -116,7 +117,6 @@ private fun ReviewEmpty() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
     ) {
-        Text(text = "🎉", style = MaterialTheme.typography.displayMedium)
         Text(
             text = stringResource(R.string.review_empty),
             style = MaterialTheme.typography.bodyLarge,
@@ -133,8 +133,7 @@ private fun WrongProblemList(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     ) {
         item {
             Text(
@@ -144,23 +143,21 @@ private fun WrongProblemList(
             )
         }
         items(wrongProblems, key = { it.problem.id }) { wrong ->
-            WrongProblemCard(wrong = wrong, onClick = { onOpenProblem(wrong.problem.id) })
+            WrongProblemRow(wrong = wrong, onClick = { onOpenProblem(wrong.problem.id) })
         }
     }
 }
 
 @Composable
-private fun WrongProblemCard(
+private fun WrongProblemRow(
     wrong: WrongProblem,
     onClick: () -> Unit,
 ) {
     val problem = wrong.problem
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
@@ -176,8 +173,7 @@ private fun WrongProblemCard(
                             problem.difficulty,
                         ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),

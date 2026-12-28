@@ -25,6 +25,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.theme.WoodBlue
+import com.ddakpul.math.core.designsystem.theme.WoodGreen
+import com.ddakpul.math.core.designsystem.theme.WoodRed
+import com.ddakpul.math.core.designsystem.theme.WoodYellow
 import com.ddakpul.math.domain.model.Cell
 import com.ddakpul.math.domain.model.DissectionPuzzle
 import com.ddakpul.math.domain.usecase.DissectionError
@@ -32,7 +37,7 @@ import com.ddakpul.math.domain.usecase.DissectionValidation
 
 /** 조각 색 팔레트(퍼즐 말). 게임 말 색이라 디자인 토큰과 별개로 고정(라이트·다크 공통). */
 val PIECE_COLORS: List<Color> =
-    listOf(Color(0xFFFFC078), Color(0xFF63D2A5), Color(0xFFFF8C8C), Color(0xFF74A9FF))
+    listOf(WoodYellow.top, WoodGreen.top, WoodRed.top, WoodBlue.top)
 
 private data class SymbolGlyph(
     val glyph: String,
@@ -41,9 +46,9 @@ private data class SymbolGlyph(
 
 private fun symbolOf(code: String): SymbolGlyph =
     when (code) {
-        "O" -> SymbolGlyph("●", Color(0xFFE84C46))
-        "T" -> SymbolGlyph("▲", Color(0xFF12B26E))
-        "S" -> SymbolGlyph("■", Color(0xFF4C8DF6))
+        "O" -> SymbolGlyph("●", WoodRed.right)
+        "T" -> SymbolGlyph("▲", WoodGreen.right)
+        "S" -> SymbolGlyph("■", WoodBlue.right)
         else -> SymbolGlyph(code, Color(0xFF191F28))
     }
 
@@ -69,8 +74,8 @@ fun DissectionControls(
     onCheck: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = onClear) { Text(stringResource(R.string.puzzle_clear)) }
-        Button(onClick = onCheck) { Text(stringResource(R.string.puzzle_check)) }
+        OutlinedButton(shape = ButtonShape, onClick = onClear) { Text(stringResource(R.string.puzzle_clear)) }
+        Button(shape = ButtonShape, onClick = onCheck) { Text(stringResource(R.string.puzzle_check)) }
     }
 }
 

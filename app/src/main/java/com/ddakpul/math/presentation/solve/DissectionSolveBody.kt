@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.ButtonShape
 import com.ddakpul.math.presentation.puzzle.DissectionBoard
 import com.ddakpul.math.presentation.puzzle.DissectionControls
 import com.ddakpul.math.presentation.puzzle.DissectionResultText
@@ -52,15 +53,17 @@ fun DissectionSolveBody(
             modifier =
                 Modifier
                     .weight(1f)
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
                 text = problem.statement,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth(),
             )
             DissectionBoard(puzzle = puzzle, assignment = uiState.dissectionAssignment, onTap = callbacks.onTap)
             PiecePalette(puzzle.pieceCount, uiState.dissectionPiece, callbacks.onSelectPiece)
@@ -77,7 +80,7 @@ fun DissectionSolveBody(
                 }
             } else {
                 DissectionResultText(uiState.dissectionResult)
-                Button(onClick = onNext) {
+                Button(shape = ButtonShape, onClick = onNext) {
                     Text(stringResource(if (reviewMode) R.string.review_back else R.string.puzzle_next))
                 }
             }

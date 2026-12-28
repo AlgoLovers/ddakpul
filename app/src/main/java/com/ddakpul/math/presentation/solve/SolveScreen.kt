@@ -1,11 +1,10 @@
 package com.ddakpul.math.presentation.solve
 
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,17 +13,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,16 +49,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ddakpul.math.R
 import com.ddakpul.math.core.common.requestInAppReview
+import com.ddakpul.math.core.designsystem.component.BlockRow
+import com.ddakpul.math.core.designsystem.component.ButtonShape
 import com.ddakpul.math.core.designsystem.component.ChoiceOption
 import com.ddakpul.math.core.designsystem.component.ChoiceState
-import com.ddakpul.math.core.designsystem.component.GradientPrimaryButton
+import com.ddakpul.math.core.designsystem.component.PrimaryButton
 import com.ddakpul.math.core.designsystem.component.ProblemFigureView
-import com.ddakpul.math.core.designsystem.component.ProgressDots
 import com.ddakpul.math.domain.model.GradingResult
-import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.SolutionVideo
-import com.ddakpul.math.presentation.common.areaColor
 import com.ddakpul.math.presentation.common.labelRes
 import com.ddakpul.math.presentation.result.ResultSheet
 
@@ -173,6 +167,7 @@ private fun SolveContent(
                                 solutionVideo = uiState.solutionVideo,
                                 retryLikely = uiState.retryLikely,
                                 goalJustReached = uiState.goalJustReached,
+                                dailyGoal = uiState.dailyGoal,
                                 onDismiss = { showResultSheet = false },
                                 onNext = onPrimaryAdvance,
                                 onFinishToday = onGoHome,
@@ -292,19 +287,16 @@ private fun SolvingBody(
                 Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ProblemCard(problem = problem)
-            problem.choices.forEachIndexed { index, choice ->
-                ChoiceOption(
-                    index = index,
-                    text = choice,
-                    state = choiceStateFor(result = result, selectedIndex = uiState.selectedIndex, index = index),
-                    onClick = { onSelect(index) },
-                    enabled = result == null,
-                )
-            }
+            ProblemStatement(problem = problem)
+            ChoiceList(
+                choices = problem.choices,
+                stateOf = { choiceStateFor(result = result, selectedIndex = uiState.selectedIndex, index = it) },
+                onSelect = onSelect,
+                enabled = result == null,
+            )
             // "모르겠어요 · 풀이 보기" — 낮은 강조 탈출구(보기 아래, 스크롤 끝). 스스로 푸는 힘을 먼저 쓰게
             // 눈에 덜 띄게 두되, 막힌 아이가 좌절하지 않고 풀이로 배우게 한다(오답 기록 → 오답 노트 → 재학습).
             if (result == null) {
@@ -348,16 +340,15 @@ internal fun SolveProgressRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!reviewMode) {
-            ProgressDots(
-                solved = uiState.problemOrdinal - 1,
+            BlockRow(
+                filled = uiState.problemOrdinal - 1,
                 total = uiState.dailyGoal,
-                highlightNext = true,
-                height = 6.dp,
+                label = stringResource(R.string.home_tower_a11y, uiState.dailyGoal, uiState.problemOrdinal - 1),
                 modifier = Modifier.weight(1f),
             )
         } else {
@@ -377,13 +368,18 @@ internal fun SolveMetaRow(
 ) {
     val isReviewLabel = uiState.isReview || reviewMode
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        uiState.area?.let { AreaChip(area = it) }
-        LevelChip(difficulty = uiState.difficulty)
-        Spacer(modifier = Modifier.weight(1f))
+        uiState.area?.let { area ->
+            Text(
+                text = stringResource(R.string.solve_area_label, stringResource(area.labelRes()), uiState.difficulty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+        } ?: Spacer(modifier = Modifier.weight(1f))
         Text(
             text =
                 if (isReviewLabel) {
@@ -394,7 +390,7 @@ internal fun SolveMetaRow(
             style = MaterialTheme.typography.bodyMedium,
             color =
                 if (isReviewLabel) {
-                    MaterialTheme.colorScheme.tertiary
+                    MaterialTheme.colorScheme.onSurface
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -403,23 +399,40 @@ internal fun SolveMetaRow(
     }
 }
 
-/** 문제 카드 — 문장과 (있으면) 도형 그림. 그림이 문제의 절반이다. */
+/** 문제 — 문장과 (있으면) 도형 그림. 그림이 문제의 절반이다. */
 @Composable
-private fun ProblemCard(
+private fun ProblemStatement(
     problem: Problem,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = problem.statement,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-        )
-        problem.figure?.let { figure ->
-            ProblemFigureView(figure = figure, modifier = Modifier.padding(bottom = 16.dp))
+    Column(modifier = modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(text = problem.statement, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        problem.figure?.let { figure -> ProblemFigureView(figure = figure) }
+    }
+}
+
+/** 보기 묶음 — 네 보기가 모두 짧으면 두 칸씩, 길거나 글자를 크게 쓰면 한 줄에 하나씩. */
+@Composable
+private fun ChoiceList(
+    choices: List<String>,
+    stateOf: (Int) -> ChoiceState,
+    onSelect: (Int) -> Unit,
+    enabled: Boolean,
+) {
+    val short = choices.all { it.length <= SHORT_CHOICE_LENGTH } && LocalDensity.current.fontScale <= MAX_GRID_FONT_SCALE
+    val perRow = if (short) 2 else 1
+    choices.withIndex().chunked(perRow).forEach { row ->
+        Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            row.forEach { (index, choice) ->
+                ChoiceOption(
+                    text = choice,
+                    state = stateOf(index),
+                    onClick = { onSelect(index) },
+                    enabled = enabled,
+                    centered = short,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
         }
     }
 }
@@ -447,15 +460,15 @@ private fun GradedBottomBar(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Surface(color = MaterialTheme.colorScheme.background) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OutlinedButton(
                     onClick = onShowResult,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = ButtonShape,
                     modifier = Modifier.heightIn(min = 56.dp),
                 ) {
                     Text(
@@ -463,7 +476,7 @@ private fun GradedBottomBar(
                         style = MaterialTheme.typography.titleSmall,
                     )
                 }
-                GradientPrimaryButton(onClick = onAdvance, modifier = Modifier.weight(1f)) {
+                PrimaryButton(onClick = onAdvance, modifier = Modifier.weight(1f)) {
                     Text(
                         text = advanceLabel,
                         style = MaterialTheme.typography.titleMedium,
@@ -501,54 +514,6 @@ private fun SolveMoreMenu(
     }
 }
 
-/** 영역 칩 — 영역 구분색 점 + 이름. 배경은 중립(役 기반), 색은 점에만 아껴 쓴다. */
-@Composable
-private fun AreaChip(
-    area: MathArea,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        shape = CircleShape,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Box(modifier = Modifier.size(7.dp).background(area.areaColor(), CircleShape))
-            Text(
-                text = stringResource(area.labelRes()),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
-}
-
-/** 난이도 칩 — primaryContainer 짝으로 라이트/다크 자동 대응. */
-@Composable
-private fun LevelChip(
-    difficulty: Int,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = CircleShape,
-    ) {
-        Text(
-            text = stringResource(R.string.home_unit_level, difficulty),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        )
-    }
-}
-
 /** 하단 툴바 — 56dp 연습장 버튼 + 채점하기. 텍스트 버튼 말줄임 문제를 구조로 없앤다. */
 @Composable
 private fun SolveBottomBar(
@@ -559,18 +524,20 @@ private fun SolveBottomBar(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Surface(color = MaterialTheme.colorScheme.background) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                SolveToolButton(
-                    emoji = "✏️",
-                    label = stringResource(R.string.solve_tool_scratchpad),
+                OutlinedButton(
                     onClick = onScratchpad,
-                )
-                GradientPrimaryButton(
+                    shape = ButtonShape,
+                    modifier = Modifier.heightIn(min = 56.dp),
+                ) {
+                    Text(text = stringResource(R.string.solve_tool_scratchpad), style = MaterialTheme.typography.titleSmall)
+                }
+                PrimaryButton(
                     onClick = onSubmit,
                     enabled = canSubmit,
                     modifier = Modifier.weight(1f),
@@ -586,45 +553,13 @@ private fun SolveBottomBar(
     }
 }
 
-/** 56dp 사각 도구 버튼 — 이모지 + 라벨 세로 스택. */
-@Composable
-private fun SolveToolButton(
-    emoji: String,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.size(56.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        shape = RoundedCornerShape(18.dp),
-        border =
-            BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            ),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(text = emoji, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
 @Composable
 private fun CenterMessage(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
 private val CONTENT_MAX_WIDTH = 640.dp
+
+/** 보기를 두 칸씩 놓는 글자 수·글자 배율 상한. */
+private const val SHORT_CHOICE_LENGTH = 7
+private const val MAX_GRID_FONT_SCALE = 1.3f

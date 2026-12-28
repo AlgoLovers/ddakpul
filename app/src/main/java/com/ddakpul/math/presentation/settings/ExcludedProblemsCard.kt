@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.Section
 import com.ddakpul.math.domain.model.ExclusionReport
 
 /** 목록에서 한 문제의 지문을 보여 주는 최대 줄 수. */
@@ -35,17 +37,17 @@ internal fun FeedbackExportCard(
     onShare: () -> Unit,
     onOpenList: () -> Unit,
 ) {
-    SettingsCard(title = stringResource(R.string.settings_feedback_title)) {
+    Section(title = stringResource(R.string.settings_feedback_title)) {
         Text(
             text = stringResource(R.string.settings_feedback_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (excludedCount > 0) {
-            OutlinedButton(onClick = onOpenList) {
+            OutlinedButton(shape = ButtonShape, onClick = onOpenList) {
                 Text(stringResource(R.string.settings_excluded_open, excludedCount))
             }
-            OutlinedButton(onClick = onShare) {
+            OutlinedButton(shape = ButtonShape, onClick = onShare) {
                 Text(stringResource(R.string.settings_feedback_share, excludedCount))
             }
         } else {

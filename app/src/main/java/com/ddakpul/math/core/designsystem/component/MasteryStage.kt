@@ -46,7 +46,7 @@ internal fun MasteryStage.colors(): MasteryColors {
     }
 }
 
-private fun MasteryStage.labelRes(): Int =
+fun MasteryStage.labelRes(): Int =
     when (this) {
         MasteryStage.MASTERED -> R.string.mastery_mastered
         MasteryStage.PRACTICING -> R.string.mastery_practicing

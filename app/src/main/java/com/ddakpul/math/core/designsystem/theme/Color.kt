@@ -2,60 +2,61 @@ package com.ddakpul.math.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-// 딱풀 밝은 팔레트(2026-07 리디자인) — 토스·카카오식 "밝고 깨끗".
-// 원리: 부드러운 연회색 캔버스 + 흰 카드(눈부시지 않게 뜬다) + 밝은 포인트색 하나 + 차콜 텍스트.
-// 채색 큰 블록·무거운 그림자·탁한 색을 피해 '칙칙함'을 없앤다. 색은 CTA·핵심 강조에만 아껴 쓴다.
+// 딱풀 팔레트(2026-12, #70) — 흰 바탕에 검은 글자, 색은 쌓기나무가 낸다.
+// 버튼은 파란 나무의 그늘진 면 하나로 통일한다. 그라데이션·색 번짐 그림자는 쓰지 않는다.
 
-// ── 포인트색(Primary) — 밝은 인디고-바이올렛 ──
-val Accent = Color(0xFF5B5EF0)
-val AccentSoft = Color(0xFFECEDFF) // primaryContainer(연한 강조 배경)
-val AccentDark = Color(0xFF2C2F9E) // onPrimaryContainer(연배경 위 글자)
-val AccentLight = Color(0xFFAFB0FF) // 다크 테마 primary
+val WoodBlue = WoodTone(Color(0xFF8FC1F2), Color(0xFF4F93DB), Color(0xFF2F6FB5))
+val WoodRed = WoodTone(Color(0xFFF7A79A), Color(0xFFE36B5A), Color(0xFFBE4A3B))
+val WoodYellow = WoodTone(Color(0xFFFBE08A), Color(0xFFF0BF3A), Color(0xFFCB9A1C))
+val WoodGreen = WoodTone(Color(0xFFA6DDB8), Color(0xFF5DB57C), Color(0xFF3C8F5B))
+val WoodPlain = WoodTone(Color(0xFFF3D9A8), Color(0xFFD9AE6B), Color(0xFFC08F4A))
 
-// ── 정답/성공(Secondary) — 민트 ──
-val Mint = Color(0xFF12B26E)
-val MintSoft = Color(0xFFDBF6EA)
-val MintDark = Color(0xFF05663F)
+/** 문제 그림에서 나무의 모서리 — 개수를 세어야 하므로 라이트·다크 모두 진하게. */
+val WoodInk = Color(0xFF5A3E1B)
 
-/** 민트/앰버/코랄 위에 얹는 잉크. 흰 글자는 2.8~3.8:1로 본문 대비(4.5:1) 미달이라 쓰지 않는다. */
-val OnVividInk = Color(0xFF1A1A1A)
-val MintLight = Color(0xFF6FE0B0)
+/** 아직 쌓지 않은 자리. */
+val WoodEmptyLight = WoodTone(Color(0xFFF3F3F3), Color(0xFFE4E4E4), Color(0xFFD6D6D6))
+val WoodEmptyDark = WoodTone(Color(0xFF3D3D3D), Color(0xFF323232), Color(0xFF292929))
 
-// ── 안내·프로모(Tertiary) — 앰버 ──
-val Amber = Color(0xFFC77D0E)
-val AmberSoft = Color(0xFFFFF2DC)
+/** 탑을 아래부터 쌓는 색 차례. */
+val WoodCycle = listOf(WoodBlue, WoodRed, WoodYellow, WoodGreen, WoodPlain)
 
-// 크림 배경 위 앰버 텍스트(라이트 onTertiaryContainer). 이전 #5E3B00은 진갈색이라 칙칙 →
-// 따뜻한 앰버-캐러멜로 밝힘(대비 ~4.9:1로 AA 유지). 다크 테마 앰버 텍스트는 별도 색.
-val AmberDark = Color(0xFF9A5B00)
-val AmberLight = Color(0xFFFFC46A)
+// ── 역할 색: 파랑(누르는 것) · 초록(맞음) · 노랑(안내) · 빨강(틀림) ──
+val Blue = Color(0xFF2F6FB5)
+val BlueSoft = Color(0xFFE6F0FA)
+val BlueDark = Color(0xFF173F6B)
+val BlueLight = Color(0xFF8FC1F2)
 
-// ── 오답·오류(Error) — 코랄 ──
-val Coral = Color(0xFFE84C46)
-val CoralSoft = Color(0xFFFDEBEA)
-val CoralDark = Color(0xFF7A1712)
-val CoralLight = Color(0xFFFFB4AD)
+val Green = Color(0xFF5DB57C)
+val GreenSoft = Color(0xFFE5F4EA)
+val GreenDark = Color(0xFF1E5A34)
+val GreenLight = Color(0xFFA6DDB8)
 
-// ── 무채색: 라이트(연회색 캔버스 + 흰 카드) ──
-val CanvasLight = Color(0xFFF6F7F9) // 배경(부드러운 연회색 — 순백보다 덜 눈부심)
-val CardLight = Color(0xFFFFFFFF) // surfaceContainer(카드가 흰색으로 뜬다)
-val CardHighLight = Color(0xFFEFF1F4) // surfaceContainerHigh
-val BorderLight = Color(0xFFE5E8EB) // outlineVariant(옅은 테두리)
-val OutlineLight = Color(0xFFB4BAC4) // outline
-val InkLight = Color(0xFF191F28) // onSurface(차콜 — 순수 검정보다 부드럽다)
-val BodyLight = Color(0xFF5B6675) // onSurfaceVariant(본문·캡션)
+val Yellow = Color(0xFFCB9A1C)
+val YellowSoft = Color(0xFFFBF2D6)
+val YellowDark = Color(0xFF6B4E00)
+val YellowLight = Color(0xFFFBE08A)
 
-// ── 무채색: 다크 ──
-val CanvasDark = Color(0xFF121318)
-val CardDark = Color(0xFF20222A)
-val CardHighDark = Color(0xFF2A2C35)
-val BorderDark = Color(0xFF34363F)
-val OutlineDark = Color(0xFF6B7280)
-val InkDark = Color(0xFFE6E8EC)
-val BodyDark = Color(0xFFAAB2BD)
+val Red = Color(0xFFC4452F)
+val RedSoft = Color(0xFFFBEAE6)
+val RedDark = Color(0xFF7A2618)
+val RedLight = Color(0xFFF7A79A)
 
-// ── 4개 영역 색코딩(리포트·숙달 지도) — 알록달록하되 절제 ──
-val AreaNumber = Color(0xFF4C8DF6) // 수와 연산 = 파랑
-val AreaChange = Color(0xFF12B26E) // 변화와 관계 = 민트
-val AreaShape = Color(0xFFE84C46) // 도형과 측정 = 코랄
-val AreaData = Color(0xFFC77D0E) // 자료와 가능성 = 앰버
+/** 초록·노랑 위에 얹는 잉크 — 흰 글자는 본문 대비(4.5:1)에 못 미친다. */
+val OnVividInk = Color(0xFF1C1C1C)
+
+// ── 무채색 ──
+val PaperLight = Color(0xFFFFFFFF)
+val FillLight = Color(0xFFF4F4F4)
+val LineLight = Color(0xFFE4E4E4)
+val OutlineLight = Color(0xFFB8B8B8)
+val InkLight = Color(0xFF1C1C1C)
+val BodyLight = Color(0xFF636363)
+
+val PaperDark = Color(0xFF141414)
+val SheetDark = Color(0xFF1E1E1E)
+val FillDark = Color(0xFF2A2A2A)
+val LineDark = Color(0xFF353535)
+val OutlineDark = Color(0xFF6E6E6E)
+val InkDark = Color(0xFFEDEDED)
+val BodyDark = Color(0xFFB3B3B3)

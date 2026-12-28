@@ -3,7 +3,6 @@ package com.ddakpul.math.presentation.report
 import android.content.Context
 import android.print.PrintAttributes
 import android.print.PrintManager
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,18 +15,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -36,11 +30,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,19 +43,24 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ddakpul.math.R
 import com.ddakpul.math.core.designsystem.component.BarEntry
-import com.ddakpul.math.core.designsystem.component.LevelTrack
+import com.ddakpul.math.core.designsystem.component.Block
+import com.ddakpul.math.core.designsystem.component.BlockColumn
+import com.ddakpul.math.core.designsystem.component.BlockRow
+import com.ddakpul.math.core.designsystem.component.ButtonShape
 import com.ddakpul.math.core.designsystem.component.MasteryChip
 import com.ddakpul.math.core.designsystem.component.MasteryMatrix
 import com.ddakpul.math.core.designsystem.component.MasteryStage
 import com.ddakpul.math.core.designsystem.component.MatrixEntry
 import com.ddakpul.math.core.designsystem.component.MiniBarChart
+import com.ddakpul.math.core.designsystem.component.PrimaryButton
 import com.ddakpul.math.core.designsystem.component.ProblemFigureView
 import com.ddakpul.math.core.designsystem.component.ProgressBar
-import com.ddakpul.math.core.designsystem.component.SectionCard
-import com.ddakpul.math.core.designsystem.component.StatTile
+import com.ddakpul.math.core.designsystem.component.Section
 import com.ddakpul.math.core.designsystem.component.StepLineChart
 import com.ddakpul.math.core.designsystem.component.TrendLineChart
+import com.ddakpul.math.core.designsystem.component.ValueRow
 import com.ddakpul.math.core.designsystem.component.masteryStageOf
+import com.ddakpul.math.core.designsystem.theme.WoodBlue
 import com.ddakpul.math.domain.common.toPercentInt
 import com.ddakpul.math.domain.model.AreaStat
 import com.ddakpul.math.domain.model.ConceptStat
@@ -75,17 +74,19 @@ import com.ddakpul.math.domain.model.ParentTalk
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.ReportInsight
 import com.ddakpul.math.domain.model.WeeklySummary
-import com.ddakpul.math.presentation.common.areaColor
 import com.ddakpul.math.presentation.common.labelRes
+import com.ddakpul.math.presentation.common.woodTone
 import com.ddakpul.math.presentation.print.ReportPdfGenerator
 import com.ddakpul.math.presentation.print.ReportTexts
 import com.ddakpul.math.presentation.print.WorksheetPrintAdapter
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 
 /** 숙달도 차트에 넣을 개념 수 상한 — 취약한 것부터 보여준다. */
 private const val MAX_CONCEPT_ROWS = 6
+
+/** 영역별 탑의 최대 높이(나무 수). */
+private const val MAX_AREA_BLOCKS = 8
 
 /** 성장 곡선에 그릴 최근 시도 수 상한. */
 private const val MAX_GROWTH_POINTS = 60
@@ -113,7 +114,6 @@ fun ReportScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         ) {
-            Text(text = "📊", style = MaterialTheme.typography.displayMedium)
             Text(
                 text = stringResource(R.string.report_empty),
                 style = MaterialTheme.typography.bodyLarge,
@@ -121,7 +121,7 @@ fun ReportScreen(
                 textAlign = TextAlign.Center,
             )
             // 빈 화면에서 갈 곳이 없으면 막다른 곳이 된다 - 바로 풀러 갈 수 있게.
-            Button(onClick = onStartSolving) {
+            Button(shape = ButtonShape, onClick = onStartSolving) {
                 Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
                 Text(
                     text = stringResource(R.string.report_empty_cta),
@@ -170,8 +170,8 @@ private fun ReportContent(
                     .widthIn(max = 720.dp)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             // 제목과 인쇄 버튼을 한 줄에(짧은 제목 옆이라 폰에서도 버튼이 안 눌린다), 부제는 아래 전체폭.
             Row(
@@ -185,7 +185,7 @@ private fun ReportContent(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                FilledTonalButton(onClick = onPrintClick) {
+                OutlinedButton(shape = ButtonShape, onClick = onPrintClick) {
                     Icon(imageVector = Icons.Filled.Print, contentDescription = null)
                     Text(
                         text = stringResource(R.string.report_print_button),
@@ -193,23 +193,15 @@ private fun ReportContent(
                     )
                 }
             }
-            Text(
-                text = stringResource(R.string.report_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            CurrentLevel(stats.currentDifficulty)
 
-            HeroCard(stats)
+            nextStep?.let { NextStepSection(it, onStartSolving) }
 
-            nextStep?.let { NextStepCard(it, onStartSolving) }
-
-            KeyStatTiles(stats)
+            KeyStats(stats)
 
             if (stats.areaStats.any { it.solved > 0 }) {
-                SectionCard(
+                Section(
                     title = stringResource(R.string.report_area_title),
-                    icon = "🧭",
-                    subtitle = stringResource(R.string.report_area_subtitle),
                 ) {
                     AreaBreakdown(stats.areaStats)
                 }
@@ -228,10 +220,10 @@ private fun ReportContent(
             // 심화 분석(정답률 추이·성장 곡선·개념별 숙달·난이도별 숙달 지도).
             DeeperAnalyticsSections(stats = stats, dayCells = dayCells, masteryGrid = masteryGrid)
 
-            SectionCard(title = stringResource(R.string.report_parent_tips_title), icon = "🧑‍🏫") {
+            Section(title = stringResource(R.string.report_parent_tips_title)) {
                 stringArrayResource(R.array.parent_tips).forEach { tip ->
                     Text(
-                        text = "• $tip",
+                        text = tip,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -240,6 +232,7 @@ private fun ReportContent(
 
             // 이 리포트 자체를 한 장 PDF로 — 시스템 인쇄 대화상자의 'PDF로 저장'으로 보관/전달.
             OutlinedButton(
+                shape = ButtonShape,
                 onClick = { printReport(context, stats, reportTexts, exportJobName) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -311,15 +304,15 @@ private fun DeeperAnalyticsSections(
     dayCells: List<DayCell>,
     masteryGrid: List<MasteryCell>,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionCard(title = stringResource(R.string.report_daily_title), icon = "📊") {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Section(title = stringResource(R.string.report_daily_title)) {
             MiniBarChart(
                 entries = dayCells.map { BarEntry(value = it.solved.toFloat(), emphasized = it.isToday) },
                 startLabel = dayCells.firstOrNull()?.dateLabel().orEmpty(),
                 endLabel = dayCells.lastOrNull()?.dateLabel().orEmpty(),
             )
         }
-        SectionCard(title = stringResource(R.string.report_trend_title), icon = "📈") {
+        Section(title = stringResource(R.string.report_trend_title)) {
             TrendLineChart(
                 values = dayCells.map { it.accuracy },
                 startLabel = dayCells.firstOrNull()?.dateLabel().orEmpty(),
@@ -327,7 +320,7 @@ private fun DeeperAnalyticsSections(
             )
         }
         if (stats.difficultyProgress.size >= 2) {
-            SectionCard(title = stringResource(R.string.report_growth_title), icon = "🚀") {
+            Section(title = stringResource(R.string.report_growth_title)) {
                 StepLineChart(
                     values = stats.difficultyProgress.takeLast(MAX_GROWTH_POINTS).map { it.difficulty },
                     minValue = Difficulty.MIN,
@@ -341,62 +334,38 @@ private fun DeeperAnalyticsSections(
             }
         }
         if (stats.avgTimeSecByDifficulty.values.any { it > 0 }) {
-            SectionCard(
-                title = stringResource(R.string.report_avgtime_title),
-                icon = "⏱️",
-                subtitle = stringResource(R.string.report_avgtime_caption),
-            ) {
+            Section(title = stringResource(R.string.report_avgtime_title)) {
+                Text(
+                    text = stringResource(R.string.report_avgtime_caption),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 AvgTimeBars(stats.avgTimeSecByDifficulty)
             }
         }
         val concepts = stats.conceptStats.filter { it.solved >= 2 }.take(MAX_CONCEPT_ROWS)
         if (concepts.isNotEmpty()) {
-            SectionCard(title = stringResource(R.string.report_concept_title), icon = "🧩") {
+            Section(title = stringResource(R.string.report_concept_title)) {
                 concepts.forEach { concept -> ConceptRow(concept) }
             }
         }
-        SectionCard(title = stringResource(R.string.report_matrix_title), icon = "🗺️") {
+        Section(title = stringResource(R.string.report_matrix_title)) {
             MasteryMap(masteryGrid = masteryGrid, currentDifficulty = stats.currentDifficulty)
         }
     }
 }
 
-/**
- * '다음 한 걸음' 카드 — 통계를 실행 가능한 코칭 한 줄로(딱풀 핵심 축: 피드백).
- * 민트(앱의 '진행' 강조색) 카드로 눈에 띄게, 필요하면 '지금 풀기'로 바로 이어 준다.
- */
+/** '다음 한 걸음' — 통계를 실행 가능한 코칭 한 줄로(딱풀 핵심 축: 피드백). 이 화면의 채운 버튼은 여기 하나다. */
 @Composable
-private fun NextStepCard(
+private fun NextStepSection(
     nextStep: NextStep,
     onStartSolving: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.report_nextstep_label),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            Text(
-                text = nextStepText(nextStep),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            if (nextStep.canSolveNow) {
-                Button(onClick = onStartSolving) {
-                    Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
-                    Text(
-                        text = stringResource(R.string.report_nextstep_solve),
-                        modifier = Modifier.padding(start = 6.dp),
-                    )
-                }
+    Section(title = stringResource(R.string.report_nextstep_label)) {
+        Text(text = nextStepText(nextStep), style = MaterialTheme.typography.bodyLarge)
+        if (nextStep.canSolveNow) {
+            PrimaryButton(onClick = onStartSolving) {
+                Text(text = stringResource(R.string.report_nextstep_solve), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -427,74 +396,49 @@ private fun nextStepText(nextStep: NextStep): String =
     }
 
 /**
- * 히어로 카드 — 이 앱의 성장은 '난이도 등반'이라(학년 개념 없음) 정답률보다 현재 난이도를
- * 앞세운다. 1~7 트랙으로 '어디까지 왔는지'를 한눈에.
+ * 지금 난이도 — 이 앱의 성장은 '난이도 등반'이라(학년 개념 없음) 정답률보다 먼저 보여 준다.
  */
 @Composable
-private fun HeroCard(stats: LearningStats) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.report_hero_label),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Text(
-                text = stringResource(R.string.home_unit_level, stats.currentDifficulty),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            LevelTrack(current = stats.currentDifficulty, min = Difficulty.MIN, max = Difficulty.MAX)
-            Text(
-                text = stringResource(R.string.report_hero_caption, Difficulty.MAX),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-            )
-        }
+private fun CurrentLevel(difficulty: Int) {
+    val caption = stringResource(R.string.report_hero_caption, Difficulty.MAX)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            text = stringResource(R.string.report_hero_level, difficulty),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        BlockRow(filled = difficulty, total = Difficulty.MAX, label = caption, blockSize = 14.dp, tone = WoodBlue)
+        Text(
+            text = caption,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
-/** 핵심 지표 2×2 — 아이콘·보조 수치(맞음·최고 연속·지난주 대비·오늘)까지 담아 자세하게. */
+/** 핵심 지표 네 줄 — 이름, 보조 수치(맞음·최고 연속·지난주 대비·오늘 시간), 값. */
 @Composable
-private fun KeyStatTiles(stats: LearningStats) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(
-                icon = "📚",
-                label = stringResource(R.string.report_total_solved),
+private fun KeyStats(stats: LearningStats) {
+    Section(title = stringResource(R.string.report_stats_title)) {
+        Column {
+            ValueRow(
+                name = stringResource(R.string.report_total_solved),
                 value = stringResource(R.string.home_unit_count, stats.totalSolved),
-                caption = stringResource(R.string.report_caption_correct, stats.correctCount),
-                modifier = Modifier.weight(1f),
+                note = stringResource(R.string.report_caption_correct, stats.correctCount),
             )
-            StatTile(
-                icon = "🎯",
-                label = stringResource(R.string.report_accuracy),
+            ValueRow(
+                name = stringResource(R.string.report_accuracy),
                 value = stringResource(R.string.home_unit_percent, stats.accuracy.toPercentInt()),
-                caption = accuracyDeltaCaption(stats),
-                modifier = Modifier.weight(1f),
+                note = accuracyDeltaCaption(stats),
             )
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(
-                icon = "🔥",
-                label = stringResource(R.string.report_streak),
+            ValueRow(
+                name = stringResource(R.string.report_streak),
                 value = pluralStringResource(R.plurals.report_unit_days, stats.streakDays, stats.streakDays),
-                caption = stringResource(R.string.report_caption_best_streak, stats.bestStreakDays),
-                modifier = Modifier.weight(1f),
+                note = stringResource(R.string.report_caption_best_streak, stats.bestStreakDays),
             )
-            StatTile(
-                icon = "📅",
-                label = stringResource(R.string.report_today),
+            ValueRow(
+                name = stringResource(R.string.report_today),
                 value = stringResource(R.string.home_unit_count, stats.todaySolved),
-                caption = stringResource(R.string.report_caption_today_time, stats.todayTimeSpentSec / 60),
-                modifier = Modifier.weight(1f),
+                note = stringResource(R.string.report_caption_today_time, stats.todayTimeSpentSec / 60),
             )
         }
     }
@@ -560,48 +504,56 @@ private fun durationText(sec: Int): String =
         stringResource(R.string.report_avgtime_sec, sec)
     }
 
-/** 네 영역별 성취 — 어디가 강하고 어디를 보강할지 한눈에(기본 지표). 시도 없는 영역은 빈 막대로. */
+/** 네 영역별 성취 — 푼 만큼 쌓고 맞힌 만큼 색을 칠한다. 정확한 수는 아래 줄에 글로도 적는다. */
 @Composable
 private fun AreaBreakdown(areaStats: List<AreaStat>) {
     val byArea = areaStats.associateBy { it.area }
-    val barBg = MaterialTheme.colorScheme.surfaceVariant
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val most = areaStats.maxOfOrNull { it.solved } ?: 0
+    // 많이 푼 영역도 화면을 넘지 않게 나무 하나가 맡는 문제 수를 늘린다.
+    val perBlock = ((most + MAX_AREA_BLOCKS - 1) / MAX_AREA_BLOCKS).coerceAtLeast(1)
+
+    fun blocks(count: Int) = (count + perBlock - 1) / perBlock
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+            MathArea.entries.forEach { area ->
+                val stat = byArea[area]
+                BlockColumn(
+                    filled = blocks(stat?.correct ?: 0),
+                    total = blocks(stat?.solved ?: 0),
+                    maxTotal = blocks(most),
+                    tone = area.woodTone(),
+                    blockSize = 18.dp,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Text(
+            text = pluralStringResource(R.plurals.report_area_legend, perBlock, perBlock),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         MathArea.entries.forEach { area ->
             val stat = byArea[area]
-            val solved = stat?.solved ?: 0
-            val accuracy = stat?.accuracy ?: 0f
-            val barFg = area.areaColor()
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(area.labelRes()),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text =
-                            if (solved == 0) {
-                                stringResource(R.string.report_area_none)
-                            } else {
-                                stringResource(R.string.report_area_stat, solved, accuracy.toPercentInt())
-                            },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
-                ProgressBar(
-                    fraction = accuracy,
-                    color = barFg,
-                    trackColor = barBg,
-                    modifier = Modifier.fillMaxWidth(),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Block(tone = area.woodTone())
+                Text(
+                    text = stringResource(area.labelRes()),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text =
+                        if (stat == null || stat.solved == 0) {
+                            stringResource(R.string.report_area_none)
+                        } else {
+                            stringResource(R.string.report_area_stat, stat.solved, stat.accuracy.toPercentInt())
+                        },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -614,9 +566,9 @@ private fun NarrativeSections(
     weeklySummary: WeeklySummary?,
     insights: List<ReportInsight>,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         weeklySummary?.let { summary ->
-            SectionCard(title = stringResource(R.string.report_weekly_title), icon = "📝") {
+            Section(title = stringResource(R.string.report_weekly_title)) {
                 Text(
                     text = summary.toParagraph(),
                     style = MaterialTheme.typography.bodyLarge,
@@ -625,7 +577,7 @@ private fun NarrativeSections(
         }
 
         if (insights.isNotEmpty()) {
-            SectionCard(title = stringResource(R.string.report_insights_title), icon = "💡") {
+            Section(title = stringResource(R.string.report_insights_title)) {
                 insights.forEach { insight ->
                     Text(
                         text = insight.toText(),
@@ -659,7 +611,7 @@ private fun MistakeNoteSection(
     mistakes: List<Problem>,
     onOpenReviewNote: () -> Unit,
 ) {
-    SectionCard(title = stringResource(R.string.report_mistakes_title), icon = "✏️") {
+    Section(title = stringResource(R.string.report_mistakes_title)) {
         Text(
             text = stringResource(R.string.report_mistakes_desc),
             style = MaterialTheme.typography.bodyMedium,
@@ -670,7 +622,7 @@ private fun MistakeNoteSection(
             MistakeItem(problem)
         }
         // 전체 오답 노트로 — 여기(리포트)엔 최근 일부만 보이고, 다시 풀기는 오답 노트 화면에서.
-        FilledTonalButton(onClick = onOpenReviewNote, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(shape = ButtonShape, onClick = onOpenReviewNote, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.review_open))
         }
     }

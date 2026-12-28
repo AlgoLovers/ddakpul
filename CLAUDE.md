@@ -122,5 +122,5 @@ app/src/main/java/com/ddakpul/math/
 - 새 학습 기능은 `pedagogy-researcher`로 근거 조사 후 설계(근거 대장: `docs/PEDAGOGY.md`).
 - 구조·경계 규약은 `docs/ARCHITECTURE.md`, 출시 실무는 `docs/FIRST_LAUNCH_PLAYBOOK.md`,
   릴리스 절차는 `docs/RELEASE.md`, 방향은 `docs/ROADMAP.md`, 피드백 대장은 `docs/FEEDBACK_LOG.md`.
-- ⚠️ `docs/`는 GitHub Pages로 서빙된다 — 공개용은 `privacy.md`·`videos/`·`licenses/`뿐이고
+- ⚠️ `docs/`는 GitHub Pages로 서빙된다 — 공개용은 `privacy.md`·`blog.md`·`videos/`뿐이고
   나머지는 `docs/_config.yml`의 exclude가 막는다. **새 내부 문서를 추가하면 exclude에도 추가.**

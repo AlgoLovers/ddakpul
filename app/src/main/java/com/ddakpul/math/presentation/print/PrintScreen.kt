@@ -20,7 +20,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ddakpul.math.R
-import com.ddakpul.math.core.designsystem.component.SectionCard
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.ChoiceChip
+import com.ddakpul.math.core.designsystem.component.Section
 import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.usecase.WorksheetSource
@@ -126,7 +127,7 @@ private fun PrintOptionsBody(
                 .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+                .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
@@ -135,10 +136,10 @@ private fun PrintOptionsBody(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        SectionCard(title = stringResource(R.string.print_count_label)) {
+        Section(title = stringResource(R.string.print_count_label)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrintUiState.COUNT_OPTIONS.forEach { option ->
-                    FilterChip(
+                    ChoiceChip(
                         selected = uiState.count == option,
                         onClick = { onCountChange(option) },
                         label = { Text(stringResource(R.string.print_count_option, option)) },
@@ -147,14 +148,14 @@ private fun PrintOptionsBody(
             }
         }
 
-        SectionCard(title = stringResource(R.string.print_source_label)) {
+        Section(title = stringResource(R.string.print_source_label)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
+                ChoiceChip(
                     selected = uiState.source == WorksheetSource.RECOMMENDED,
                     onClick = { onSourceChange(WorksheetSource.RECOMMENDED) },
                     label = { Text(stringResource(R.string.print_source_recommended)) },
                 )
-                FilterChip(
+                ChoiceChip(
                     selected = uiState.source == WorksheetSource.WRONG_FIRST,
                     onClick = { onSourceChange(WorksheetSource.WRONG_FIRST) },
                     label = { Text(stringResource(R.string.print_source_wrong)) },
@@ -162,7 +163,7 @@ private fun PrintOptionsBody(
             }
         }
 
-        SectionCard(title = stringResource(R.string.print_area_label)) {
+        Section(title = stringResource(R.string.print_area_label)) {
             // 칩 개수(전체 + 4영역)와 라벨 길이가 로케일마다 달라 한 줄에 안 들어가므로,
             // 가로 스크롤 대신 FlowRow로 자연스럽게 줄바꿈해 어떤 폭에서도 모두 보이게 한다.
             FlowRow(
@@ -170,13 +171,13 @@ private fun PrintOptionsBody(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip(
+                ChoiceChip(
                     selected = uiState.area == null,
                     onClick = { onAreaChange(null) },
                     label = { Text(stringResource(R.string.print_area_all)) },
                 )
                 MathArea.entries.forEach { area ->
-                    FilterChip(
+                    ChoiceChip(
                         selected = uiState.area == area,
                         onClick = { onAreaChange(area) },
                         label = { Text(areaLabels.getValue(area)) },
@@ -203,6 +204,7 @@ private fun PrintOptionsBody(
         }
 
         Button(
+            shape = ButtonShape,
             onClick = onPrint,
             modifier = Modifier.fillMaxWidth(),
         ) {

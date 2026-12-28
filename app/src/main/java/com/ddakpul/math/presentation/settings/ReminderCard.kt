@@ -27,6 +27,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.Section
 import com.ddakpul.math.domain.model.ReminderSettings
 import com.ddakpul.math.presentation.common.notificationsAllowed
 import com.ddakpul.math.presentation.common.openAppNotificationSettings
@@ -62,7 +64,7 @@ internal fun ReminderCard(
             if (granted) onChange(true, settings.minuteOfDay)
         }
 
-    SettingsCard(title = stringResource(R.string.settings_reminder_title)) {
+    Section(title = stringResource(R.string.settings_reminder_title)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -88,6 +90,7 @@ internal fun ReminderCard(
             ) {
                 Text(text = stringResource(R.string.settings_reminder_time), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(
+                    shape = ButtonShape,
                     onClick = {
                         TimePickerDialog(
                             context,
