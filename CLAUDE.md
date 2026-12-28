@@ -76,6 +76,7 @@ app/src/main/java/com/ddakpul/math/
 - **스킬** `.claude/skills/`: `/wrap-up`(턴 종료 의식) · `/release`(전체 릴리스 오케스트레이션 —
   버전·CHANGELOG·태그까지, 규칙은 `docs/RELEASE.md`) · `/release-aab`(빌드+서명검증만 하는 하위
   절차) · `/emu-qa`(에뮬 스샷 QA 루프, 전용 AVD 사용) · `/gen-problems`(문제 생성 파이프라인).
+  PC 없이 출시는 Actions의 `Release` 워크플로(내부 업로드·프로덕션 승급, 설정은 `docs/RELEASE.md` §7).
   반복 절차는 여기에 명문화한다.
 - **에이전트** `.claude/agents/`: `problem-auditor`(문제 콘텐츠 감사, 읽기 전용 — 문제 추가·수정 후 필수) ·
   `pedagogy-researcher`(학습과학 리서치 브리프).

@@ -46,6 +46,17 @@ jobs:
       - name: Unit tests
         run: ./gradlew testDebugUnitTest
 
+      # 테스트가 실패하면 HTML·XML 리포트(예외 스택 포함)를 남긴다 — 로그에는 요약만 찍힌다.
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: ignore
+
       - name: Assemble debug
         run: ./gradlew assembleDebug
 
