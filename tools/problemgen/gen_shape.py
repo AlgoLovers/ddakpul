@@ -963,26 +963,46 @@ def gen_square_area():
         )
 
 
-# ── 125. 닮음 넓이비 (난7, 도형과측정) ──────────────────────────────────────
+# ── 125. 모눈 옮겨 그리기 (난5, 도형과측정) ──────────────────────────────────────
 def gen_similar_area_ratio():
+    # 닮음비² 공식을 묻던 문제를, 모눈의 칸 수는 그대로라는 데서 스스로 찾는 문제로 바꿈(2026-12, #52).
     for r1, r2, area1 in [(2, 3, 8), (1, 2, 5), (3, 4, 18), (2, 5, 12)]:
-        assert (area1 * r2 * r2) % (r1 * r1) == 0
-        area2 = area1 * r2 * r2 // (r1 * r1)
+        cells = area1 // (r1 * r1)
+        assert cells * r1 * r1 == area1, f"simarea: 칸 수가 정수가 아님 {r1},{area1}"
+        area2 = cells * r2 * r2
+        # 검산: 길이 비의 제곱이라는 다른 길로 같은 값이 나오는지 확인
+        assert area2 * r1 * r1 == area1 * r2 * r2, f"simarea 검산실패: {r1}:{r2}, {area1}"
+        # 오답: 길이 비만 곱함 / 넓이가 그대로라고 봄 / 처음 넓이를 칸 수로 착각(정답과 겹치지 않는 값만)
+        by_length, as_cells = area1 * r2 // r1, area1 * r2 * r2
+        third = as_cells if as_cells != area2 else area2 + area1
         add(
-            # 난이도 재조정(7→5, 2026-07 d7 감사): 넓이비=길이비² 1스텝 적용 — 발견 없음.
-            "simarea", "SHAPE_MEASUREMENT", 5, ["닮음", "넓이비"],
-            f"두 도형이 서로 닮았고 닮음비(대응 변의 길이 비)가 {r1}:{r2}예요. 작은 도형의 넓이가 {area1}㎠일 때, 큰 도형의 넓이는 몇 ㎠일까요?",
-            f"{area2}㎠", [f"{area1 * r2 // r1}㎠", f"{area1 * (r2 - r1)}㎠", f"{area2 + area1}㎠"],
-            f"길이가 {r1}:{r2}로 닮으면 넓이는 그 '제곱'인 {r1}²:{r2}² = {r1 * r1}:{r2 * r2}로 커져요(가로도 세로도 늘어나니까). 작은 넓이 {area1}에 {r2 * r2}/{r1 * r1}을 곱하면 {area2}㎠예요.",
-            [(f"{area1 * r2 // r1}㎠", f"넓이는 길이 비({r1}:{r2}) 그대로가 아니라 '제곱' 비로 커져요.")],
-            detail="닮음에서 길이가 k배면 넓이는 k²배, 부피는 k³배예요(차원마다 하나씩 곱해지니까). 지도 축척이 2배면 넓이는 4배, 인형이 3배 크면 무게(부피)는 27배. 이 '차원의 제곱·세제곱'은 실생활에서 자주 헷갈리는 부분이에요.",
+            "simarea", "SHAPE_MEASUREMENT", 5, ["모눈 옮겨 그리기", "넓이"],
+            f"한 칸이 한 변 {r1}cm인 정사각형 모눈종이에 물고기를 그렸더니 넓이가 {area1}㎠였어요. "
+            f"이 그림을 한 칸이 한 변 {r2}cm인 정사각형 모눈종이에 칸을 똑같이 맞춰 옮겨 그렸어요. "
+            f"새로 그린 물고기의 넓이는 몇 ㎠일까요?",
+            f"{area2}㎠", [f"{by_length}㎠", f"{area1}㎠", f"{third}㎠"],
+            f"칸을 똑같이 맞춰 그렸으니 물고기가 차지하는 칸 수는 그대로예요. 처음 모눈 한 칸은 {r1}×{r1}={r1 * r1}㎠라서 "
+            f"물고기는 {area1}÷{r1 * r1}={cells}칸만큼이에요. 새 모눈 한 칸은 {r2}×{r2}={r2 * r2}㎠니까 "
+            f"{cells}×{r2 * r2}={area2}㎠예요.",
+            [(f"{by_length}㎠", "한 칸은 가로로만 커지는 게 아니라 세로로도 함께 커져요. 한 칸의 넓이부터 비교해 보세요."),
+             (f"{area1}㎠", "칸 수는 그대로지만 한 칸이 커졌으니 넓이도 커져요.")]
+            + ([(f"{as_cells}㎠", "처음 넓이는 칸 수가 아니에요. 처음 모눈 한 칸의 넓이로 나누어 칸 수부터 구해요.")] if third == as_cells else []),
+            detail="그림을 키울 때 칸 수는 변하지 않고 한 칸의 넓이만 달라져요. 한 칸의 한 변이 2배가 되면 한 칸의 넓이는 2×2=4배, "
+            "3배가 되면 3×3=9배예요. 그래서 물고기처럼 구불구불한 그림도 길이가 2배면 넓이는 4배가 돼요.",
             en={
-                "statement": f"Two shapes are similar, with a similarity ratio (ratio of corresponding side lengths) of {r1}:{r2}. If the smaller shape has area {area1} cm², what is the area of the larger shape, in cm²?",
+                "statement": f"A fish is drawn on square grid paper whose squares have {r1} cm sides, and its area is {area1} cm². "
+                f"The same picture is copied, square by square, onto grid paper whose squares have {r2} cm sides. "
+                f"What is the area of the new fish, in cm²?",
                 "answer": f"{area2}cm²",
-                "distractors": [f"{area1 * r2 // r1}cm²", f"{area1 * (r2 - r1)}cm²", f"{area2 + area1}cm²"],
-                "explanation": f"When lengths are similar in the ratio {r1}:{r2}, areas grow by the 'square' of that, {r1}²:{r2}² = {r1 * r1}:{r2 * r2} (because both width and height stretch). Multiplying the small area {area1} by {r2 * r2}/{r1 * r1} gives {area2}cm².",
-                "mistakes": [(f"{area1 * r2 // r1}cm²", f"Area doesn't grow by the length ratio ({r1}:{r2}) directly but by the 'squared' ratio.")],
-                "detail": "In similar figures, if length is k times, area is k² times and volume is k³ times (one factor per dimension). If a map's scale doubles, area becomes 4 times; if a doll is 3 times bigger, its weight (volume) is 27 times. This 'square and cube of dimensions' is a spot people often get confused about in real life.",
+                "distractors": [f"{by_length}cm²", f"{area1}cm²", f"{third}cm²"],
+                "explanation": f"Copying square by square keeps the number of squares the same. One square of the first grid is {r1}×{r1}={r1 * r1} cm², so "
+                f"the fish covers {area1}÷{r1 * r1}={cells} squares' worth. One square of the new grid is {r2}×{r2}={r2 * r2} cm², so "
+                f"the new fish is {cells}×{r2 * r2}={area2} cm².",
+                "mistakes": [(f"{by_length}cm²", "Each square grows in height as well as in width. Compare the area of one square first."),
+                             (f"{area1}cm²", "The number of squares stays the same, but each square got bigger, so the area grows too.")]
+                + ([(f"{as_cells}cm²", "The first area is not the number of squares. Divide it by the area of one square to count them first.")] if third == as_cells else []),
+                "detail": "When a picture is enlarged this way, the number of squares stays the same and only the area of each square changes. Doubling the side of a square makes its area 2×2=4 times as big, "
+                "and tripling it makes 3×3=9 times. So even a curvy picture like a fish gets 4 times the area when its lengths double.",
             },
         )
 
@@ -1204,60 +1224,89 @@ def gen_foldcut():
 
 
 def gen_euler():
-    # 오일러 공식으로 모서리 역산: 꼭짓점−모서리+면=2 → 모서리 = 꼭짓점+면−2. (도형과측정 난5)
-    # 난이도 재조정(난9→5, 2026-07 d9 감사): V·F를 주고 공식 대입 뺄셈 1회 — pick(d5) 동류.
-    for v, f in [(12, 20), (8, 6), (6, 8), (20, 12)]:
+    # 오일러 공식을 외워 쓰던 문제를, 아는 입체 셋의 수를 비교해 규칙을 찾는 문제로 바꿈(2026-12, #52).
+    # 표의 수는 각기둥(꼭 2n·면 n+2·모 3n)과 각뿔(꼭 n+1·면 n+1·모 2n)의 구조에서 직접 센다.
+    prism3, pyramid4, prism5 = (2 * 3, 3 + 2, 3 * 3), (4 + 1, 4 + 1, 2 * 4), (2 * 5, 5 + 2, 3 * 5)
+    assert all(a + b - c == 2 for a, b, c in (prism3, pyramid4, prism5)), "euler: 표의 규칙이 어긋남"
+    for v, f in [(12, 20), (7, 7), (6, 8), (12, 8)]:
         ans = v + f - 2
-        # 검산: (V,F)에 해당하는 실제 정다면체 구조(한 면의 변 수·꼭짓점 차수)로
-        # 모서리를 면 쪽(F×변÷2)·꼭짓점 쪽(V×차수÷2) 두 경로에서 독립 재계산
-        solids = {(12, 20): (3, 5), (8, 6): (4, 3), (6, 8): (3, 4), (20, 12): (5, 3)}
-        assert (v, f) in solids, f"euler 검산실패: ({v},{f}) 다면체 구조 미등록"
-        face_sides, vert_deg = solids[(v, f)]
-        assert f * face_sides // 2 == ans and v * vert_deg // 2 == ans, f"euler 검산실패: V={v}, F={f}"
+        # 검산: 실제 입체(정이십면체·육각뿔·정팔면체·육각기둥)의 면마다 변의 수를 모두 더해
+        # 2로 나눈 값(모서리는 두 면이 함께 쓴다)과 대조 — 표의 규칙을 쓰지 않는 독립 경로
+        face_sides = {(12, 20): [3] * 20, (7, 7): [6] + [3] * 6, (6, 8): [3] * 8, (12, 8): [6] * 2 + [4] * 6}
+        assert (v, f) in face_sides, f"euler 검산실패: ({v},{f}) 입체 구조 미등록"
+        sides = face_sides[(v, f)]
+        assert len(sides) == f and sum(sides) == 2 * ans, f"euler 검산실패: V={v}, F={f}"
         add(
-            "euler", "SHAPE_MEASUREMENT", 5, ["오일러 공식", "다면체"],
-            f"어떤 볼록 다면체의 꼭짓점이 {v}개, 면이 {f}개예요. 이 다면체의 모서리는 모두 몇 개일까요?",
-            f"{ans}개", [f"{c}개" for c in _pick_distractors(ans, [v + f, v * f // 4, ans + 2, ans - 2])],
-            f"볼록 다면체는 항상 '꼭짓점 − 모서리 + 면 = 2'(오일러 공식)를 만족해요. 모서리로 정리하면 "
-            f"모서리 = 꼭짓점 + 면 − 2 = {v} + {f} − 2 = {ans}개예요.",
-            [(f"{v + f}개", "−2를 빼먹었어요. 오일러 공식은 꼭짓점+면−2가 모서리예요.")],
-            detail="볼록 다면체에서는 꼭짓점(V)−모서리(E)+면(F)=2가 항상 성립해요(오일러 공식). 셋 중 둘을 알면 나머지를 "
-            "바로 구할 수 있어요. 공간 도형을 잇는 아름다운 규칙이에요.",
+            "euler", "SHAPE_MEASUREMENT", 5, ["입체에서 규칙 찾기", "다면체"],
+            f"입체도형의 꼭짓점, 면, 모서리를 세어 보았어요.\n"
+            f"삼각기둥: 꼭짓점 {prism3[0]}, 면 {prism3[1]}, 모서리 {prism3[2]}\n"
+            f"사각뿔: 꼭짓점 {pyramid4[0]}, 면 {pyramid4[1]}, 모서리 {pyramid4[2]}\n"
+            f"오각기둥: 꼭짓점 {prism5[0]}, 면 {prism5[1]}, 모서리 {prism5[2]}\n"
+            f"세 수 사이에는 늘 같은 규칙이 있어요. 평평한 면으로만 둘러싸이고 움푹 들어간 곳이 없는 입체도형이 하나 더 있어요. "
+            f"이 입체도형도 같은 규칙을 따르고, 꼭짓점이 {v}개, 면이 {f}개예요. 모서리는 몇 개일까요?",
+            f"{ans}개", [f"{c}개" for c in _pick_distractors(ans, [v + f, ans - 2, v + f + 2, ans + 1])],
+            f"꼭짓점과 면의 수를 더해 모서리와 비교해 봐요. 삼각기둥은 {prism3[0]}+{prism3[1]}={prism3[0] + prism3[1]}인데 모서리는 {prism3[2]}, "
+            f"사각뿔은 {pyramid4[0]}+{pyramid4[1]}={pyramid4[0] + pyramid4[1]}인데 {pyramid4[2]}, 오각기둥은 {prism5[0]}+{prism5[1]}={prism5[0] + prism5[1]}인데 {prism5[2]}. "
+            f"모서리가 언제나 2개 적어요. 그래서 {v}+{f}−2={ans}개예요.",
+            [(f"{v + f}개", "표에서 꼭짓점과 면을 더한 수와 모서리 수를 견주어 보세요. 똑같지 않고 늘 조금 달라요."),
+             (f"{ans - 2}개", "차이가 얼마인지 표의 세 줄에서 다시 확인해 보세요.")],
+            detail="꼭짓점과 면을 더하면 언제나 모서리보다 2 커요. 주사위로도 확인해 볼까요? 꼭짓점 8개, 면 6개를 더하면 14이고 모서리는 12개예요. "
+            "평평한 면으로만 둘러싸이고 움푹 들어간 곳이 없는 입체라면 모두 들어맞아요(둥근 면이 있는 원기둥이나 공은 빼고요). 수학자 오일러의 이름이 붙은 유명한 규칙이에요.",
             en={
-                "statement": f"A convex polyhedron has {v} vertices and {f} faces. How many edges does this polyhedron have in all?",
+                "statement": f"The vertices, faces, and edges of some solids were counted.\n"
+                f"Triangular prism: {prism3[0]} vertices, {prism3[1]} faces, {prism3[2]} edges\n"
+                f"Square pyramid: {pyramid4[0]} vertices, {pyramid4[1]} faces, {pyramid4[2]} edges\n"
+                f"Pentagonal prism: {prism5[0]} vertices, {prism5[1]} faces, {prism5[2]} edges\n"
+                f"The same rule always connects the three numbers. Another solid, with only flat faces and no dents, follows this rule too; "
+                f"it has {v} vertices and {f} faces. How many edges does it have?",
                 "answer": f"{ans} edges",
-                "distractors": [f"{c} edges" for c in _pick_distractors(ans, [v + f, v * f // 4, ans + 2, ans - 2])],
-                "explanation": f"A convex polyhedron always satisfies 'vertices − edges + faces = 2' (Euler's formula). Rearranging for edges: "
-                f"edges = vertices + faces − 2 = {v} + {f} − 2 = {ans}.",
-                "mistakes": [(f"{v + f} edges", "You forgot to subtract 2. Euler's formula gives edges = vertices + faces − 2.")],
-                "detail": "In a convex polyhedron, vertices (V) − edges (E) + faces (F) = 2 always holds (Euler's formula). Knowing two of the three gives the last one right away. A beautiful rule tying solid figures together.",
+                "distractors": [f"{c} edges" for c in _pick_distractors(ans, [v + f, ans - 2, v + f + 2, ans + 1])],
+                "explanation": f"Add the vertices and faces and compare with the edges. Triangular prism: {prism3[0]}+{prism3[1]}={prism3[0] + prism3[1]}, but {prism3[2]} edges. "
+                f"Square pyramid: {pyramid4[0]}+{pyramid4[1]}={pyramid4[0] + pyramid4[1]}, but {pyramid4[2]}. Pentagonal prism: {prism5[0]}+{prism5[1]}={prism5[0] + prism5[1]}, but {prism5[2]}. "
+                f"There are always 2 fewer edges. So {v}+{f}−2={ans} edges.",
+                "mistakes": [(f"{v + f} edges", "Compare vertices plus faces with the edges in each row. They are not equal; they always differ by a little."),
+                             (f"{ans - 2} edges", "Check again in all three rows how big the difference is.")],
+                "detail": "Vertices plus faces is always 2 more than the edges. Check it with a die: 8 vertices plus 6 faces is 14, and it has 12 edges. "
+                "It works for every solid that has only flat faces and no dents (not for cylinders or balls), and this famous rule is named after the mathematician Euler.",
             },
         )
 
 
 def gen_conevolume():
-    # 뿔의 부피 = 밑넓이 × 높이 ÷ 3 (같은 밑면·높이 기둥의 1/3). (도형과측정 난3)
-    # 난이도 재조정(난10→3, 2026-07 d10 감사): 공식을 문제에 명시하고 곱1·나눗1만 하는
-    # 적용형 — '스스로 발견'이 없어 경시급 부적격.
-    for base, h in [(12, 5), (9, 4), (18, 7), (6, 10)]:
-        ans = base * h // 3
-        # 검산: ÷3이 정확히 떨어지는 파라미터인지(절단 오류 방지) 곱으로 복원해 확인
-        assert (base * h) % 3 == 0 and ans * 3 == base * h and ans > 0, f"conevolume 검산실패: base={base}, h={h}"
+    # 뿔 부피 공식을 묻던 문제를, 물을 부어 본 결과로 따지는 문제로 바꿈(2026-12, #52).
+    # (통 하나의 들이, 채울 통 수, 이미 부은 컵 수)
+    for tank, tanks, poured in [(60, 2, 4), (36, 2, 1), (126, 3, 5), (90, 3, 7)]:
+        cup = tank // 3
+        ans = cup * (3 * tanks - poured)
+        # 검산: 전체 들이에서 이미 부은 물을 빼는 다른 길로 확인
+        assert cup * 3 == tank and ans == tank * tanks - cup * poured and ans > 0, f"conevolume 검산실패: {tank},{tanks},{poured}"
+        wrong = _pick_distractors(ans, [tank * tanks, cup, tank, ans + cup, ans + 2 * cup])
         add(
-            "conevolume", "SHAPE_MEASUREMENT", 3, ["뿔의 부피", "기둥의 3분의 1"],
-            f"밑면의 넓이가 {base}cm², 높이가 {h}cm인 뿔(각뿔·원뿔)의 부피는 몇 cm³일까요?",
-            f"{ans}cm³", [f"{c}cm³" for c in _pick_distractors(ans, [base * h, base * h // 2, ans + 2, ans - 2])],
-            f"뿔의 부피는 밑면과 높이가 같은 기둥의 딱 3분의 1이에요. 밑넓이 × 높이 ÷ 3 = {base} × {h} ÷ 3 = {ans}cm³예요.",
-            [(f"{base * h}cm³", "그건 같은 밑면·높이 '기둥'의 부피예요. 뿔은 그 3분의 1이라 ÷3 해요.")],
-            detail="같은 밑넓이·높이라면 뿔의 부피는 기둥의 정확히 1/3이에요. 그래서 (밑넓이×높이)÷3으로 구해요. "
-            "물을 부어 옮기면 세 번에 꽉 차는 걸로도 확인되는 입체 측정의 핵심이에요.",
+            "conevolume", "SHAPE_MEASUREMENT", 3, ["들이 비교", "남은 양 구하기"],
+            f"고깔 모양 컵과, 위아래 굵기가 같은 둥근 통이 있어요. 둘은 입구의 크기와 높이가 똑같아요. 컵에 물을 가득 담아 3번 부었더니 빈 통 하나가 꼭 찼어요. "
+            f"통 하나에는 물이 {tank}mL 들어가요. 빈 통 {tanks}개를 모두 채우려고 이 컵으로 가득 {poured}번 부었다면, "
+            f"앞으로 물을 몇 mL 더 부어야 할까요?",
+            f"{ans}mL", [f"{c}mL" for c in wrong],
+            f"통 하나가 컵 3번이니 컵 하나는 {tank}÷3={cup}mL예요. 통 {tanks}개를 채우려면 컵으로 3×{tanks}={3 * tanks}번 부어야 하고, "
+            f"{poured}번 부었으니 {3 * tanks - poured}번이 남았어요. {cup}×{3 * tanks - poured}={ans}mL예요.",
+            [(f"{tank * tanks}mL", "그건 통을 모두 채우는 데 드는 물이에요. 이미 부은 물을 빼 주세요."),
+             (f"{cup}mL", "그건 컵 한 번의 물이에요. 몇 번 더 부어야 하는지 세어 보세요."),
+             (f"{tank}mL", "그건 통 하나의 들이예요. 컵 하나에 얼마가 들어가는지부터 구해요.")],
+            detail="입구의 크기와 높이가 같으면 고깔에는 위아래 굵기가 같은 통의 3분의 1만큼만 들어가요. 위로 갈수록 뾰족해지니 절반쯤일 것 같지만, "
+            "직접 부어 보면 언제나 꼭 3번 만에 차요. 집에서 종이로 고깔과 통을 만들어 쌀을 부어 확인해 보세요.",
             en={
-                "statement": f"A cone or pyramid has a base area of {base} cm² and a height of {h} cm. What is its volume, in cm³?",
-                "answer": f"{ans}cm³",
-                "distractors": [f"{c}cm³" for c in _pick_distractors(ans, [base * h, base * h // 2, ans + 2, ans - 2])],
-                "explanation": f"A cone or pyramid's volume is exactly one third of the prism with the same base and height. Base area × height ÷ 3 = {base} × {h} ÷ 3 = {ans}cm³.",
-                "mistakes": [(f"{base * h}cm³", "That's the volume of the 'prism' with the same base and height. A cone/pyramid is one third of it, so ÷3.")],
-                "detail": "For the same base area and height, a cone/pyramid's volume is exactly 1/3 of the prism's. So you find it with (base area × height)÷3. It's a key fact of solid measurement — pouring water shows it fills up in exactly three pours.",
+                "statement": f"A cone-shaped cup and a cylinder-shaped container have the same opening size and the same height. Pouring 3 full cups of water filled one empty container exactly. "
+                f"One container holds {tank} mL. To fill {tanks} empty containers, {poured} full {'cup has' if poured == 1 else 'cups have'} been poured so far. "
+                f"How many more mL of water are needed?",
+                "answer": f"{ans} mL",
+                "distractors": [f"{c} mL" for c in wrong],
+                "explanation": f"One container is 3 cups, so one cup is {tank}÷3={cup} mL. Filling {tanks} containers takes 3×{tanks}={3 * tanks} cups, and "
+                f"{poured} {'is' if poured == 1 else 'are'} already in, so {3 * tanks - poured} {'cup is' if 3 * tanks - poured == 1 else 'cups are'} left. {cup}×{3 * tanks - poured}={ans} mL.",
+                "mistakes": [(f"{tank * tanks} mL", "That's the water needed to fill all the containers. Take away what has already been poured."),
+                             (f"{cup} mL", "That's the water in one cup. Count how many more cups are needed."),
+                             (f"{tank} mL", "That's what one container holds. First work out how much one cup holds.")],
+                "detail": "When the opening and height match, a cone holds just one third of what the cylinder holds. It narrows to a point, so you might guess about half, "
+                "but pouring always fills the cylinder in exactly 3 cups. Try it at home with a paper cone, a paper tube, and some rice.",
             },
         )
 
@@ -1606,43 +1655,52 @@ def gen_polyhedron():
 
 
 def gen_pick():
-    # 픽의 정리: 격자 다각형 넓이 = 내부 격자점 + 둘레 격자점÷2 − 1. (도형과측정 난5)
-    # 난이도 재조정(난10→5, 2026-07 d10 감사): I·B를 문제가 주고 공식 한 줄 대입 —
-    # recur(적용형, d5)와 동일 계급. 점 세기부터 시키는 발견형으로 개편하면 승급 여지.
+    # 픽의 정리를 외워 쓰던 문제를, 작은 도형 네 개의 표에서 규칙을 찾는 문제로 바꿈(2026-12, #52).
+    # 표의 직사각형은 점과 넓이를 직접 센다: 둘레 점 2(w+h), 안쪽 점 (w-1)(h-1), 넓이 w×h.
+    rows = [(w, h, 2 * (w + h), (w - 1) * (h - 1), w * h) for w, h in [(1, 1), (2, 1), (3, 1), (2, 2), (3, 2)]]
+    assert all(area == i + b // 2 - 1 for _, _, b, i, area in rows), "pick: 표의 규칙이 어긋남"
     # 검산 증인: (내부, 둘레) 격자점 수를 실제로 실현하는 격자 삼각형 — 점을 직접 세어 확인
-    witness = {(4, 6): ((0, 0), (4, 2), (2, 4)), (5, 8): ((0, 0), (4, 0), (2, 4)),
-               (0, 4): ((0, 0), (2, 0), (1, 1)), (6, 10): ((0, 0), (5, 0), (0, 4))}
-    for inner, boundary in [(4, 6), (5, 8), (0, 4), (6, 10)]:
+    witness = {(2, 8): ((0, 0), (5, 0), (0, 2)), (6, 8): ((0, 0), (6, 0), (1, 3)),
+               (3, 12): ((0, 0), (4, 0), (0, 4)), (8, 6): ((0, 0), (4, 0), (1, 5))}
+    table = "\n".join(f"{w}×{h}칸: 둘레 점 {b}, 안쪽 점 {i}, 넓이 {area}" for w, h, b, i, area in rows)
+    table_en = "\n".join(f"{w}×{h}: {b} edge dots, {i} inside, area {area}" for w, h, b, i, area in rows)
+    for inner, boundary in [(2, 8), (6, 8), (3, 12), (8, 6)]:
+        # 정답이 문제에 적힌 점 수와 같으면 규칙 없이도 고를 수 있다
         ans = inner + boundary // 2 - 1
+        assert ans not in (inner, boundary), f"pick: 정답이 점 수와 같음({inner},{boundary})"
         # 검산: 증인 삼각형의 내부/둘레 격자점을 좌표 순회로 직접 세고,
-        # 신발끈 넓이가 공식 값과 일치하는지 독립 확인(픽의 정리 실증)
+        # 신발끈 넓이가 규칙으로 구한 값과 일치하는지 독립 확인
         assert boundary % 2 == 0, f"pick 검산실패: 둘레 점 수가 홀수({boundary})"
         assert (inner, boundary) in witness, f"pick 검산실패: ({inner},{boundary}) 증인 다각형 미등록"
         wi, wb, warea2 = _lattice_triangle_stats(witness[(inner, boundary)])
         assert (wi, wb) == (inner, boundary), f"pick 검산실패: 증인 격자점 ({wi},{wb})≠({inner},{boundary})"
         assert warea2 == 2 * ans, f"pick 검산실패: 증인 넓이 {warea2}/2 ≠ {ans}"
         add(
-            "pick", "SHAPE_MEASUREMENT", 5, ["픽의 정리", "격자점으로 넓이"],
-            f"모눈종이의 격자점을 꼭짓점으로 하는 다각형이 있어요. 다각형 '내부'에 있는 격자점이 {inner}개, "
-            f"'둘레(변)' 위에 있는 격자점이 {boundary}개예요. 이 다각형의 넓이는 얼마일까요? (모눈 한 칸 넓이는 1)",
+            "pick", "SHAPE_MEASUREMENT", 5, ["점과 넓이의 규칙", "표에서 규칙 찾기"],
+            f"모눈의 점을 이어 직사각형을 그리고, 둘레 위의 점과 안쪽 점을 세었어요. (한 칸의 넓이는 1)\n{table}\n"
+            f"점의 수와 넓이 사이의 규칙은 점을 이어 그린 삼각형에도 통해요. "
+            f"둘레 점이 {boundary}개, 안쪽 점이 {inner}개인 삼각형의 넓이는 얼마일까요?",
             str(ans), [str(c) for c in _pick_distractors(ans, [inner + boundary, inner + boundary // 2, ans + 1, ans + 2])],
-            f"픽의 정리를 쓰면 넓이 = (내부 격자점) + (둘레 격자점)÷2 − 1 이에요. "
-            f"= {inner} + {boundary}÷2 − 1 = {inner} + {boundary // 2} − 1 = {ans}예요.",
-            [(str(inner + boundary), "내부와 둘레 점을 그냥 더하면 안 돼요. 둘레는 반만 세고 1을 빼는 게 픽의 정리예요."),
-             (str(inner + boundary // 2), "마지막에 −1을 빼먹었어요. 넓이 = 내부 + 둘레÷2 − 1 이에요.")],
-            detail="픽의 정리는 격자점 위 다각형의 넓이를 '내부 격자점 수 + 둘레 격자점 수÷2 − 1'로 구해요. 자로 재지 않고 점만 세어 넓이를 "
-            "정확히 얻는 놀라운 정리로, 삼각형으로 쪼개 더해도 성립함을 보일 수 있어요. 측정과 세기를 잇는 기하의 보석이에요.",
+            f"표에서 한 가지만 달라진 줄끼리 견줘요. 안쪽 점이 0개인 세 줄을 보면 둘레 점이 2개 늘 때마다 넓이가 1씩 커져요. "
+            f"둘레 점이 8개로 같은 두 줄을 보면 안쪽 점이 1개 늘 때 넓이도 1 커져요. 마지막 줄로 맞는지 확인할 수 있어요. "
+            f"둘레 점 {boundary}개, 안쪽 점 0개면 넓이는 {boundary // 2 - 1}. 여기에 안쪽 점 {inner}개를 더하면 {boundary // 2 - 1}+{inner}={ans}예요.",
+            [(str(inner + boundary), "둘레 점은 2개가 늘어야 넓이가 1 커져요. 안쪽 점과 똑같이 세면 안 돼요."),
+             (str(inner + boundary // 2), "표의 첫 줄로 확인해 보세요. 둘레 점 4개, 안쪽 점 0개일 때 넓이는 2가 아니라 1이에요.")],
+            detail="자로 재지 않고 점만 세어 넓이를 알 수 있어요. "
+            "비스듬한 도형에도 통하니, 모눈종이에 마음대로 그려 확인해 보세요. 이 규칙을 찾은 수학자의 이름을 따 '픽의 정리'라고 불러요.",
             en={
-                "statement": f"A polygon has its vertices on the lattice points of grid paper. There are {inner} lattice points 'inside' the polygon and "
-                f"{boundary} lattice points on its 'boundary (edges)'. What is the area of this polygon? (each grid square has area 1)",
+                "statement": f"Rectangles were drawn by joining dots on grid paper, and the dots on the edge and inside were counted. (each grid square has area 1)\n{table_en}\n"
+                f"The rule linking dots and area also works for triangles drawn by joining dots. "
+                f"What is the area of a triangle with {boundary} dots on its edge and {inner} inside?",
                 "answer": str(ans),
                 "distractors": [str(c) for c in _pick_distractors(ans, [inner + boundary, inner + boundary // 2, ans + 1, ans + 2])],
-                "explanation": f"By Pick's theorem, area = (interior lattice points) + (boundary lattice points)÷2 − 1. "
-                f"= {inner} + {boundary}÷2 − 1 = {inner} + {boundary // 2} − 1 = {ans}.",
-                "mistakes": [(str(inner + boundary), "You can't just add the interior and boundary points. Pick's theorem counts the boundary as half and subtracts 1."),
-                             (str(inner + boundary // 2), "You forgot to subtract 1 at the end. Area = interior + boundary÷2 − 1.")],
-                "detail": "Pick's theorem finds the area of a polygon on lattice points as 'number of interior lattice points + number of boundary lattice points÷2 − 1'. "
-                "It's a remarkable theorem that gives the exact area by just counting points without measuring, and it can be shown to hold by splitting into triangles and adding. It's a gem of geometry connecting measurement and counting.",
+                "explanation": f"Compare rows where only one thing changes. In the three rows with 0 inside dots, every 2 more edge dots add 1 to the area. "
+                f"In the two rows with 8 edge dots, 1 more inside dot also adds 1. The last row lets you check. "
+                f"With {boundary} edge dots and 0 inside, the area is {boundary // 2 - 1}; adding {inner} inside dots gives {boundary // 2 - 1}+{inner}={ans}.",
+                "mistakes": [(str(inner + boundary), "It takes 2 more edge dots to add 1 to the area, so they don't count the same as inside dots."),
+                             (str(inner + boundary // 2), "Check with the first row: 4 edge dots and 0 inside dots give an area of 1, not 2.")],
+                "detail": "You can find an area just by counting dots, without measuring. "
+                "It works for slanted shapes too, so draw your own and check. It is called Pick's theorem after the mathematician who found it.",
             },
         )
 
