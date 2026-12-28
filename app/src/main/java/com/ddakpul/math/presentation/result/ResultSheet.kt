@@ -204,23 +204,21 @@ private fun ResultActions(
         }
         return
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val finish: @Composable (Modifier) -> Unit = { buttonModifier ->
         OutlinedButton(
             onClick = onFinishToday,
             shape = ButtonShape,
             // 고정 height는 글자 배율 2.0에서 라벨을 세로로 잘라먹는다.
-            modifier = Modifier.heightIn(min = 56.dp),
+            modifier = buttonModifier.heightIn(min = 56.dp),
         ) {
             WordText(
                 text = stringResource(R.string.result_finish),
                 style = MaterialTheme.typography.titleSmall,
             )
         }
-        PrimaryButton(onClick = onNext, modifier = Modifier.weight(1f)) {
+    }
+    val next: @Composable (Modifier) -> Unit = { buttonModifier ->
+        PrimaryButton(onClick = onNext, modifier = buttonModifier) {
             // 규칙 7(오답 직후 재도전)이 이어질 상황이면 버튼이 스스로 무슨 일이 일어날지 말한다.
             if (!result.isCorrect && retryLikely) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -243,7 +241,25 @@ private fun ResultActions(
             }
         }
     }
+    if (LocalDensity.current.fontScale > SIDE_BY_SIDE_MAX_FONT_SCALE) {
+        // 큰 글씨에서는 나란히 두면 이름이 갈라진다 — 위아래로 쌓는다.
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            next(Modifier.fillMaxWidth())
+            finish(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            finish(Modifier)
+            next(Modifier.weight(1f))
+        }
+    }
 }
+
+private const val SIDE_BY_SIDE_MAX_FONT_SCALE = 1.3f
 
 /** 결과 제목 — 정답은 축하, 오답은 "여기서 한 뼘 자라요". 실패를 알리는 색이나 그림은 쓰지 않는다. */
 @Composable

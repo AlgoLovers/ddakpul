@@ -4,6 +4,9 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -155,7 +159,7 @@ private fun SolveContent(
                         reviewMode = uiState.reviewMode,
                         onShowResult = { showResultSheet = true },
                         onAdvance = onPrimaryAdvance,
-                        modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH),
+                        modifier = Modifier.widthIn(max = if (isShortAndWide()) WIDE_MAX_WIDTH else CONTENT_MAX_WIDTH),
                     )
                     uiState.result?.let { result ->
                         if (uiState.phase == SolvePhase.GRADED && showResultSheet) {
@@ -273,47 +277,29 @@ private fun SolvingBody(
 ) {
     val problem = uiState.problem ?: return
     val result = uiState.result
-    Column(modifier = modifier.fillMaxWidth().fillMaxHeight()) {
-        SolveProgressRow(
-            uiState = uiState,
-            reviewMode = reviewMode,
-            onExcludeRequest = onExcludeRequest,
+    val answers: @Composable ColumnScope.() -> Unit = {
+        ChoiceList(
+            choices = problem.choices,
+            stateOf = { choiceStateFor(result = result, selectedIndex = uiState.selectedIndex, index = it) },
+            onSelect = onSelect,
+            enabled = result == null,
         )
-        SolveMetaRow(uiState = uiState, reviewMode = reviewMode)
-
-        // 본문(문제 카드 + 보기)만 스크롤 — 툴바는 아래 고정.
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            ProblemStatement(problem = problem)
-            ChoiceList(
-                choices = problem.choices,
-                stateOf = { choiceStateFor(result = result, selectedIndex = uiState.selectedIndex, index = it) },
-                onSelect = onSelect,
-                enabled = result == null,
-            )
-            // "모르겠어요 · 풀이 보기" — 낮은 강조 탈출구(보기 아래, 스크롤 끝). 스스로 푸는 힘을 먼저 쓰게
-            // 눈에 덜 띄게 두되, 막힌 아이가 좌절하지 않고 풀이로 배우게 한다(오답 기록 → 오답 노트 → 재학습).
-            if (result == null) {
-                TextButton(
-                    onClick = onGiveUp,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                ) {
-                    WordText(
-                        text = stringResource(R.string.solve_giveup),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+        // "모르겠어요 · 풀이 보기" — 낮은 강조 탈출구(보기 아래, 스크롤 끝). 스스로 푸는 힘을 먼저 쓰게
+        // 눈에 덜 띄게 두되, 막힌 아이가 좌절하지 않고 풀이로 배우게 한다(오답 기록 → 오답 노트 → 재학습).
+        if (result == null) {
+            TextButton(
+                onClick = onGiveUp,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            ) {
+                WordText(
+                    text = stringResource(R.string.solve_giveup),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-
-        // ③ 하단 툴바 — 풀이 중엔 연습장+채점하기, 채점 후엔 결과 보기+다음.
+    }
+    val bottomBar: @Composable () -> Unit = {
         if (result == null) {
             SolveBottomBar(
                 canSubmit = uiState.canSubmit,
@@ -329,7 +315,54 @@ private fun SolvingBody(
             )
         }
     }
+    Column(modifier = modifier.fillMaxWidth().fillMaxHeight()) {
+        SolveProgressRow(
+            uiState = uiState,
+            reviewMode = reviewMode,
+            onExcludeRequest = onExcludeRequest,
+        )
+        SolveMetaRow(uiState = uiState, reviewMode = reviewMode)
+
+        if (isShortAndWide()) {
+            // 누인 폰은 위아래가 좁아 보기가 하단 바에 가린다 — 문제는 왼쪽, 보기와 버튼은 오른쪽에 둔다.
+            Row(modifier = Modifier.weight(1f)) {
+                ScrollingColumn(modifier = Modifier.weight(1f)) { ProblemStatement(problem = problem) }
+                Column(modifier = Modifier.weight(1f)) {
+                    ScrollingColumn(modifier = Modifier.weight(1f), content = answers)
+                    bottomBar()
+                }
+            }
+        } else {
+            // 본문(문제 + 보기)만 스크롤 — 툴바는 아래 고정.
+            ScrollingColumn(modifier = Modifier.weight(1f)) {
+                ProblemStatement(problem = problem)
+                answers()
+            }
+            bottomBar()
+        }
+    }
 }
+
+@Composable
+private fun ScrollingColumn(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun isShortAndWide(): Boolean {
+    val screen = LocalConfiguration.current
+    return screen.screenHeightDp < SHORT_SCREEN_HEIGHT && screen.screenWidthDp > screen.screenHeightDp
+}
+
+/** 이보다 낮은 화면(dp)은 누인 폰으로 본다. */
+private const val SHORT_SCREEN_HEIGHT = 480
 
 /** ① 진행 점 줄 — 복습(오답 노트)엔 오늘 목표가 무의미해 점을 감춘다. */
 @Composable
@@ -360,6 +393,7 @@ internal fun SolveProgressRow(
 }
 
 /** ② 메타 칩 줄 — 영역·난이도는 칩으로, 오른쪽엔 오늘 몇 번째 문제인지(복습이면 배지). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SolveMetaRow(
     uiState: SolveUiState,
@@ -367,19 +401,19 @@ internal fun SolveMetaRow(
     modifier: Modifier = Modifier,
 ) {
     val isReviewLabel = uiState.isReview || reviewMode
-    Row(
+    // 글자를 크게 써서 한 줄에 다 못 들어가면 뒤쪽을 다음 줄로 넘긴다.
+    FlowRow(
         modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         uiState.area?.let { area ->
             WordText(
                 text = stringResource(R.string.solve_area_label, stringResource(area.labelRes()), uiState.difficulty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.padding(end = 8.dp),
             )
-        } ?: Spacer(modifier = Modifier.weight(1f))
+        } ?: Spacer(modifier = Modifier)
         WordText(
             text =
                 if (isReviewLabel) {
@@ -559,6 +593,7 @@ private fun CenterMessage(content: @Composable () -> Unit) {
 }
 
 private val CONTENT_MAX_WIDTH = 640.dp
+private val WIDE_MAX_WIDTH = 960.dp
 
 /** 글자가 차지하는 폭 — 한글은 영어·숫자 두 글자만큼. */
 private fun String.displayWidth(): Int = length + count { it in '가'..'힣' }

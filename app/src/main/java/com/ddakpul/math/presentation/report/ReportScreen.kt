@@ -3,10 +3,11 @@ package com.ddakpul.math.presentation.report
 import android.content.Context
 import android.print.PrintAttributes
 import android.print.PrintManager
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -653,34 +653,24 @@ private fun MistakeItem(problem: Problem) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ConceptRow(concept: ConceptStat) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        // 이름(영어 태그는 30자 넘게 길다)은 제 줄에 온전히 두고, 배지와 수는 그 아랫줄에.
+        WordText(
+            text = concept.concept,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // 개념명이 길면(영어 태그는 30자↑) 통계를 밀어내 글자 단위로 깨지므로,
-                // 이름은 남는 폭 안에서 말줄임하고 배지·통계는 항상 온전히 보이게 한다.
-                WordText(
-                    text = concept.concept,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                MasteryChip(masteryStageOf(concept.solved, concept.accuracy))
-            }
+            MasteryChip(masteryStageOf(concept.solved, concept.accuracy))
             WordText(
                 text =
                     stringResource(
@@ -690,7 +680,6 @@ private fun ConceptRow(concept: ConceptStat) {
                     ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 8.dp),
             )
         }
         // 앱 공용 진행바 — M3 기본 LinearProgressIndicator는 트랙이 연녹색이라
@@ -709,6 +698,7 @@ private fun ConceptRow(concept: ConceptStat) {
  * 영역(행)×난이도(열) 숙달 지도. 학년 개념이 없는 이 앱에서 "어디까지 왔는지"를 보여주는
  * 유일한 좌표계라, 캡션으로 읽는 법을 먼저 짚고 범례로 색의 의미를 텍스트로도 밝힌다.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MasteryMap(
     masteryGrid: List<MasteryCell>,
@@ -732,9 +722,9 @@ private fun MasteryMap(
                     )
                 },
         )
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             MasteryStage.entries.forEach { stage -> MasteryChip(stage) }
         }

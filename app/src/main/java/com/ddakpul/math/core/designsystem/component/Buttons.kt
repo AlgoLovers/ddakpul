@@ -1,7 +1,9 @@
 package com.ddakpul.math.core.designsystem.component
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -42,7 +44,7 @@ fun ChoiceChip(
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = label,
+        label = { Box(modifier = Modifier.padding(vertical = 8.dp)) { label() } },
         modifier = modifier,
         shape = ButtonShape,
         colors =

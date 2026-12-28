@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -58,7 +59,7 @@ fun ProblemFigureView(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(figureHeight(grid))
+                .height(figureHeight(grid) * LocalDensity.current.fontScale.coerceIn(1f, 1.3f))
                 .semantics { contentDescription = figureLabel },
     ) {
         val side = figureSide(grid)

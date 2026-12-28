@@ -29,12 +29,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -186,11 +188,20 @@ private fun DdakPulBottomBar(navController: NavHostController) {
                     selected = currentRoute == destination.route,
                     onClick = { navController.switchTab(destination.route) },
                     icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
-                    label = { Text(stringResource(destination.labelRes)) },
+                    label = { MenuLabel(stringResource(destination.labelRes)) },
                     colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary),
                 )
             }
         }
+    }
+}
+
+/** 메뉴 이름 — 네 칸이 폭을 나눠 쓰므로 글자는 1.3배까지만 키운다. 그보다 크면 이름이 두 줄로 갈라져 그림을 밀어낸다. */
+@Composable
+private fun MenuLabel(text: String) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(MAX_MENU_FONT_SCALE))) {
+        Text(text = text, maxLines = 1)
     }
 }
 
@@ -203,7 +214,7 @@ private fun DdakPulNavigationRail(navController: NavHostController) {
                 selected = currentRoute == destination.route,
                 onClick = { navController.switchTab(destination.route) },
                 icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
-                label = { Text(stringResource(destination.labelRes)) },
+                label = { MenuLabel(stringResource(destination.labelRes)) },
                 colors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary),
             )
         }
@@ -240,5 +251,6 @@ private fun NavHostController.switchTab(route: String) {
     }
 }
 
+private const val MAX_MENU_FONT_SCALE = 1.3f
 private val COMPACT_BAR_HEIGHT = 64.dp
 private val DEFAULT_BAR_HEIGHT = 80.dp
