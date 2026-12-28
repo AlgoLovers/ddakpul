@@ -3,7 +3,11 @@ package com.ddakpul.math.ui
 import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
@@ -29,7 +33,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -167,14 +173,20 @@ private fun DdakPulBottomBar(navController: NavHostController) {
     val currentRoute = navController.currentRoute()
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        NavigationBar(containerColor = MaterialTheme.colorScheme.background) {
+        val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        // 풀이 화면의 보기가 더 보이도록 낮춘다. 글자를 크게 쓰면 기본 높이로 둔다.
+        val height = if (LocalDensity.current.fontScale <= 1.2f) COMPACT_BAR_HEIGHT else DEFAULT_BAR_HEIGHT
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.background,
+            modifier = Modifier.height(height + inset),
+        ) {
             DdakPulDestination.entries.forEach { destination ->
                 NavigationBarItem(
                     selected = currentRoute == destination.route,
                     onClick = { navController.switchTab(destination.route) },
                     icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
                     label = { Text(stringResource(destination.labelRes)) },
-                    colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.onSurface),
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary),
                 )
             }
         }
@@ -191,7 +203,7 @@ private fun DdakPulNavigationRail(navController: NavHostController) {
                 onClick = { navController.switchTab(destination.route) },
                 icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
                 label = { Text(stringResource(destination.labelRes)) },
-                colors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.onSurface),
+                colors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary),
             )
         }
     }
@@ -226,3 +238,6 @@ private fun NavHostController.switchTab(route: String) {
         restoreState = true
     }
 }
+
+private val COMPACT_BAR_HEIGHT = 64.dp
+private val DEFAULT_BAR_HEIGHT = 80.dp

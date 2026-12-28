@@ -14,14 +14,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.WrongProblem
 import com.ddakpul.math.presentation.common.labelRes
 import java.time.Instant
@@ -95,17 +93,17 @@ private fun ReviewHeader(onBack: () -> Unit) {
                     contentDescription = stringResource(R.string.review_back_cd),
                 )
             }
-            Text(
+            WordText(
                 text = stringResource(R.string.review_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
         }
-        Text(
+        WordText(
             text = stringResource(R.string.review_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
         )
     }
 }
@@ -117,7 +115,7 @@ private fun ReviewEmpty() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
     ) {
-        Text(
+        WordText(
             text = stringResource(R.string.review_empty),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -136,7 +134,7 @@ private fun WrongProblemList(
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     ) {
         item {
-            Text(
+            WordText(
                 text = pluralStringResource(R.plurals.review_count, wrongProblems.size, wrongProblems.size),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -165,7 +163,7 @@ private fun WrongProblemRow(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                WordText(
                     text =
                         stringResource(
                             R.string.solve_area_label,
@@ -178,21 +176,21 @@ private fun WrongProblemRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
+                WordText(
                     text = formatWrongDate(wrong.lastWrongAt),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
-            Text(
+            WordText(
                 text = problem.statement,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (wrong.wrongCount > 1) {
-                Text(
+                WordText(
                     text = pluralStringResource(R.plurals.review_wrong_count, wrong.wrongCount, wrong.wrongCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error,

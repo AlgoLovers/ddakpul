@@ -28,7 +28,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +54,7 @@ import com.ddakpul.math.core.designsystem.component.ChoiceOption
 import com.ddakpul.math.core.designsystem.component.ChoiceState
 import com.ddakpul.math.core.designsystem.component.PrimaryButton
 import com.ddakpul.math.core.designsystem.component.ProblemFigureView
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.GradingResult
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.SolutionVideo
@@ -128,7 +128,7 @@ private fun SolveContent(
 
             SolvePhase.EMPTY -> {
                 CenterMessage {
-                    Text(stringResource(R.string.solve_empty), style = MaterialTheme.typography.bodyLarge)
+                    WordText(stringResource(R.string.solve_empty), style = MaterialTheme.typography.bodyLarge)
                 }
             }
 
@@ -238,16 +238,16 @@ private fun ExcludeConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.solve_exclude_dialog_title)) },
-        text = { Text(stringResource(R.string.solve_exclude_dialog_body)) },
+        title = { WordText(stringResource(R.string.solve_exclude_dialog_title)) },
+        text = { WordText(stringResource(R.string.solve_exclude_dialog_body)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.solve_exclude_dialog_confirm))
+                WordText(stringResource(R.string.solve_exclude_dialog_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.solve_exclude_dialog_cancel))
+                WordText(stringResource(R.string.solve_exclude_dialog_cancel))
             }
         },
     )
@@ -287,7 +287,7 @@ private fun SolvingBody(
                 Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ProblemStatement(problem = problem)
@@ -304,7 +304,7 @@ private fun SolvingBody(
                     onClick = onGiveUp,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text(
+                    WordText(
                         text = stringResource(R.string.solve_giveup),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -340,7 +340,7 @@ internal fun SolveProgressRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -368,19 +368,19 @@ internal fun SolveMetaRow(
 ) {
     val isReviewLabel = uiState.isReview || reviewMode
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         uiState.area?.let { area ->
-            Text(
+            WordText(
                 text = stringResource(R.string.solve_area_label, stringResource(area.labelRes()), uiState.difficulty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
         } ?: Spacer(modifier = Modifier.weight(1f))
-        Text(
+        WordText(
             text =
                 if (isReviewLabel) {
                     stringResource(R.string.solve_review_badge)
@@ -405,8 +405,8 @@ private fun ProblemStatement(
     problem: Problem,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(text = problem.statement, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+    Column(modifier = modifier.fillMaxWidth().padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        WordText(text = problem.statement, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         problem.figure?.let { figure -> ProblemFigureView(figure = figure) }
     }
 }
@@ -419,7 +419,7 @@ private fun ChoiceList(
     onSelect: (Int) -> Unit,
     enabled: Boolean,
 ) {
-    val short = choices.all { it.length <= SHORT_CHOICE_LENGTH } && LocalDensity.current.fontScale <= MAX_GRID_FONT_SCALE
+    val short = choices.all { it.displayWidth() <= SHORT_CHOICE_WIDTH } && LocalDensity.current.fontScale <= MAX_GRID_FONT_SCALE
     val perRow = if (short) 2 else 1
     choices.withIndex().chunked(perRow).forEach { row ->
         Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -462,7 +462,7 @@ private fun GradedBottomBar(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Surface(color = MaterialTheme.colorScheme.background) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -471,13 +471,13 @@ private fun GradedBottomBar(
                     shape = ButtonShape,
                     modifier = Modifier.heightIn(min = 56.dp),
                 ) {
-                    Text(
+                    WordText(
                         text = stringResource(R.string.solve_show_result),
                         style = MaterialTheme.typography.titleSmall,
                     )
                 }
                 PrimaryButton(onClick = onAdvance, modifier = Modifier.weight(1f)) {
-                    Text(
+                    WordText(
                         text = advanceLabel,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -504,7 +504,7 @@ private fun SolveMoreMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.solve_exclude_button)) },
+                text = { WordText(stringResource(R.string.solve_exclude_button)) },
                 onClick = {
                     expanded = false
                     onExcludeRequest()
@@ -526,7 +526,7 @@ private fun SolveBottomBar(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Surface(color = MaterialTheme.colorScheme.background) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -535,14 +535,14 @@ private fun SolveBottomBar(
                     shape = ButtonShape,
                     modifier = Modifier.heightIn(min = 56.dp),
                 ) {
-                    Text(text = stringResource(R.string.solve_tool_scratchpad), style = MaterialTheme.typography.titleSmall)
+                    WordText(text = stringResource(R.string.solve_tool_scratchpad), style = MaterialTheme.typography.titleSmall)
                 }
                 PrimaryButton(
                     onClick = onSubmit,
                     enabled = canSubmit,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text(
+                    WordText(
                         text = stringResource(R.string.solve_submit),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -560,6 +560,9 @@ private fun CenterMessage(content: @Composable () -> Unit) {
 
 private val CONTENT_MAX_WIDTH = 640.dp
 
-/** 보기를 두 칸씩 놓는 글자 수·글자 배율 상한. */
-private const val SHORT_CHOICE_LENGTH = 7
+/** 글자가 차지하는 폭 — 한글은 영어·숫자 두 글자만큼. */
+private fun String.displayWidth(): Int = sumOf { char -> if (char in '가'..'힣') 2 else 1 }
+
+/** 보기를 두 칸씩 놓는 폭([displayWidth])·글자 배율 상한. */
+private const val SHORT_CHOICE_WIDTH = 12
 private const val MAX_GRID_FONT_SCALE = 1.3f

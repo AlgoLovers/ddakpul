@@ -24,7 +24,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -59,6 +58,7 @@ import com.ddakpul.math.core.designsystem.component.Section
 import com.ddakpul.math.core.designsystem.component.StepLineChart
 import com.ddakpul.math.core.designsystem.component.TrendLineChart
 import com.ddakpul.math.core.designsystem.component.ValueRow
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.core.designsystem.component.masteryStageOf
 import com.ddakpul.math.core.designsystem.theme.WoodBlue
 import com.ddakpul.math.domain.common.toPercentInt
@@ -114,7 +114,7 @@ fun ReportScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         ) {
-            Text(
+            WordText(
                 text = stringResource(R.string.report_empty),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -123,7 +123,7 @@ fun ReportScreen(
             // 빈 화면에서 갈 곳이 없으면 막다른 곳이 된다 - 바로 풀러 갈 수 있게.
             Button(shape = ButtonShape, onClick = onStartSolving) {
                 Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
-                Text(
+                WordText(
                     text = stringResource(R.string.report_empty_cta),
                     modifier = Modifier.padding(start = 6.dp),
                 )
@@ -179,7 +179,7 @@ private fun ReportContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                WordText(
                     text = stringResource(R.string.report_title),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
@@ -187,7 +187,7 @@ private fun ReportContent(
                 )
                 OutlinedButton(shape = ButtonShape, onClick = onPrintClick) {
                     Icon(imageVector = Icons.Filled.Print, contentDescription = null)
-                    Text(
+                    WordText(
                         text = stringResource(R.string.report_print_button),
                         modifier = Modifier.padding(start = 6.dp),
                     )
@@ -222,7 +222,7 @@ private fun ReportContent(
 
             Section(title = stringResource(R.string.report_parent_tips_title)) {
                 stringArrayResource(R.array.parent_tips).forEach { tip ->
-                    Text(
+                    WordText(
                         text = tip,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -237,7 +237,7 @@ private fun ReportContent(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(imageVector = Icons.Filled.Print, contentDescription = null)
-                Text(
+                WordText(
                     text = stringResource(R.string.report_export_button),
                     modifier = Modifier.padding(start = 6.dp),
                 )
@@ -326,7 +326,7 @@ private fun DeeperAnalyticsSections(
                     minValue = Difficulty.MIN,
                     maxValue = Difficulty.MAX,
                 )
-                Text(
+                WordText(
                     text = stringResource(R.string.report_growth_caption),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -335,7 +335,7 @@ private fun DeeperAnalyticsSections(
         }
         if (stats.avgTimeSecByDifficulty.values.any { it > 0 }) {
             Section(title = stringResource(R.string.report_avgtime_title)) {
-                Text(
+                WordText(
                     text = stringResource(R.string.report_avgtime_caption),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -362,10 +362,10 @@ private fun NextStepSection(
     onStartSolving: () -> Unit,
 ) {
     Section(title = stringResource(R.string.report_nextstep_label)) {
-        Text(text = nextStepText(nextStep), style = MaterialTheme.typography.bodyLarge)
+        WordText(text = nextStepText(nextStep), style = MaterialTheme.typography.bodyLarge)
         if (nextStep.canSolveNow) {
             PrimaryButton(onClick = onStartSolving) {
-                Text(text = stringResource(R.string.report_nextstep_solve), style = MaterialTheme.typography.titleMedium)
+                WordText(text = stringResource(R.string.report_nextstep_solve), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -402,12 +402,12 @@ private fun nextStepText(nextStep: NextStep): String =
 private fun CurrentLevel(difficulty: Int) {
     val caption = stringResource(R.string.report_hero_caption, Difficulty.MAX)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
+        WordText(
             text = stringResource(R.string.report_hero_level, difficulty),
             style = MaterialTheme.typography.titleLarge,
         )
         BlockRow(filled = difficulty, total = Difficulty.MAX, label = caption, blockSize = 14.dp, tone = WoodBlue)
-        Text(
+        WordText(
             text = caption,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -470,7 +470,7 @@ private fun AvgTimeBars(avgByDifficulty: Map<Int, Int>) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(
+                WordText(
                     text = stringResource(R.string.report_avgtime_level, level),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
@@ -485,7 +485,7 @@ private fun AvgTimeBars(avgByDifficulty: Map<Int, Int>) {
                     height = 14.dp,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
+                WordText(
                     text = durationText(sec),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -527,7 +527,7 @@ private fun AreaBreakdown(areaStats: List<AreaStat>) {
                 )
             }
         }
-        Text(
+        WordText(
             text = pluralStringResource(R.plurals.report_area_legend, perBlock, perBlock),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -540,20 +540,19 @@ private fun AreaBreakdown(areaStats: List<AreaStat>) {
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Block(tone = area.woodTone())
-                Text(
+                WordText(
                     text = stringResource(area.labelRes()),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
+                WordText(
                     text =
                         if (stat == null || stat.solved == 0) {
                             stringResource(R.string.report_area_none)
                         } else {
                             stringResource(R.string.report_area_stat, stat.solved, stat.accuracy.toPercentInt())
                         },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall,
                 )
             }
         }
@@ -569,7 +568,7 @@ private fun NarrativeSections(
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         weeklySummary?.let { summary ->
             Section(title = stringResource(R.string.report_weekly_title)) {
-                Text(
+                WordText(
                     text = summary.toParagraph(),
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -579,7 +578,7 @@ private fun NarrativeSections(
         if (insights.isNotEmpty()) {
             Section(title = stringResource(R.string.report_insights_title)) {
                 insights.forEach { insight ->
-                    Text(
+                    WordText(
                         text = insight.toText(),
                         style = MaterialTheme.typography.bodyLarge,
                     )
@@ -612,7 +611,7 @@ private fun MistakeNoteSection(
     onOpenReviewNote: () -> Unit,
 ) {
     Section(title = stringResource(R.string.report_mistakes_title)) {
-        Text(
+        WordText(
             text = stringResource(R.string.report_mistakes_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -623,7 +622,7 @@ private fun MistakeNoteSection(
         }
         // 전체 오답 노트로 — 여기(리포트)엔 최근 일부만 보이고, 다시 풀기는 오답 노트 화면에서.
         OutlinedButton(shape = ButtonShape, onClick = onOpenReviewNote, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.review_open))
+            WordText(stringResource(R.string.review_open))
         }
     }
 }
@@ -636,12 +635,12 @@ private fun MistakeItem(problem: Problem) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(text = problem.statement, style = MaterialTheme.typography.bodyMedium)
+        WordText(text = problem.statement, style = MaterialTheme.typography.bodyMedium)
         problem.figure?.let { ProblemFigureView(figure = it, modifier = Modifier.fillMaxWidth()) }
         // 구성형(등분 퍼즐)은 보기가 없고 correctChoiceIndex가 -1이라 인덱스 접근이 곧 크래시다
         // (2026-08 QA: 퍼즐을 틀리면 리포트 탭이 영구 크래시). 정답 줄은 4지선다에서만 보여준다.
         problem.choices.getOrNull(problem.answer.correctChoiceIndex)?.let { answerText ->
-            Text(
+            WordText(
                 text = stringResource(R.string.result_correct_answer, answerText),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
@@ -649,7 +648,7 @@ private fun MistakeItem(problem: Problem) {
             )
         }
         problem.explanation?.let {
-            Text(text = it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            WordText(text = it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
 }
@@ -672,7 +671,7 @@ private fun ConceptRow(concept: ConceptStat) {
             ) {
                 // 개념명이 길면(영어 태그는 30자↑) 통계를 밀어내 글자 단위로 깨지므로,
                 // 이름은 남는 폭 안에서 말줄임하고 배지·통계는 항상 온전히 보이게 한다.
-                Text(
+                WordText(
                     text = concept.concept,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
@@ -682,7 +681,7 @@ private fun ConceptRow(concept: ConceptStat) {
                 )
                 MasteryChip(masteryStageOf(concept.solved, concept.accuracy))
             }
-            Text(
+            WordText(
                 text =
                     stringResource(
                         R.string.report_concept_stat,
@@ -716,7 +715,7 @@ private fun MasteryMap(
     currentDifficulty: Int,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
+        WordText(
             text = stringResource(R.string.report_matrix_caption),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

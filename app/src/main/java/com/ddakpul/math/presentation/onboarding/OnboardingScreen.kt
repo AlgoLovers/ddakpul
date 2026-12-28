@@ -16,7 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,6 +32,7 @@ import com.ddakpul.math.core.designsystem.component.BlockTower
 import com.ddakpul.math.core.designsystem.component.ButtonShape
 import com.ddakpul.math.core.designsystem.component.ChoiceChip
 import com.ddakpul.math.core.designsystem.component.TitledText
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.Difficulty
 import com.ddakpul.math.domain.model.SessionGoals
 
@@ -108,7 +108,7 @@ fun OnboardingScreen(
         ) {
             if (step > 0) {
                 OutlinedButton(shape = ButtonShape, onClick = { step -= 1 }) {
-                    Text(stringResource(R.string.onboarding_back))
+                    WordText(stringResource(R.string.onboarding_back))
                 }
             }
             Button(
@@ -122,7 +122,7 @@ fun OnboardingScreen(
                 },
                 modifier = Modifier.weight(1f),
             ) {
-                Text(
+                WordText(
                     text = stringResource(if (step < STEP_COUNT - 1) R.string.onboarding_next else R.string.onboarding_start),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(vertical = 6.dp),
@@ -134,12 +134,12 @@ fun OnboardingScreen(
 
 @Composable
 private fun IntroStep() {
-    Text(
+    WordText(
         text = stringResource(R.string.onboarding_welcome_title),
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
     )
-    Text(
+    WordText(
         text = stringResource(R.string.onboarding_welcome_subtitle),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -167,7 +167,7 @@ private fun GoalStep(
             ChoiceChip(
                 selected = selected == goal,
                 onClick = { onSelect(goal) },
-                label = { Text(stringResource(R.string.onboarding_goal_chip, goal)) },
+                label = { WordText(stringResource(R.string.onboarding_goal_chip, goal)) },
             )
         }
     }
@@ -194,12 +194,12 @@ private fun StepHeader(
     titleRes: Int,
     subtitleRes: Int,
 ) {
-    Text(
+    WordText(
         text = stringResource(titleRes),
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
     )
-    Text(
+    WordText(
         text = stringResource(subtitleRes),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -227,8 +227,8 @@ private fun SelectableOption(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(text = stringResource(titleRes), style = MaterialTheme.typography.titleMedium)
-            Text(text = stringResource(bodyRes), style = MaterialTheme.typography.bodyMedium)
+            WordText(text = stringResource(titleRes), style = MaterialTheme.typography.titleMedium)
+            WordText(text = stringResource(bodyRes), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

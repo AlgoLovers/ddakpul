@@ -27,7 +27,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +45,7 @@ import com.ddakpul.math.R
 import com.ddakpul.math.core.designsystem.component.ButtonShape
 import com.ddakpul.math.core.designsystem.component.ChoiceChip
 import com.ddakpul.math.core.designsystem.component.Section
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.usecase.WorksheetSource
@@ -71,7 +71,7 @@ fun PrintScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.print_title)) },
+                title = { WordText(stringResource(R.string.print_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -130,7 +130,7 @@ private fun PrintOptionsBody(
                 .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
+        WordText(
             text = stringResource(R.string.print_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -142,7 +142,7 @@ private fun PrintOptionsBody(
                     ChoiceChip(
                         selected = uiState.count == option,
                         onClick = { onCountChange(option) },
-                        label = { Text(stringResource(R.string.print_count_option, option)) },
+                        label = { WordText(stringResource(R.string.print_count_option, option)) },
                     )
                 }
             }
@@ -153,12 +153,12 @@ private fun PrintOptionsBody(
                 ChoiceChip(
                     selected = uiState.source == WorksheetSource.RECOMMENDED,
                     onClick = { onSourceChange(WorksheetSource.RECOMMENDED) },
-                    label = { Text(stringResource(R.string.print_source_recommended)) },
+                    label = { WordText(stringResource(R.string.print_source_recommended)) },
                 )
                 ChoiceChip(
                     selected = uiState.source == WorksheetSource.WRONG_FIRST,
                     onClick = { onSourceChange(WorksheetSource.WRONG_FIRST) },
-                    label = { Text(stringResource(R.string.print_source_wrong)) },
+                    label = { WordText(stringResource(R.string.print_source_wrong)) },
                 )
             }
         }
@@ -174,13 +174,13 @@ private fun PrintOptionsBody(
                 ChoiceChip(
                     selected = uiState.area == null,
                     onClick = { onAreaChange(null) },
-                    label = { Text(stringResource(R.string.print_area_all)) },
+                    label = { WordText(stringResource(R.string.print_area_all)) },
                 )
                 MathArea.entries.forEach { area ->
                     ChoiceChip(
                         selected = uiState.area == area,
                         onClick = { onAreaChange(area) },
-                        label = { Text(areaLabels.getValue(area)) },
+                        label = { WordText(areaLabels.getValue(area)) },
                     )
                 }
             }
@@ -191,7 +191,7 @@ private fun PrintOptionsBody(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            WordText(
                 text = stringResource(R.string.print_include_answers),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
@@ -209,7 +209,7 @@ private fun PrintOptionsBody(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(imageVector = Icons.Filled.Print, contentDescription = null)
-            Text(
+            WordText(
                 text = stringResource(R.string.print_action),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),

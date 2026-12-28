@@ -14,7 +14,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +35,7 @@ import com.ddakpul.math.core.common.LocaleManagerCompat
 import com.ddakpul.math.core.designsystem.component.ButtonShape
 import com.ddakpul.math.core.designsystem.component.ChoiceChip
 import com.ddakpul.math.core.designsystem.component.Section
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.SessionGoals
 import com.ddakpul.math.presentation.common.ParentGateDialog
 
@@ -84,7 +84,7 @@ fun SettingsScreen(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        Text(
+        WordText(
             text = stringResource(R.string.settings_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
@@ -114,7 +114,7 @@ fun SettingsScreen(
         // 개인정보·데이터 안전 — 스토어 요건이자 신뢰 메시지.
         PrivacyCard(onOpenPrivacy = onOpenPrivacy)
 
-        Text(
+        WordText(
             // 버전 표기 — 어떤 빌드가 설치됐는지 확인용(업데이트 반영 여부 진단).
             text = stringResource(R.string.settings_about) + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")",
             style = MaterialTheme.typography.bodyMedium,
@@ -163,7 +163,7 @@ private fun UnlockLevelsCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            WordText(
                 text = stringResource(R.string.settings_unlock_levels_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -184,7 +184,7 @@ private fun LanguageCard() {
     val context = LocalContext.current
     val current = LocaleManagerCompat.currentLang(context)
     Section(title = stringResource(R.string.settings_language_title)) {
-        Text(
+        WordText(
             text = stringResource(R.string.settings_language_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -193,12 +193,12 @@ private fun LanguageCard() {
             ChoiceChip(
                 selected = current == LocaleManagerCompat.KOREAN,
                 onClick = { LocaleManagerCompat.apply(context, LocaleManagerCompat.KOREAN) },
-                label = { Text(stringResource(R.string.settings_language_ko)) },
+                label = { WordText(stringResource(R.string.settings_language_ko)) },
             )
             ChoiceChip(
                 selected = current == LocaleManagerCompat.ENGLISH,
                 onClick = { LocaleManagerCompat.apply(context, LocaleManagerCompat.ENGLISH) },
-                label = { Text(stringResource(R.string.settings_language_en)) },
+                label = { WordText(stringResource(R.string.settings_language_en)) },
             )
         }
     }
@@ -207,13 +207,13 @@ private fun LanguageCard() {
 @Composable
 private fun PrivacyCard(onOpenPrivacy: () -> Unit) {
     Section(title = stringResource(R.string.settings_privacy_title)) {
-        Text(
+        WordText(
             text = stringResource(R.string.settings_privacy_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedButton(shape = ButtonShape, onClick = onOpenPrivacy) {
-            Text(stringResource(R.string.settings_privacy_open))
+            WordText(stringResource(R.string.settings_privacy_open))
         }
     }
 }
@@ -224,7 +224,7 @@ private fun DailyGoalCard(
     onSelect: (Int) -> Unit,
 ) {
     Section(title = stringResource(R.string.settings_goal_title)) {
-        Text(
+        WordText(
             text = stringResource(R.string.settings_goal_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -234,7 +234,7 @@ private fun DailyGoalCard(
                 ChoiceChip(
                     selected = dailyGoal == option,
                     onClick = { onSelect(option) },
-                    label = { Text(stringResource(R.string.settings_goal_option, option)) },
+                    label = { WordText(stringResource(R.string.settings_goal_option, option)) },
                 )
             }
         }
@@ -244,13 +244,13 @@ private fun DailyGoalCard(
 @Composable
 private fun ResetCard(onResetRequest: () -> Unit) {
     Section(title = stringResource(R.string.settings_reset)) {
-        Text(
+        WordText(
             text = stringResource(R.string.settings_reset_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedButton(shape = ButtonShape, onClick = onResetRequest) {
-            Text(stringResource(R.string.settings_reset_confirm))
+            WordText(stringResource(R.string.settings_reset_confirm))
         }
     }
 }
@@ -262,16 +262,16 @@ private fun ResetConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_reset_dialog_title)) },
-        text = { Text(stringResource(R.string.settings_reset_dialog_body)) },
+        title = { WordText(stringResource(R.string.settings_reset_dialog_title)) },
+        text = { WordText(stringResource(R.string.settings_reset_dialog_body)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.settings_reset_confirm))
+                WordText(stringResource(R.string.settings_reset_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.settings_reset_cancel))
+                WordText(stringResource(R.string.settings_reset_cancel))
             }
         },
     )

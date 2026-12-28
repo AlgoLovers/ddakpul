@@ -23,17 +23,17 @@ private fun style(
     weight: FontWeight,
 ) = TextStyle(fontSize = size, lineHeight = line, fontWeight = weight, lineBreak = PhraseBreak)
 
-// 크기는 네 단계로만 쓴다: 화면 제목 26 · 문제와 묶음 제목 20 · 본문 17 · 보조 14.
+// 크기는 네 단계로만 쓴다: 화면 제목 27 · 문제와 묶음 제목 20 · 본문 17 · 보조 15.
 val Typography =
     Typography(
-        headlineMedium = style(26.sp, 36.sp, FontWeight.Bold),
-        headlineSmall = style(26.sp, 36.sp, FontWeight.Bold),
+        headlineMedium = style(27.sp, 37.sp, FontWeight.Bold),
+        headlineSmall = style(27.sp, 37.sp, FontWeight.Bold),
         titleLarge = style(20.sp, 31.sp, FontWeight.Bold),
         titleMedium = style(17.sp, 24.sp, FontWeight.Bold),
         titleSmall = style(15.sp, 22.sp, FontWeight.Bold),
         bodyLarge = style(17.sp, 27.sp, FontWeight.Normal),
-        bodyMedium = style(14.sp, 21.sp, FontWeight.Normal),
-        bodySmall = style(14.sp, 21.sp, FontWeight.Normal),
+        bodyMedium = style(15.sp, 23.sp, FontWeight.Normal),
+        bodySmall = style(15.sp, 23.sp, FontWeight.Normal),
         labelLarge = style(15.sp, 20.sp, FontWeight.Medium),
         labelMedium = style(13.sp, 18.sp, FontWeight.Medium),
         labelSmall = style(12.sp, 16.sp, FontWeight.Medium),

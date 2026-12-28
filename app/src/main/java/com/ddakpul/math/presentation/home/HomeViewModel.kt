@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.LocalDate
 import javax.inject.Inject
 
 data class HomeUiState(
@@ -29,7 +31,13 @@ data class HomeUiState(
     /** 워밍업을 마친 뒤 한 번만 보이는 "매일 알림 받을까요?" 안내. */
     val showReminderPrompt: Boolean = false,
     /** 최근 7일 동안 하루에 푼 문제 수(오래된 날부터 오늘까지) — '일주일 동안 쌓은 나무'. */
-    val weekSolved: List<Int> = emptyList(),
+    val week: List<DayBlocks> = emptyList(),
+)
+
+/** 하루에 쌓은 나무 수. */
+data class DayBlocks(
+    val dayOfWeek: DayOfWeek,
+    val solved: Int,
 )
 
 @HiltViewModel
@@ -70,7 +78,7 @@ class HomeViewModel
                             nowMillis = now,
                         ),
                     showReminderPrompt = showReminderPrompt,
-                    weekSolved = weekSolved(stats, today = Math.floorDiv(now + clock.zoneOffsetMillis(), MILLIS_PER_DAY)),
+                    week = weekOf(stats, today = Math.floorDiv(now + clock.zoneOffsetMillis(), MILLIS_PER_DAY)),
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -93,12 +101,14 @@ class HomeViewModel
             const val MILLIS_PER_DAY = 86_400_000L
             const val DAYS_IN_WEEK = 7
 
-            fun weekSolved(
+            fun weekOf(
                 stats: LearningStats,
                 today: Long,
-            ): List<Int> {
+            ): List<DayBlocks> {
                 val solvedByDay = stats.dailyStats.associate { it.epochDay to it.solved }
-                return (today - DAYS_IN_WEEK + 1..today).map { solvedByDay[it] ?: 0 }
+                return (today - DAYS_IN_WEEK + 1..today).map { day ->
+                    DayBlocks(dayOfWeek = LocalDate.ofEpochDay(day).dayOfWeek, solved = solvedByDay[day] ?: 0)
+                }
             }
         }
     }
