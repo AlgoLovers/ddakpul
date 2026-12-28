@@ -18,6 +18,7 @@ exclude:
   - audits
   - backlog.md
   - marketing
+  - design
   - store
 include:
   - privacy.md
