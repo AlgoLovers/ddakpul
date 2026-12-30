@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,8 +44,10 @@ fun MasteryMatrix(
     }
     // 영역명이 긴 로케일(영어 "Patterns & Relationships")도 40dp 셀 높이 안에서 두 줄로
     // 들어가도록 폭을 조금 넉넉히. 넘치면 아래가 잘리므로 라벨엔 maxLines=2+말줄임을 건다.
-    val rowLabelWidth = 100.dp
-    val cellSize = 40.dp
+    // 글자를 크게 쓰면 칸과 이름 자리도 함께 키운다 — 칸은 옆으로 밀어 볼 수 있다.
+    val scale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
+    val rowLabelWidth = 100.dp * minOf(scale, 1.4f)
+    val cellSize = 40.dp * scale
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val rows = cells.chunked(columnLabels.size)
 
@@ -54,7 +57,7 @@ fun MasteryMatrix(
             Box(modifier = Modifier.height(cellSize).width(rowLabelWidth))
             rowLabels.forEach { rowLabel ->
                 Box(modifier = Modifier.height(cellSize).width(rowLabelWidth), contentAlignment = Alignment.CenterStart) {
-                    Text(
+                    WordText(
                         text = rowLabel,
                         style = MaterialTheme.typography.labelSmall,
                         color = labelColor,

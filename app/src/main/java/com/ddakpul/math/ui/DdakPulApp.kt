@@ -1,8 +1,13 @@
 package com.ddakpul.math.ui
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
@@ -10,20 +15,29 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -101,6 +115,7 @@ private fun AppNavHost(
         composable(DdakPulDestination.HOME.route) {
             HomeScreen(
                 onStartLearning = { navController.switchTab(DdakPulDestination.SOLVE.route) },
+                onOpenReviewNote = { navController.navigate(REVIEW_ROUTE) { launchSingleTop = true } },
             )
         }
         composable(DdakPulDestination.SOLVE.route) {
@@ -159,28 +174,48 @@ private fun AppNavHost(
 @Composable
 private fun DdakPulBottomBar(navController: NavHostController) {
     val currentRoute = navController.currentRoute()
-    NavigationBar {
-        DdakPulDestination.entries.forEach { destination ->
-            NavigationBarItem(
-                selected = currentRoute == destination.route,
-                onClick = { navController.switchTab(destination.route) },
-                icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
-                label = { Text(stringResource(destination.labelRes)) },
-            )
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        // 풀이 화면의 보기가 더 보이도록 낮춘다. 글자를 크게 쓰면 기본 높이로 둔다.
+        val height = if (LocalDensity.current.fontScale <= 1.2f) COMPACT_BAR_HEIGHT else DEFAULT_BAR_HEIGHT
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.background,
+            modifier = Modifier.height(height + inset),
+        ) {
+            DdakPulDestination.entries.forEach { destination ->
+                NavigationBarItem(
+                    selected = currentRoute == destination.route,
+                    onClick = { navController.switchTab(destination.route) },
+                    icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
+                    label = { MenuLabel(stringResource(destination.labelRes)) },
+                    colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary),
+                )
+            }
         }
+    }
+}
+
+/** 메뉴 이름 — 네 칸이 폭을 나눠 쓰므로 글자는 1.3배까지만 키운다. 그보다 크면 이름이 두 줄로 갈라져 그림을 밀어낸다. */
+@Composable
+private fun MenuLabel(text: String) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(MAX_MENU_FONT_SCALE))) {
+        Text(text = text, maxLines = 1)
     }
 }
 
 @Composable
 private fun DdakPulNavigationRail(navController: NavHostController) {
     val currentRoute = navController.currentRoute()
-    NavigationRail {
+    NavigationRail(containerColor = MaterialTheme.colorScheme.background) {
         DdakPulDestination.entries.forEach { destination ->
             NavigationRailItem(
                 selected = currentRoute == destination.route,
                 onClick = { navController.switchTab(destination.route) },
                 icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
-                label = { Text(stringResource(destination.labelRes)) },
+                label = { MenuLabel(stringResource(destination.labelRes)) },
+                colors = NavigationRailItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary),
             )
         }
     }
@@ -215,3 +250,7 @@ private fun NavHostController.switchTab(route: String) {
         restoreState = true
     }
 }
+
+private const val MAX_MENU_FONT_SCALE = 1.3f
+private val COMPACT_BAR_HEIGHT = 64.dp
+private val DEFAULT_BAR_HEIGHT = 80.dp

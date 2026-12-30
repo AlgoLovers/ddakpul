@@ -1,78 +1,40 @@
 package com.ddakpul.math.core.designsystem.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import com.ddakpul.math.R
 
-// Pretendard(OFL) — 한글·라틴 모두 완성도 높은 본문 서체. 앱 실제 사용 글자만 서브셋해 내장(≈0.4MB,
-// tools/fonts/subset.py). 가변 폰트라 한 파일로 여러 두께를 낸다(빠진 글자는 시스템 폰트로 자연 대체).
-@OptIn(ExperimentalTextApi::class)
-private fun pretendard(weight: Int) =
-    Font(
-        resId = R.font.pretendard,
-        weight = FontWeight(weight),
-        variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+// 글꼴은 폰의 기본 글꼴을 그대로 쓴다. 예전에는 쓰는 글자만 추린 Pretendard를 넣었는데, 새 문구를
+// 쓸 때마다 빠진 글자(뼘·끊·릭 등 147자)만 다른 글꼴로 섞여 나왔다(#70).
+// 줄은 낱말 단위로 바꾼다 — "달/려요"처럼 낱말 가운데가 끊기지 않게(지원하는 안드로이드에서).
+private val PhraseBreak =
+    LineBreak(
+        strategy = LineBreak.Strategy.HighQuality,
+        strictness = LineBreak.Strictness.Normal,
+        wordBreak = LineBreak.WordBreak.Phrase,
     )
 
-val Pretendard =
-    FontFamily(
-        pretendard(400),
-        pretendard(500),
-        pretendard(600),
-        pretendard(700),
-    )
+private fun style(
+    size: TextUnit,
+    line: TextUnit,
+    weight: FontWeight,
+) = TextStyle(fontSize = size, lineHeight = line, fontWeight = weight, lineBreak = PhraseBreak)
 
-// 아이가 읽기 편하도록 본문·문제 문장은 기본보다 살짝 크게 잡는다. 나머지 스타일은 M3 기본 크기에
-// 서체만 Pretendard로 바꿔 전체를 일관되게 한다.
-private val base = Typography()
-
+// 크기는 네 단계로만 쓴다: 화면 제목 27 · 문제와 묶음 제목 20 · 본문 17 · 보조 15.
 val Typography =
     Typography(
-        displayLarge = base.displayLarge.copy(fontFamily = Pretendard),
-        displayMedium = base.displayMedium.copy(fontFamily = Pretendard),
-        displaySmall = base.displaySmall.copy(fontFamily = Pretendard),
-        headlineLarge = base.headlineLarge.copy(fontFamily = Pretendard),
-        headlineMedium =
-            TextStyle(
-                fontFamily = Pretendard,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                lineHeight = 36.sp,
-            ),
-        headlineSmall = base.headlineSmall.copy(fontFamily = Pretendard),
-        titleLarge =
-            TextStyle(
-                fontFamily = Pretendard,
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
-                lineHeight = 28.sp,
-            ),
-        titleMedium = base.titleMedium.copy(fontFamily = Pretendard),
-        titleSmall = base.titleSmall.copy(fontFamily = Pretendard),
-        bodyLarge =
-            TextStyle(
-                fontFamily = Pretendard,
-                fontWeight = FontWeight.Normal,
-                fontSize = 18.sp,
-                lineHeight = 26.sp,
-                letterSpacing = 0.3.sp,
-            ),
-        bodyMedium =
-            TextStyle(
-                fontFamily = Pretendard,
-                fontWeight = FontWeight.Normal,
-                fontSize = 15.sp,
-                lineHeight = 22.sp,
-                letterSpacing = 0.2.sp,
-            ),
-        bodySmall = base.bodySmall.copy(fontFamily = Pretendard),
-        labelLarge = base.labelLarge.copy(fontFamily = Pretendard),
-        labelMedium = base.labelMedium.copy(fontFamily = Pretendard),
-        labelSmall = base.labelSmall.copy(fontFamily = Pretendard),
+        headlineMedium = style(27.sp, 37.sp, FontWeight.Bold),
+        headlineSmall = style(27.sp, 37.sp, FontWeight.Bold),
+        titleLarge = style(20.sp, 31.sp, FontWeight.Bold),
+        titleMedium = style(17.sp, 24.sp, FontWeight.Bold),
+        titleSmall = style(15.sp, 22.sp, FontWeight.Bold),
+        bodyLarge = style(17.sp, 27.sp, FontWeight.Normal),
+        bodyMedium = style(15.sp, 23.sp, FontWeight.Normal),
+        bodySmall = style(15.sp, 23.sp, FontWeight.Normal),
+        labelLarge = style(15.sp, 20.sp, FontWeight.Medium),
+        labelMedium = style(13.sp, 18.sp, FontWeight.Medium),
+        labelSmall = style(12.sp, 16.sp, FontWeight.Medium),
     )

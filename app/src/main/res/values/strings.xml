@@ -8,33 +8,46 @@
     <string name="nav_settings">설정</string>
 
     <!-- 홈 -->
-    <string name="home_greeting">오늘도 딱 맞는 문제를 풀어볼까요?</string>
-    <string name="home_start">학습 시작</string>
-    <string name="home_goal_title">오늘의 목표</string>
-    <string name="home_streak_pill">🔥 %1$d일</string>
-    <plurals name="home_goal_of">
-        <item quantity="other">/ %1$d문제</item>
+    <string name="home_tower_start">오늘 첫 나무를 쌓아 볼까요?</string>
+    <string name="home_tower_start_body">한 문제를 풀 때마다 나무가 하나씩 올라가요.</string>
+    <plurals name="home_tower_progress">
+        <item quantity="other">나무 %1$d개를 쌓았어요</item>
     </plurals>
-    <string name="home_goal_remaining">%1$d문제만 더 풀면 오늘 목표 달성!</string>
-    <string name="home_goal_done">오늘 목표 달성! 충분히 잘했어요 🎉</string>
+    <plurals name="home_tower_remaining">
+        <item quantity="other">%1$d문제 더 풀면 오늘 탑이 완성돼요.</item>
+    </plurals>
+    <string name="home_tower_done">오늘 탑을 다 쌓았어요</string>
+    <plurals name="home_tower_done_body">
+        <item quantity="other">오늘은 %1$d문제를 풀었어요.</item>
+    </plurals>
+    <string name="home_tower_a11y">오늘 목표 %1$d문제 가운데 %2$d문제를 풀었어요</string>
+    <string name="home_week_title">일주일 동안 쌓은 나무</string>
+    <string name="home_week_today">오늘</string>
+    <string name="home_week_a11y">일주일 동안 하루에 푼 문제 수: %1$s</string>
+    <string name="home_streak">%1$d일째 이어서 풀고 있어요.</string>
+    <string name="onboarding_step_a11y">%1$d단계 가운데 %2$d단계</string>
+    <string name="report_hero_level">지금은 난이도 %1$d 문제를 풀고 있어요</string>
+    <string name="report_stats_title">지금까지 푼 기록</string>
+    <plurals name="report_area_legend">
+        <item quantity="other">나무 하나가 %1$d문제예요. 색이 있는 나무가 맞힌 문제예요.</item>
+    </plurals>
+    <string name="home_start">학습 시작</string>
     <string name="home_cta_continue">이어서 풀기</string>
-    <string name="home_cta_level">난이도 %1$d</string>
     <plurals name="home_review_ready">
         <item quantity="other">복습할 때가 된 개념이 %1$d개 있어요</item>
     </plurals>
-    <string name="home_review_go">문제 풀며 복습 →</string>
+    <plurals name="home_wrong_count">
+        <item quantity="other">%1$d문제</item>
+    </plurals>
     <string name="home_skill_title">내 실력 지도</string>
-    <string name="home_skill_summary">지금까지 %1$d문제</string>
     <string name="home_unit_count">%1$d</string>
     <string name="home_unit_percent">%1$d%%</string>
     <string name="home_unit_level">Lv.%1$d</string>
 
     <!-- 문제 풀이 -->
-    <string name="solve_area_label">%1$s · 난이도 %2$d</string>
-    <string name="solve_review_badge">🔁 복습</string>
+    <string name="solve_area_label">%1$s, 난이도 %2$d</string>
+    <string name="solve_review_badge">복습</string>
     <string name="solve_nth_problem">%1$d번째 문제</string>
-    <string name="solve_tool_read">읽어주기</string>
-    <string name="solve_tool_stop">정지</string>
     <string name="solve_tool_scratchpad">연습장</string>
     <string name="solve_more_cd">더보기</string>
     <string name="scratch_title">연습장 — 손으로 풀어 보세요</string>
@@ -42,21 +55,21 @@
     <string name="scratch_undo">되돌리기</string>
     <string name="scratch_clear">전체 지우기</string>
     <string name="solve_submit">채점하기</string>
-    <string name="solve_giveup">모르겠어요 · 풀이 보기</string>
+    <string name="solve_giveup">모르겠어요, 풀이 볼래요</string>
     <string name="solve_empty">지금은 낼 문제가 없어요.\n설정에서 \'상위 난이도 열기\'를 켜면 더 많은 문제를 만날 수 있어요.</string>
     <string name="solve_exclude_button">이 문제 별로예요</string>
     <string name="solve_exclude_dialog_title">이 문제를 그만 볼까요?</string>
-    <string name="solve_exclude_dialog_body">별로라고 표시한 문제는 다시 나오지 않아요. 어려워서가 아니라 문제가 정말 이상할 때만 눌러 주세요!</string>
+    <string name="solve_exclude_dialog_body">별로라고 표시한 문제는 나오지 않아요. 설정에서 다시 넣을 수 있어요. 어려워서가 아니라 문제가 정말 이상할 때만 눌러 주세요!</string>
     <string name="solve_exclude_dialog_confirm">그만 보기</string>
     <string name="solve_exclude_dialog_cancel">계속 풀기</string>
 
     <!-- 결과 -->
-    <string name="result_correct">정답이에요! 🎉</string>
+    <string name="result_correct">정답이에요!</string>
     <string name="result_grow_title">여기서 한 뼘 자라요</string>
     <string name="result_answer_label">정답</string>
     <string name="result_my_answer_label">내가 고른 답</string>
     <string name="result_correct_answer">정답: %1$s</string>
-    <string name="result_streak_pill">🔥 %1$d연속 정답</string>
+    <string name="result_streak_pill">%1$d연속 정답</string>
     <string name="result_tab_explanation">풀이</string>
     <string name="result_tab_detailed">더 자세히</string>
     <string name="result_tab_video">영상 ▶</string>
@@ -67,7 +80,7 @@
     <string name="result_mistake_label">이런 실수를 한 건 아닐까요?</string>
     <string name="result_remediation_hint">기초 개념부터 차근차근 다시 풀어봐요.</string>
     <string name="result_next">다음 문제</string>
-    <string name="result_softcut_title">오늘은 여기까지도 충분해요 🌙</string>
+    <string name="result_softcut_title">오늘은 여기까지도 충분해요</string>
     <string name="result_softcut_body">열심히 한 만큼 쉬는 것도 공부예요. 더 풀고 싶으면 물론 계속해도 좋아요!</string>
 
     <!-- 온보딩 (첫 실행) -->
@@ -102,8 +115,8 @@
     <string name="parent_gate_retry">순서가 달라요. 처음부터 다시 눌러 주세요.</string>
     <string name="parent_gate_cancel">취소</string>
 
-    <!-- 개인정보 · 데이터 안전 -->
-    <string name="privacy_title">개인정보 · 데이터 안전</string>
+    <!-- 개인정보와 데이터 안전 -->
+    <string name="privacy_title">개인정보와 데이터 안전</string>
     <string name="privacy_back">닫기</string>
     <string name="privacy_intro">딱풀은 아이가 안심하고 쓰도록 만들었어요. 무엇을 지키는지 있는 그대로 알려드려요.</string>
     <string name="privacy_item1_title">개인정보를 수집하지 않아요</string>
@@ -117,13 +130,12 @@
     <string name="privacy_item5_title">인터넷 없이 동작해요</string>
     <string name="privacy_item5_body">오프라인에서 모든 기능이 그대로 동작해요.</string>
     <string name="privacy_footer">만 14세 미만 아동의 개인정보를 수집하지 않습니다 (개인정보보호법 준수).</string>
-    <string name="settings_privacy_title">개인정보 · 데이터 안전</string>
+    <string name="settings_privacy_title">개인정보와 데이터 안전</string>
     <string name="settings_privacy_desc">딱풀이 무엇을 지키는지 확인하세요 — 광고 없음, 데이터는 기기 안에만.</string>
     <string name="settings_privacy_open">자세히 보기</string>
 
     <!-- 리포트 (부모용) -->
     <string name="report_title">학습 리포트</string>
-    <string name="report_subtitle">학습 현황을 한눈에 확인하세요.</string>
     <string name="report_total_solved">총 푼 문제</string>
     <string name="report_accuracy">전체 정답률</string>
     <string name="report_current_level">현재 난이도</string>
@@ -135,7 +147,6 @@
     <string name="report_empty">아직 푼 문제가 없어요.\n한 문제만 풀어도 여기가 채워져요.</string>
 
     <!-- 리포트 · 히어로/핵심 지표 (성장=난이도 등반을 앞세움) -->
-    <string name="report_hero_label">지금 실력</string>
     <string name="report_hero_caption">난이도 %1$d단계 중 지금 여기까지 왔어요.</string>
     <string name="report_caption_correct">맞은 문제 %1$d개</string>
     <string name="report_caption_best_streak">최고 %1$d일</string>
@@ -145,18 +156,17 @@
     <string name="report_caption_delta_same">지난주와 비슷해요</string>
 
     <!-- 리포트 · 다음 한 걸음(실행 가능한 피드백) -->
-    <string name="report_nextstep_label">👉 다음 한 걸음</string>
+    <string name="report_nextstep_label">다음 한 걸음</string>
     <string name="report_nextstep_solve">지금 풀기</string>
     <string name="report_nextstep_start_today">오늘은 아직 한 문제도 안 풀었어요. 짧게 한 문제라도 이어가면 흐름이 살아나요.</string>
     <string name="report_nextstep_focus_area">요즘 \'%1$s\'이(가) 조금 버거워 보여요. 이 영역 문제를 함께 골라 풀어보면 좋아요.</string>
     <string name="report_nextstep_ready">요즘 정답이 술술 나와요 — 곧 더 어려운 난이도로 올라갈 준비가 됐어요. 도전을 이어가요!</string>
-    <string name="report_nextstep_streak">🔥 %1$d일째 이어가는 중! 오늘도 한 문제로 흐름을 지켜요.</string>
+    <string name="report_nextstep_streak">%1$d일째 이어가는 중! 오늘도 한 문제로 흐름을 지켜요.</string>
     <string name="report_nextstep_encourage">오늘도 한 문제씩. 정답보다 \'어떻게 풀었어?\'를 물어봐 주면 생각이 자라요.</string>
 
     <!-- 리포트 · 영역별 성취 -->
     <string name="report_area_title">영역별 성취</string>
-    <string name="report_area_subtitle">네 영역 중 어디가 강하고 어디를 더 볼지 한눈에 확인하세요.</string>
-    <string name="report_area_stat">%1$d문제 · %2$d%%</string>
+    <string name="report_area_stat">%1$d문제, %2$d%% 맞힘</string>
     <string name="report_area_none">아직 안 풀었어요</string>
 
     <!-- 리포트 · 난이도별 평균 시간 -->
@@ -168,7 +178,7 @@
 
     <!-- 리포트 · 인사이트 (해석이 끝난 문장) -->
     <string name="report_insights_title">이번 주 인사이트</string>
-    <string name="report_mistakes_title">오답 노트 · 최근 틀린 문제</string>
+    <string name="report_mistakes_title">최근 틀린 문제</string>
     <string name="report_mistakes_desc">최근 틀린 문제예요. 풀이를 다시 보며 짚어 보면 오답이 실력이 돼요.</string>
     <!-- 오답 노트 화면 -->
     <string name="review_open">오답 노트 열기</string>
@@ -183,17 +193,17 @@
     </plurals>
     <string name="review_back">오답 노트로 돌아가기</string>
     <string name="review_back_cd">뒤로</string>
-    <string name="insight_goal_done">✅ 오늘 목표를 달성했어요. 스스로 정한 양을 지킨 게 최고의 습관이에요!</string>
-    <string name="insight_streak">🔥 %1$d일 연속 학습 중이에요. 꾸준함이 실력을 만들고 있어요.</string>
-    <string name="insight_accuracy_up">📈 정답률이 지난주보다 %1$d%%p 올랐어요. 지금 방식이 효과가 있어요!</string>
-    <string name="insight_accuracy_down">🌱 정답률이 지난주보다 %1$d%%p 내려갔어요. 더 어려운 문제에 도전 중이라는 뜻일 수 있어요.</string>
-    <string name="insight_error_recovery">💪 틀렸던 문제의 %1$d%%를 다시 풀어서 해결했어요. 오답이 실력이 되고 있어요.</string>
-    <string name="insight_weak_concept">🔍 \'%1$s\' 개념을 보강하면 좋아요 (정답률 %2$d%%). 이 개념 문제를 함께 풀어보세요.</string>
+    <string name="insight_goal_done">오늘 목표를 달성했어요. 스스로 정한 양을 지킨 게 최고의 습관이에요!</string>
+    <string name="insight_streak">%1$d일 연속 학습 중이에요. 꾸준함이 실력을 만들고 있어요.</string>
+    <string name="insight_accuracy_up">정답률이 지난주보다 %1$d%%p 올랐어요. 지금 방식이 효과가 있어요!</string>
+    <string name="insight_accuracy_down">정답률이 지난주보다 %1$d%%p 내려갔어요. 더 어려운 문제에 도전 중이라는 뜻일 수 있어요.</string>
+    <string name="insight_error_recovery">틀렸던 문제의 %1$d%%를 다시 풀어서 해결했어요. 오답이 실력이 되고 있어요.</string>
+    <string name="insight_weak_concept">\'%1$s\' 개념을 보강하면 좋아요 (정답률 %2$d%%). 이 개념 문제를 함께 풀어보세요.</string>
 
     <!-- 리포트 · 주간 요약 (자동 생성 문단) -->
     <string name="report_weekly_title">이번 주 요약</string>
     <string name="weekly_base">이번 주에는 %1$d일 동안 %2$d문제를 풀어 정답률 %3$d%%를 기록했어요.</string>
-    <string name="weekly_delta_up">지난주보다 %1$d%%p 올랐어요. 📈</string>
+    <string name="weekly_delta_up">지난주보다 %1$d%%p 올랐어요.</string>
     <string name="weekly_delta_down">지난주보다 %1$d%%p 내려갔어요 — 더 어려운 문제에 도전 중이라는 뜻일 수 있어요.</string>
     <string name="weekly_weak">다음 주엔 \'%1$s\' 개념을 함께 보강해 보세요.</string>
     <string name="weekly_none">이번 주에는 아직 푼 문제가 없어요. 오늘 한 문제부터 시작해 볼까요?</string>
@@ -204,7 +214,7 @@
     <string name="report_growth_title">난이도 성장 곡선</string>
     <string name="report_growth_caption">문제를 풀 때마다 실력에 맞춰 난이도가 저절로 움직여요(초등 입문부터 고난도까지).</string>
     <string name="report_concept_title">개념별 숙달도</string>
-    <string name="report_concept_stat">%1$d문제 · 정답률 %2$d%%</string>
+    <string name="report_concept_stat">%1$d문제, %2$d%% 맞힘</string>
     <string name="report_matrix_title">난이도별 숙달 지도</string>
     <string name="report_matrix_caption">칸의 숫자는 정답률이에요. 진한 색일수록 숙달, 굵은 테두리 열은 지금 도전 중인 난이도예요.</string>
 
@@ -287,36 +297,6 @@
     <string name="settings_goal_desc">스스로 목표를 정하면 더 오래, 즐겁게 공부해요.</string>
     <string name="settings_goal_option">%1$d문제</string>
 
-    <!-- 설정 · 읽어주기(TTS) 음성 -->
-    <string name="settings_tts_title">읽어주기 음성</string>
-    <string name="settings_tts_desc">문제를 읽어 주는 목소리를 골라요.</string>
-    <string name="settings_tts_korean_tip">💡 한국어는 아래 \'고품질 음성 (Supertonic)\'이 가장 자연스러워요. (삼성 음성은 안드로이드 15부터 다른 앱에서 쓸 수 없게 막혔어요.)</string>
-    <string name="settings_tts_engine">엔진</string>
-    <string name="settings_tts_engine_default">기본 음성</string>
-    <string name="settings_tts_speed">속도</string>
-    <string name="settings_tts_slow">느리게</string>
-    <string name="settings_tts_normal">보통</string>
-    <string name="settings_tts_fast">빠르게</string>
-    <string name="settings_tts_test">🔊 미리 듣기</string>
-    <string name="settings_tts_stop">⏹ 정지</string>
-    <string name="settings_tts_active">지금 이 음성으로 읽어요 · %1$s</string>
-    <string name="settings_tts_neural_hint">💡 고품질 음성은 첫 문장 준비에 1~2초 걸려요.</string>
-    <string name="settings_tts_neural_remove">🗑 고품질 음성 삭제 · 약 %1$dMB 회수</string>
-    <string name="settings_tts_system">시스템 음성 설정</string>
-    <string name="settings_tts_sample">딱풀에서 사고력 문제를 이 목소리로 읽어 줄게요.</string>
-
-    <!-- 문제 읽어주기 -->
-    <string name="solve_reading_with">%1$s</string>
-
-    <!-- 설정 · 고품질 신경망 음성(런타임 다운로드) -->
-    <string name="tts_supertonic_name">고품질 음성 (Supertonic)</string>
-    <string name="tts_error_download_failed">다운로드에 실패했어요</string>
-    <string name="tts_error_save_failed">저장에 실패했어요: %1$s</string>
-    <string name="settings_neural_desc">삼성·구글보다 더 자연스러운 한국어 신경망 음성이에요. 약 %1$dMB를 한 번 받으면 오프라인으로 쓸 수 있어요.</string>
-    <string name="settings_neural_download">다운로드 (약 %1$dMB)</string>
-    <string name="settings_neural_downloading">받는 중… %1$d%%</string>
-    <string name="settings_neural_failed">다운로드 실패: %1$s</string>
-
     <string name="settings_reset">학습 기록 초기화</string>
     <string name="settings_reset_desc">모든 풀이 기록·난이도·\'별로예요\' 표시를 처음 상태로 되돌려요.</string>
     <string name="settings_reset_confirm">초기화</string>
@@ -326,14 +306,21 @@
     <string name="settings_feedback_title">별로였던 문제</string>
     <string name="settings_feedback_desc">\"이 문제 별로예요\"로 제외한 목록을 메일로 보내 주시면 다음 업데이트에서 문제은행을 개선해요.</string>
     <string name="settings_feedback_share">제외한 문제 %1$d개 보내기</string>
+    <string name="settings_excluded_open">뺀 문제 %1$d개 보고 다시 넣기</string>
+    <string name="settings_excluded_title">뺀 문제</string>
+    <string name="settings_excluded_desc">다시 넣은 문제는 풀이와 학습지에 또 나올 수 있어요.</string>
+    <string name="settings_excluded_restore">다시 넣기</string>
+    <string name="settings_excluded_restore_a11y">다시 넣기: %1$s</string>
+    <string name="settings_excluded_missing">지금 문제 목록에 없는 문제예요.</string>
+    <string name="settings_excluded_close">닫기</string>
     <string name="settings_feedback_empty">아직 제외한 문제가 없어요.</string>
     <string name="feedback_email_subject">딱풀 – 별로예요 문제 피드백</string>
     <!-- 제외 문제 내보내기 공유 텍스트(개발 채널로 전달) -->
-    <string name="feedback_report_title">📋 딱풀 문제 피드백 — 별로예요 %1$d문제</string>
+    <string name="feedback_report_title">딱풀 문제 피드백 — 별로예요 %1$d문제</string>
     <string name="feedback_entry_header">[%1$s · %2$s · 난이도 %3$d]</string>
     <string name="feedback_entry_missing">[%1$s · 문제은행에서 이미 삭제됨]</string>
     <string name="feedback_entry_reason">이유: %1$s</string>
-    <string name="settings_about">딱풀 · 사고력 수학 적응형 학습</string>
+    <string name="settings_about">딱풀</string>
 
     <!--
         응원 메시지 — 성장 마인드셋 연구(Mueller & Dweck 1998, Gunderson 2013)의 "과정 칭찬" 원칙.
@@ -379,7 +366,7 @@
     <string name="puzzle_piece_label">%1$d번 조각</string>
     <string name="puzzle_check">채점하기</string>
     <string name="puzzle_next">다음 퍼즐</string>
-    <string name="puzzle_correct">정답! 합동 등분 완성 🎉</string>
+    <string name="puzzle_correct">정답! 합동 등분 완성</string>
     <string name="puzzle_err_incomplete">아직 안 칠한 칸이 있어요.</string>
     <string name="puzzle_err_count">조각 수를 맞춰 주세요.</string>
     <string name="puzzle_err_size">조각들의 칸 수가 서로 달라요.</string>
@@ -391,9 +378,8 @@
     <string name="choice_state_correct">정답</string>
     <string name="choice_state_wrong">내가 고른 답, 오답</string>
     <string name="choice_state_selected">선택함</string>
-    <string name="home_skill_progress_a11y">%1$d문제 풀었어요</string>
     <string name="report_empty_cta">첫 문제 풀어보기</string>
-    <string name="result_goal_reached">오늘 목표를 다 채웠어요! 끝까지 해낸 게 멋져요.</string>
+    <string name="result_goal_reached">오늘 탑을 다 쌓았어요.\n끝까지 해냈네요.</string>
     <!-- 학습 알림 -->
     <string name="reminder_channel_name">학습 알림</string>
     <string name="reminder_channel_desc">정한 시각에 하루 한 번, 오늘의 수학을 알려 드려요.</string>

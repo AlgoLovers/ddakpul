@@ -3559,26 +3559,30 @@
    "difficulty": 5,
    "groupId": "g-gen-euler-5",
    "concepts": [
-    "Euler's formula",
+    "finding a rule in solids",
     "polyhedra"
    ],
-   "statement": "A convex polyhedron has 12 vertices and 20 faces. How many edges does this polyhedron have in all?",
+   "statement": "The vertices, faces, and edges of some solids were counted.\nTriangular prism: 6 vertices, 5 faces, 9 edges\nSquare pyramid: 5 vertices, 5 faces, 8 edges\nPentagonal prism: 10 vertices, 7 faces, 15 edges\nThe same rule always connects the three numbers. Another solid, with only flat faces and no dents, follows this rule too; it has 12 vertices and 20 faces. How many edges does it have?",
    "choices": [
-    "28 edges",
+    "34 edges",
     "32 edges",
     "30 edges",
-    "60 edges"
+    "28 edges"
    ],
    "answerIndex": 2,
-   "explanation": "A convex polyhedron always satisfies 'vertices − edges + faces = 2' (Euler's formula). Rearranging for edges: edges = vertices + faces − 2 = 12 + 20 − 2 = 30.",
+   "explanation": "Add the vertices and faces and compare with the edges. Triangular prism: 6+5=11, but 9 edges. Square pyramid: 5+5=10, but 8. Pentagonal prism: 10+7=17, but 15. There are always 2 fewer edges. So 12+20−2=30 edges.",
    "mistakes": [
     {
      "choiceIndex": 1,
-     "misconception": "You forgot to subtract 2. Euler's formula gives edges = vertices + faces − 2."
+     "misconception": "Compare vertices plus faces with the edges in each row. They are not equal; they always differ by a little."
+    },
+    {
+     "choiceIndex": 3,
+     "misconception": "Check again in all three rows how big the difference is."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "In a convex polyhedron, vertices (V) − edges (E) + faces (F) = 2 always holds (Euler's formula). Knowing two of the three gives the last one right away. A beautiful rule tying solid figures together."
+   "detailedExplanation": "Vertices plus faces is always 2 more than the edges. Check it with a die: 8 vertices plus 6 faces is 14, and it has 12 edges. It works for every solid that has only flat faces and no dents (not for cylinders or balls), and this famous rule is named after the mathematician Euler."
   },
   {
    "id": "gen-euler-2",
@@ -3587,26 +3591,30 @@
    "difficulty": 5,
    "groupId": "g-gen-euler-5",
    "concepts": [
-    "Euler's formula",
+    "finding a rule in solids",
     "polyhedra"
    ],
-   "statement": "A convex polyhedron has 8 vertices and 6 faces. How many edges does this polyhedron have in all?",
+   "statement": "The vertices, faces, and edges of some solids were counted.\nTriangular prism: 6 vertices, 5 faces, 9 edges\nSquare pyramid: 5 vertices, 5 faces, 8 edges\nPentagonal prism: 10 vertices, 7 faces, 15 edges\nThe same rule always connects the three numbers. Another solid, with only flat faces and no dents, follows this rule too; it has 7 vertices and 7 faces. How many edges does it have?",
    "choices": [
     "12 edges",
     "10 edges",
     "14 edges",
-    "15 edges"
+    "16 edges"
    ],
    "answerIndex": 0,
-   "explanation": "A convex polyhedron always satisfies 'vertices − edges + faces = 2' (Euler's formula). Rearranging for edges: edges = vertices + faces − 2 = 8 + 6 − 2 = 12.",
+   "explanation": "Add the vertices and faces and compare with the edges. Triangular prism: 6+5=11, but 9 edges. Square pyramid: 5+5=10, but 8. Pentagonal prism: 10+7=17, but 15. There are always 2 fewer edges. So 7+7−2=12 edges.",
    "mistakes": [
     {
      "choiceIndex": 2,
-     "misconception": "You forgot to subtract 2. Euler's formula gives edges = vertices + faces − 2."
+     "misconception": "Compare vertices plus faces with the edges in each row. They are not equal; they always differ by a little."
+    },
+    {
+     "choiceIndex": 1,
+     "misconception": "Check again in all three rows how big the difference is."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "In a convex polyhedron, vertices (V) − edges (E) + faces (F) = 2 always holds (Euler's formula). Knowing two of the three gives the last one right away. A beautiful rule tying solid figures together."
+   "detailedExplanation": "Vertices plus faces is always 2 more than the edges. Check it with a die: 8 vertices plus 6 faces is 14, and it has 12 edges. It works for every solid that has only flat faces and no dents (not for cylinders or balls), and this famous rule is named after the mathematician Euler."
   },
   {
    "id": "gen-euler-3",
@@ -3615,26 +3623,30 @@
    "difficulty": 5,
    "groupId": "g-gen-euler-5",
    "concepts": [
-    "Euler's formula",
+    "finding a rule in solids",
     "polyhedra"
    ],
-   "statement": "A convex polyhedron has 6 vertices and 8 faces. How many edges does this polyhedron have in all?",
+   "statement": "The vertices, faces, and edges of some solids were counted.\nTriangular prism: 6 vertices, 5 faces, 9 edges\nSquare pyramid: 5 vertices, 5 faces, 8 edges\nPentagonal prism: 10 vertices, 7 faces, 15 edges\nThe same rule always connects the three numbers. Another solid, with only flat faces and no dents, follows this rule too; it has 6 vertices and 8 faces. How many edges does it have?",
    "choices": [
     "14 edges",
-    "15 edges",
+    "16 edges",
     "12 edges",
     "10 edges"
    ],
    "answerIndex": 2,
-   "explanation": "A convex polyhedron always satisfies 'vertices − edges + faces = 2' (Euler's formula). Rearranging for edges: edges = vertices + faces − 2 = 6 + 8 − 2 = 12.",
+   "explanation": "Add the vertices and faces and compare with the edges. Triangular prism: 6+5=11, but 9 edges. Square pyramid: 5+5=10, but 8. Pentagonal prism: 10+7=17, but 15. There are always 2 fewer edges. So 6+8−2=12 edges.",
    "mistakes": [
     {
      "choiceIndex": 0,
-     "misconception": "You forgot to subtract 2. Euler's formula gives edges = vertices + faces − 2."
+     "misconception": "Compare vertices plus faces with the edges in each row. They are not equal; they always differ by a little."
+    },
+    {
+     "choiceIndex": 3,
+     "misconception": "Check again in all three rows how big the difference is."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "In a convex polyhedron, vertices (V) − edges (E) + faces (F) = 2 always holds (Euler's formula). Knowing two of the three gives the last one right away. A beautiful rule tying solid figures together."
+   "detailedExplanation": "Vertices plus faces is always 2 more than the edges. Check it with a die: 8 vertices plus 6 faces is 14, and it has 12 edges. It works for every solid that has only flat faces and no dents (not for cylinders or balls), and this famous rule is named after the mathematician Euler."
   },
   {
    "id": "gen-euler-4",
@@ -3643,26 +3655,30 @@
    "difficulty": 5,
    "groupId": "g-gen-euler-5",
    "concepts": [
-    "Euler's formula",
+    "finding a rule in solids",
     "polyhedra"
    ],
-   "statement": "A convex polyhedron has 20 vertices and 12 faces. How many edges does this polyhedron have in all?",
+   "statement": "The vertices, faces, and edges of some solids were counted.\nTriangular prism: 6 vertices, 5 faces, 9 edges\nSquare pyramid: 5 vertices, 5 faces, 8 edges\nPentagonal prism: 10 vertices, 7 faces, 15 edges\nThe same rule always connects the three numbers. Another solid, with only flat faces and no dents, follows this rule too; it has 12 vertices and 8 faces. How many edges does it have?",
    "choices": [
-    "60 edges",
-    "30 edges",
-    "32 edges",
-    "28 edges"
+    "16 edges",
+    "18 edges",
+    "20 edges",
+    "22 edges"
    ],
    "answerIndex": 1,
-   "explanation": "A convex polyhedron always satisfies 'vertices − edges + faces = 2' (Euler's formula). Rearranging for edges: edges = vertices + faces − 2 = 20 + 12 − 2 = 30.",
+   "explanation": "Add the vertices and faces and compare with the edges. Triangular prism: 6+5=11, but 9 edges. Square pyramid: 5+5=10, but 8. Pentagonal prism: 10+7=17, but 15. There are always 2 fewer edges. So 12+8−2=18 edges.",
    "mistakes": [
     {
      "choiceIndex": 2,
-     "misconception": "You forgot to subtract 2. Euler's formula gives edges = vertices + faces − 2."
+     "misconception": "Compare vertices plus faces with the edges in each row. They are not equal; they always differ by a little."
+    },
+    {
+     "choiceIndex": 0,
+     "misconception": "Check again in all three rows how big the difference is."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "In a convex polyhedron, vertices (V) − edges (E) + faces (F) = 2 always holds (Euler's formula). Knowing two of the three gives the last one right away. A beautiful rule tying solid figures together."
+   "detailedExplanation": "Vertices plus faces is always 2 more than the edges. Check it with a die: 8 vertices plus 6 faces is 14, and it has 12 edges. It works for every solid that has only flat faces and no dents (not for cylinders or balls), and this famous rule is named after the mathematician Euler."
   },
   {
    "id": "gen-atleastprob-1",
@@ -4023,26 +4039,34 @@
    "difficulty": 3,
    "groupId": "g-gen-conevolume-3",
    "concepts": [
-    "volume of a cone",
-    "one-third of a prism"
+    "comparing capacity",
+    "finding what is left"
    ],
-   "statement": "A cone or pyramid has a base area of 12 cm² and a height of 5 cm. What is its volume, in cm³?",
+   "statement": "A cone-shaped cup and a cylinder-shaped container have the same opening size and the same height. Pouring 3 full cups of water filled one empty container exactly. One container holds 60 mL. To fill 2 empty containers, 4 full cups have been poured so far. How many more mL of water are needed?",
    "choices": [
-    "30cm³",
-    "20cm³",
-    "60cm³",
-    "22cm³"
+    "20 mL",
+    "40 mL",
+    "120 mL",
+    "60 mL"
    ],
    "answerIndex": 1,
-   "explanation": "A cone or pyramid's volume is exactly one third of the prism with the same base and height. Base area × height ÷ 3 = 12 × 5 ÷ 3 = 20cm³.",
+   "explanation": "One container is 3 cups, so one cup is 60÷3=20 mL. Filling 2 containers takes 3×2=6 cups, and 4 are already in, so 2 cups are left. 20×2=40 mL.",
    "mistakes": [
     {
      "choiceIndex": 2,
-     "misconception": "That's the volume of the 'prism' with the same base and height. A cone/pyramid is one third of it, so ÷3."
+     "misconception": "That's the water needed to fill all the containers. Take away what has already been poured."
+    },
+    {
+     "choiceIndex": 0,
+     "misconception": "That's the water in one cup. Count how many more cups are needed."
+    },
+    {
+     "choiceIndex": 3,
+     "misconception": "That's what one container holds. First work out how much one cup holds."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "For the same base area and height, a cone/pyramid's volume is exactly 1/3 of the prism's. So you find it with (base area × height)÷3. It's a key fact of solid measurement — pouring water shows it fills up in exactly three pours."
+   "detailedExplanation": "When the opening and height match, a cone holds just one third of what the cylinder holds. It narrows to a point, so you might guess about half, but pouring always fills the cylinder in exactly 3 cups. Try it at home with a paper cone, a paper tube, and some rice."
   },
   {
    "id": "gen-conevolume-2",
@@ -4051,26 +4075,34 @@
    "difficulty": 3,
    "groupId": "g-gen-conevolume-3",
    "concepts": [
-    "volume of a cone",
-    "one-third of a prism"
+    "comparing capacity",
+    "finding what is left"
    ],
-   "statement": "A cone or pyramid has a base area of 9 cm² and a height of 4 cm. What is its volume, in cm³?",
+   "statement": "A cone-shaped cup and a cylinder-shaped container have the same opening size and the same height. Pouring 3 full cups of water filled one empty container exactly. One container holds 36 mL. To fill 2 empty containers, 1 full cup has been poured so far. How many more mL of water are needed?",
    "choices": [
-    "12cm³",
-    "36cm³",
-    "14cm³",
-    "18cm³"
+    "60 mL",
+    "72 mL",
+    "36 mL",
+    "12 mL"
    ],
    "answerIndex": 0,
-   "explanation": "A cone or pyramid's volume is exactly one third of the prism with the same base and height. Base area × height ÷ 3 = 9 × 4 ÷ 3 = 12cm³.",
+   "explanation": "One container is 3 cups, so one cup is 36÷3=12 mL. Filling 2 containers takes 3×2=6 cups, and 1 is already in, so 5 cups are left. 12×5=60 mL.",
    "mistakes": [
     {
      "choiceIndex": 1,
-     "misconception": "That's the volume of the 'prism' with the same base and height. A cone/pyramid is one third of it, so ÷3."
+     "misconception": "That's the water needed to fill all the containers. Take away what has already been poured."
+    },
+    {
+     "choiceIndex": 3,
+     "misconception": "That's the water in one cup. Count how many more cups are needed."
+    },
+    {
+     "choiceIndex": 2,
+     "misconception": "That's what one container holds. First work out how much one cup holds."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "For the same base area and height, a cone/pyramid's volume is exactly 1/3 of the prism's. So you find it with (base area × height)÷3. It's a key fact of solid measurement — pouring water shows it fills up in exactly three pours."
+   "detailedExplanation": "When the opening and height match, a cone holds just one third of what the cylinder holds. It narrows to a point, so you might guess about half, but pouring always fills the cylinder in exactly 3 cups. Try it at home with a paper cone, a paper tube, and some rice."
   },
   {
    "id": "gen-conevolume-3",
@@ -4079,26 +4111,34 @@
    "difficulty": 3,
    "groupId": "g-gen-conevolume-3",
    "concepts": [
-    "volume of a cone",
-    "one-third of a prism"
+    "comparing capacity",
+    "finding what is left"
    ],
-   "statement": "A cone or pyramid has a base area of 18 cm² and a height of 7 cm. What is its volume, in cm³?",
+   "statement": "A cone-shaped cup and a cylinder-shaped container have the same opening size and the same height. Pouring 3 full cups of water filled one empty container exactly. One container holds 126 mL. To fill 3 empty containers, 5 full cups have been poured so far. How many more mL of water are needed?",
    "choices": [
-    "44cm³",
-    "63cm³",
-    "42cm³",
-    "126cm³"
+    "126 mL",
+    "42 mL",
+    "168 mL",
+    "378 mL"
    ],
    "answerIndex": 2,
-   "explanation": "A cone or pyramid's volume is exactly one third of the prism with the same base and height. Base area × height ÷ 3 = 18 × 7 ÷ 3 = 42cm³.",
+   "explanation": "One container is 3 cups, so one cup is 126÷3=42 mL. Filling 3 containers takes 3×3=9 cups, and 5 are already in, so 4 cups are left. 42×4=168 mL.",
    "mistakes": [
     {
      "choiceIndex": 3,
-     "misconception": "That's the volume of the 'prism' with the same base and height. A cone/pyramid is one third of it, so ÷3."
+     "misconception": "That's the water needed to fill all the containers. Take away what has already been poured."
+    },
+    {
+     "choiceIndex": 1,
+     "misconception": "That's the water in one cup. Count how many more cups are needed."
+    },
+    {
+     "choiceIndex": 0,
+     "misconception": "That's what one container holds. First work out how much one cup holds."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "For the same base area and height, a cone/pyramid's volume is exactly 1/3 of the prism's. So you find it with (base area × height)÷3. It's a key fact of solid measurement — pouring water shows it fills up in exactly three pours."
+   "detailedExplanation": "When the opening and height match, a cone holds just one third of what the cylinder holds. It narrows to a point, so you might guess about half, but pouring always fills the cylinder in exactly 3 cups. Try it at home with a paper cone, a paper tube, and some rice."
   },
   {
    "id": "gen-conevolume-4",
@@ -4107,26 +4147,34 @@
    "difficulty": 3,
    "groupId": "g-gen-conevolume-3",
    "concepts": [
-    "volume of a cone",
-    "one-third of a prism"
+    "comparing capacity",
+    "finding what is left"
    ],
-   "statement": "A cone or pyramid has a base area of 6 cm² and a height of 10 cm. What is its volume, in cm³?",
+   "statement": "A cone-shaped cup and a cylinder-shaped container have the same opening size and the same height. Pouring 3 full cups of water filled one empty container exactly. One container holds 90 mL. To fill 3 empty containers, 7 full cups have been poured so far. How many more mL of water are needed?",
    "choices": [
-    "60cm³",
-    "30cm³",
-    "20cm³",
-    "22cm³"
+    "270 mL",
+    "30 mL",
+    "60 mL",
+    "90 mL"
    ],
    "answerIndex": 2,
-   "explanation": "A cone or pyramid's volume is exactly one third of the prism with the same base and height. Base area × height ÷ 3 = 6 × 10 ÷ 3 = 20cm³.",
+   "explanation": "One container is 3 cups, so one cup is 90÷3=30 mL. Filling 3 containers takes 3×3=9 cups, and 7 are already in, so 2 cups are left. 30×2=60 mL.",
    "mistakes": [
     {
      "choiceIndex": 0,
-     "misconception": "That's the volume of the 'prism' with the same base and height. A cone/pyramid is one third of it, so ÷3."
+     "misconception": "That's the water needed to fill all the containers. Take away what has already been poured."
+    },
+    {
+     "choiceIndex": 1,
+     "misconception": "That's the water in one cup. Count how many more cups are needed."
+    },
+    {
+     "choiceIndex": 3,
+     "misconception": "That's what one container holds. First work out how much one cup holds."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "For the same base area and height, a cone/pyramid's volume is exactly 1/3 of the prism's. So you find it with (base area × height)÷3. It's a key fact of solid measurement — pouring water shows it fills up in exactly three pours."
+   "detailedExplanation": "When the opening and height match, a cone holds just one third of what the cylinder holds. It narrows to a point, so you might guess about half, but pouring always fills the cylinder in exactly 3 cups. Try it at home with a paper cone, a paper tube, and some rice."
   },
   {
    "id": "gen-setpartition-1",
@@ -4487,30 +4535,30 @@
    "difficulty": 5,
    "groupId": "g-gen-pick-5",
    "concepts": [
-    "Pick's theorem",
-    "area from lattice points"
+    "dots and area",
+    "finding a rule in a table"
    ],
-   "statement": "A polygon has its vertices on the lattice points of grid paper. There are 4 lattice points 'inside' the polygon and 6 lattice points on its 'boundary (edges)'. What is the area of this polygon? (each grid square has area 1)",
+   "statement": "Rectangles were drawn by joining dots on grid paper, and the dots on the edge and inside were counted. (each grid square has area 1)\n1×1: 4 edge dots, 0 inside, area 1\n2×1: 6 edge dots, 0 inside, area 2\n3×1: 8 edge dots, 0 inside, area 3\n2×2: 8 edge dots, 1 inside, area 4\n3×2: 10 edge dots, 2 inside, area 6\nThe rule linking dots and area also works for triangles drawn by joining dots. What is the area of a triangle with 8 dots on its edge and 2 inside?",
    "choices": [
-    "7",
+    "6",
     "10",
-    "8",
-    "6"
+    "7",
+    "5"
    ],
    "answerIndex": 3,
-   "explanation": "By Pick's theorem, area = (interior lattice points) + (boundary lattice points)÷2 − 1. = 4 + 6÷2 − 1 = 4 + 3 − 1 = 6.",
+   "explanation": "Compare rows where only one thing changes. In the three rows with 0 inside dots, every 2 more edge dots add 1 to the area. In the two rows with 8 edge dots, 1 more inside dot also adds 1. The last row lets you check. With 8 edge dots and 0 inside, the area is 3; adding 2 inside dots gives 3+2=5.",
    "mistakes": [
     {
      "choiceIndex": 1,
-     "misconception": "You can't just add the interior and boundary points. Pick's theorem counts the boundary as half and subtracts 1."
+     "misconception": "It takes 2 more edge dots to add 1 to the area, so they don't count the same as inside dots."
     },
     {
      "choiceIndex": 0,
-     "misconception": "You forgot to subtract 1 at the end. Area = interior + boundary÷2 − 1."
+     "misconception": "Check with the first row: 4 edge dots and 0 inside dots give an area of 1, not 2."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "Pick's theorem finds the area of a polygon on lattice points as 'number of interior lattice points + number of boundary lattice points÷2 − 1'. It's a remarkable theorem that gives the exact area by just counting points without measuring, and it can be shown to hold by splitting into triangles and adding. It's a gem of geometry connecting measurement and counting."
+   "detailedExplanation": "You can find an area just by counting dots, without measuring. It works for slanted shapes too, so draw your own and check. It is called Pick's theorem after the mathematician who found it."
   },
   {
    "id": "gen-pick-2",
@@ -4519,30 +4567,30 @@
    "difficulty": 5,
    "groupId": "g-gen-pick-5",
    "concepts": [
-    "Pick's theorem",
-    "area from lattice points"
+    "dots and area",
+    "finding a rule in a table"
    ],
-   "statement": "A polygon has its vertices on the lattice points of grid paper. There are 5 lattice points 'inside' the polygon and 8 lattice points on its 'boundary (edges)'. What is the area of this polygon? (each grid square has area 1)",
+   "statement": "Rectangles were drawn by joining dots on grid paper, and the dots on the edge and inside were counted. (each grid square has area 1)\n1×1: 4 edge dots, 0 inside, area 1\n2×1: 6 edge dots, 0 inside, area 2\n3×1: 8 edge dots, 0 inside, area 3\n2×2: 8 edge dots, 1 inside, area 4\n3×2: 10 edge dots, 2 inside, area 6\nThe rule linking dots and area also works for triangles drawn by joining dots. What is the area of a triangle with 8 dots on its edge and 6 inside?",
    "choices": [
-    "13",
-    "9",
+    "14",
     "10",
-    "8"
+    "11",
+    "9"
    ],
    "answerIndex": 3,
-   "explanation": "By Pick's theorem, area = (interior lattice points) + (boundary lattice points)÷2 − 1. = 5 + 8÷2 − 1 = 5 + 4 − 1 = 8.",
+   "explanation": "Compare rows where only one thing changes. In the three rows with 0 inside dots, every 2 more edge dots add 1 to the area. In the two rows with 8 edge dots, 1 more inside dot also adds 1. The last row lets you check. With 8 edge dots and 0 inside, the area is 3; adding 6 inside dots gives 3+6=9.",
    "mistakes": [
     {
      "choiceIndex": 0,
-     "misconception": "You can't just add the interior and boundary points. Pick's theorem counts the boundary as half and subtracts 1."
+     "misconception": "It takes 2 more edge dots to add 1 to the area, so they don't count the same as inside dots."
     },
     {
      "choiceIndex": 1,
-     "misconception": "You forgot to subtract 1 at the end. Area = interior + boundary÷2 − 1."
+     "misconception": "Check with the first row: 4 edge dots and 0 inside dots give an area of 1, not 2."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "Pick's theorem finds the area of a polygon on lattice points as 'number of interior lattice points + number of boundary lattice points÷2 − 1'. It's a remarkable theorem that gives the exact area by just counting points without measuring, and it can be shown to hold by splitting into triangles and adding. It's a gem of geometry connecting measurement and counting."
+   "detailedExplanation": "You can find an area just by counting dots, without measuring. It works for slanted shapes too, so draw your own and check. It is called Pick's theorem after the mathematician who found it."
   },
   {
    "id": "gen-pick-3",
@@ -4551,30 +4599,30 @@
    "difficulty": 5,
    "groupId": "g-gen-pick-5",
    "concepts": [
-    "Pick's theorem",
-    "area from lattice points"
+    "dots and area",
+    "finding a rule in a table"
    ],
-   "statement": "A polygon has its vertices on the lattice points of grid paper. There are 0 lattice points 'inside' the polygon and 4 lattice points on its 'boundary (edges)'. What is the area of this polygon? (each grid square has area 1)",
+   "statement": "Rectangles were drawn by joining dots on grid paper, and the dots on the edge and inside were counted. (each grid square has area 1)\n1×1: 4 edge dots, 0 inside, area 1\n2×1: 6 edge dots, 0 inside, area 2\n3×1: 8 edge dots, 0 inside, area 3\n2×2: 8 edge dots, 1 inside, area 4\n3×2: 10 edge dots, 2 inside, area 6\nThe rule linking dots and area also works for triangles drawn by joining dots. What is the area of a triangle with 12 dots on its edge and 3 inside?",
    "choices": [
-    "1",
-    "2",
-    "4",
-    "3"
+    "8",
+    "9",
+    "15",
+    "10"
    ],
    "answerIndex": 0,
-   "explanation": "By Pick's theorem, area = (interior lattice points) + (boundary lattice points)÷2 − 1. = 0 + 4÷2 − 1 = 0 + 2 − 1 = 1.",
+   "explanation": "Compare rows where only one thing changes. In the three rows with 0 inside dots, every 2 more edge dots add 1 to the area. In the two rows with 8 edge dots, 1 more inside dot also adds 1. The last row lets you check. With 12 edge dots and 0 inside, the area is 5; adding 3 inside dots gives 5+3=8.",
    "mistakes": [
     {
      "choiceIndex": 2,
-     "misconception": "You can't just add the interior and boundary points. Pick's theorem counts the boundary as half and subtracts 1."
+     "misconception": "It takes 2 more edge dots to add 1 to the area, so they don't count the same as inside dots."
     },
     {
      "choiceIndex": 1,
-     "misconception": "You forgot to subtract 1 at the end. Area = interior + boundary÷2 − 1."
+     "misconception": "Check with the first row: 4 edge dots and 0 inside dots give an area of 1, not 2."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "Pick's theorem finds the area of a polygon on lattice points as 'number of interior lattice points + number of boundary lattice points÷2 − 1'. It's a remarkable theorem that gives the exact area by just counting points without measuring, and it can be shown to hold by splitting into triangles and adding. It's a gem of geometry connecting measurement and counting."
+   "detailedExplanation": "You can find an area just by counting dots, without measuring. It works for slanted shapes too, so draw your own and check. It is called Pick's theorem after the mathematician who found it."
   },
   {
    "id": "gen-pick-4",
@@ -4583,30 +4631,30 @@
    "difficulty": 5,
    "groupId": "g-gen-pick-5",
    "concepts": [
-    "Pick's theorem",
-    "area from lattice points"
+    "dots and area",
+    "finding a rule in a table"
    ],
-   "statement": "A polygon has its vertices on the lattice points of grid paper. There are 6 lattice points 'inside' the polygon and 10 lattice points on its 'boundary (edges)'. What is the area of this polygon? (each grid square has area 1)",
+   "statement": "Rectangles were drawn by joining dots on grid paper, and the dots on the edge and inside were counted. (each grid square has area 1)\n1×1: 4 edge dots, 0 inside, area 1\n2×1: 6 edge dots, 0 inside, area 2\n3×1: 8 edge dots, 0 inside, area 3\n2×2: 8 edge dots, 1 inside, area 4\n3×2: 10 edge dots, 2 inside, area 6\nThe rule linking dots and area also works for triangles drawn by joining dots. What is the area of a triangle with 6 dots on its edge and 8 inside?",
    "choices": [
     "11",
     "10",
     "12",
-    "16"
+    "14"
    ],
    "answerIndex": 1,
-   "explanation": "By Pick's theorem, area = (interior lattice points) + (boundary lattice points)÷2 − 1. = 6 + 10÷2 − 1 = 6 + 5 − 1 = 10.",
+   "explanation": "Compare rows where only one thing changes. In the three rows with 0 inside dots, every 2 more edge dots add 1 to the area. In the two rows with 8 edge dots, 1 more inside dot also adds 1. The last row lets you check. With 6 edge dots and 0 inside, the area is 2; adding 8 inside dots gives 2+8=10.",
    "mistakes": [
     {
      "choiceIndex": 3,
-     "misconception": "You can't just add the interior and boundary points. Pick's theorem counts the boundary as half and subtracts 1."
+     "misconception": "It takes 2 more edge dots to add 1 to the area, so they don't count the same as inside dots."
     },
     {
      "choiceIndex": 0,
-     "misconception": "You forgot to subtract 1 at the end. Area = interior + boundary÷2 − 1."
+     "misconception": "Check with the first row: 4 edge dots and 0 inside dots give an area of 1, not 2."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "Pick's theorem finds the area of a polygon on lattice points as 'number of interior lattice points + number of boundary lattice points÷2 − 1'. It's a remarkable theorem that gives the exact area by just counting points without measuring, and it can be shown to hold by splitting into triangles and adding. It's a gem of geometry connecting measurement and counting."
+   "detailedExplanation": "You can find an area just by counting dots, without measuring. It works for slanted shapes too, so draw your own and check. It is called Pick's theorem after the mathematician who found it."
   },
   {
    "id": "gen-catalan-1",
@@ -14601,26 +14649,34 @@
    "difficulty": 5,
    "groupId": "g-gen-simarea-5",
    "concepts": [
-    "similarity",
-    "area ratio"
+    "copying on a grid",
+    "area"
    ],
-   "statement": "Two shapes are similar, with a similarity ratio (ratio of corresponding side lengths) of 2:3. If the smaller shape has area 8 cm², what is the area of the larger shape, in cm²?",
+   "statement": "A fish is drawn on square grid paper whose squares have 2 cm sides, and its area is 8 cm². The same picture is copied, square by square, onto grid paper whose squares have 3 cm sides. What is the area of the new fish, in cm²?",
    "choices": [
-    "26cm²",
+    "72cm²",
     "8cm²",
     "18cm²",
     "12cm²"
    ],
    "answerIndex": 2,
-   "explanation": "When lengths are similar in the ratio 2:3, areas grow by the 'square' of that, 2²:3² = 4:9 (because both width and height stretch). Multiplying the small area 8 by 9/4 gives 18cm².",
+   "explanation": "Copying square by square keeps the number of squares the same. One square of the first grid is 2×2=4 cm², so the fish covers 8÷4=2 squares' worth. One square of the new grid is 3×3=9 cm², so the new fish is 2×9=18 cm².",
    "mistakes": [
     {
      "choiceIndex": 3,
-     "misconception": "Area doesn't grow by the length ratio (2:3) directly but by the 'squared' ratio."
+     "misconception": "Each square grows in height as well as in width. Compare the area of one square first."
+    },
+    {
+     "choiceIndex": 1,
+     "misconception": "The number of squares stays the same, but each square got bigger, so the area grows too."
+    },
+    {
+     "choiceIndex": 0,
+     "misconception": "The first area is not the number of squares. Divide it by the area of one square to count them first."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "In similar figures, if length is k times, area is k² times and volume is k³ times (one factor per dimension). If a map's scale doubles, area becomes 4 times; if a doll is 3 times bigger, its weight (volume) is 27 times. This 'square and cube of dimensions' is a spot people often get confused about in real life."
+   "detailedExplanation": "When a picture is enlarged this way, the number of squares stays the same and only the area of each square changes. Doubling the side of a square makes its area 2×2=4 times as big, and tripling it makes 3×3=9 times. So even a curvy picture like a fish gets 4 times the area when its lengths double."
   },
   {
    "id": "gen-simarea-2",
@@ -14629,10 +14685,10 @@
    "difficulty": 5,
    "groupId": "g-gen-simarea-5",
    "concepts": [
-    "similarity",
-    "area ratio"
+    "copying on a grid",
+    "area"
    ],
-   "statement": "Two shapes are similar, with a similarity ratio (ratio of corresponding side lengths) of 1:2. If the smaller shape has area 5 cm², what is the area of the larger shape, in cm²?",
+   "statement": "A fish is drawn on square grid paper whose squares have 1 cm sides, and its area is 5 cm². The same picture is copied, square by square, onto grid paper whose squares have 2 cm sides. What is the area of the new fish, in cm²?",
    "choices": [
     "5cm²",
     "25cm²",
@@ -14640,15 +14696,19 @@
     "10cm²"
    ],
    "answerIndex": 2,
-   "explanation": "When lengths are similar in the ratio 1:2, areas grow by the 'square' of that, 1²:2² = 1:4 (because both width and height stretch). Multiplying the small area 5 by 4/1 gives 20cm².",
+   "explanation": "Copying square by square keeps the number of squares the same. One square of the first grid is 1×1=1 cm², so the fish covers 5÷1=5 squares' worth. One square of the new grid is 2×2=4 cm², so the new fish is 5×4=20 cm².",
    "mistakes": [
     {
      "choiceIndex": 3,
-     "misconception": "Area doesn't grow by the length ratio (1:2) directly but by the 'squared' ratio."
+     "misconception": "Each square grows in height as well as in width. Compare the area of one square first."
+    },
+    {
+     "choiceIndex": 0,
+     "misconception": "The number of squares stays the same, but each square got bigger, so the area grows too."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "In similar figures, if length is k times, area is k² times and volume is k³ times (one factor per dimension). If a map's scale doubles, area becomes 4 times; if a doll is 3 times bigger, its weight (volume) is 27 times. This 'square and cube of dimensions' is a spot people often get confused about in real life."
+   "detailedExplanation": "When a picture is enlarged this way, the number of squares stays the same and only the area of each square changes. Doubling the side of a square makes its area 2×2=4 times as big, and tripling it makes 3×3=9 times. So even a curvy picture like a fish gets 4 times the area when its lengths double."
   },
   {
    "id": "gen-simarea-3",
@@ -14657,26 +14717,34 @@
    "difficulty": 5,
    "groupId": "g-gen-simarea-5",
    "concepts": [
-    "similarity",
-    "area ratio"
+    "copying on a grid",
+    "area"
    ],
-   "statement": "Two shapes are similar, with a similarity ratio (ratio of corresponding side lengths) of 3:4. If the smaller shape has area 18 cm², what is the area of the larger shape, in cm²?",
+   "statement": "A fish is drawn on square grid paper whose squares have 3 cm sides, and its area is 18 cm². The same picture is copied, square by square, onto grid paper whose squares have 4 cm sides. What is the area of the new fish, in cm²?",
    "choices": [
     "18cm²",
     "32cm²",
     "24cm²",
-    "50cm²"
+    "288cm²"
    ],
    "answerIndex": 1,
-   "explanation": "When lengths are similar in the ratio 3:4, areas grow by the 'square' of that, 3²:4² = 9:16 (because both width and height stretch). Multiplying the small area 18 by 16/9 gives 32cm².",
+   "explanation": "Copying square by square keeps the number of squares the same. One square of the first grid is 3×3=9 cm², so the fish covers 18÷9=2 squares' worth. One square of the new grid is 4×4=16 cm², so the new fish is 2×16=32 cm².",
    "mistakes": [
     {
      "choiceIndex": 2,
-     "misconception": "Area doesn't grow by the length ratio (3:4) directly but by the 'squared' ratio."
+     "misconception": "Each square grows in height as well as in width. Compare the area of one square first."
+    },
+    {
+     "choiceIndex": 0,
+     "misconception": "The number of squares stays the same, but each square got bigger, so the area grows too."
+    },
+    {
+     "choiceIndex": 3,
+     "misconception": "The first area is not the number of squares. Divide it by the area of one square to count them first."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "In similar figures, if length is k times, area is k² times and volume is k³ times (one factor per dimension). If a map's scale doubles, area becomes 4 times; if a doll is 3 times bigger, its weight (volume) is 27 times. This 'square and cube of dimensions' is a spot people often get confused about in real life."
+   "detailedExplanation": "When a picture is enlarged this way, the number of squares stays the same and only the area of each square changes. Doubling the side of a square makes its area 2×2=4 times as big, and tripling it makes 3×3=9 times. So even a curvy picture like a fish gets 4 times the area when its lengths double."
   },
   {
    "id": "gen-simarea-4",
@@ -14685,26 +14753,34 @@
    "difficulty": 5,
    "groupId": "g-gen-simarea-5",
    "concepts": [
-    "similarity",
-    "area ratio"
+    "copying on a grid",
+    "area"
    ],
-   "statement": "Two shapes are similar, with a similarity ratio (ratio of corresponding side lengths) of 2:5. If the smaller shape has area 12 cm², what is the area of the larger shape, in cm²?",
+   "statement": "A fish is drawn on square grid paper whose squares have 2 cm sides, and its area is 12 cm². The same picture is copied, square by square, onto grid paper whose squares have 5 cm sides. What is the area of the new fish, in cm²?",
    "choices": [
     "75cm²",
     "30cm²",
-    "36cm²",
-    "87cm²"
+    "12cm²",
+    "300cm²"
    ],
    "answerIndex": 0,
-   "explanation": "When lengths are similar in the ratio 2:5, areas grow by the 'square' of that, 2²:5² = 4:25 (because both width and height stretch). Multiplying the small area 12 by 25/4 gives 75cm².",
+   "explanation": "Copying square by square keeps the number of squares the same. One square of the first grid is 2×2=4 cm², so the fish covers 12÷4=3 squares' worth. One square of the new grid is 5×5=25 cm², so the new fish is 3×25=75 cm².",
    "mistakes": [
     {
      "choiceIndex": 1,
-     "misconception": "Area doesn't grow by the length ratio (2:5) directly but by the 'squared' ratio."
+     "misconception": "Each square grows in height as well as in width. Compare the area of one square first."
+    },
+    {
+     "choiceIndex": 2,
+     "misconception": "The number of squares stays the same, but each square got bigger, so the area grows too."
+    },
+    {
+     "choiceIndex": 3,
+     "misconception": "The first area is not the number of squares. Divide it by the area of one square to count them first."
     }
    ],
    "source": "generated:v1(template+brute-force-verified)",
-   "detailedExplanation": "In similar figures, if length is k times, area is k² times and volume is k³ times (one factor per dimension). If a map's scale doubles, area becomes 4 times; if a doll is 3 times bigger, its weight (volume) is 27 times. This 'square and cube of dimensions' is a spot people often get confused about in real life."
+   "detailedExplanation": "When a picture is enlarged this way, the number of squares stays the same and only the area of each square changes. Doubling the side of a square makes its area 2×2=4 times as big, and tripling it makes 3×3=9 times. So even a curvy picture like a fish gets 4 times the area when its lengths double."
   },
   {
    "id": "gen-handrev-1",

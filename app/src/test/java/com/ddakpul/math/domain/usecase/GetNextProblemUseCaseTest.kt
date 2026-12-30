@@ -188,6 +188,50 @@ class GetNextProblemUseCaseTest {
             assertThat(learner.setDifficultyCallCount).isEqualTo(1)
         }
 
+    @Test
+    fun scheduledReviews_neverChangeDifficulty() =
+        runTest {
+            // 복습 슬롯에서 쉬운 문제를 이어 맞히거나 틀려도 승급·강등하지 않는다(규칙8: 난이도 불변).
+            listOf(true, false).forEach { correct ->
+                val learner = FakeLearnerRepository(initialDifficulty = 3)
+                finishWarmup(learner)
+                repeat(3) { learner.recordAttempt(attempt("d1-1", correct, scheduledReview = true)) }
+
+                useCase(learner)(todaySolved = 0, zoneOffsetMillis = 0L, nowMillis = 0L)
+
+                assertThat(learner.currentDifficulty).isEqualTo(3)
+                assertThat(learner.setDifficultyCallCount).isEqualTo(0)
+            }
+        }
+
+    @Test
+    fun scheduledReviewBetweenCorrectAnswers_doesNotBreakPromotion() =
+        runTest {
+            val learner = FakeLearnerRepository(initialDifficulty = 3)
+            finishWarmup(learner)
+            learner.recordAttempt(attempt("d3-1", true))
+            learner.recordAttempt(attempt("d1-1", false, scheduledReview = true))
+            learner.recordAttempt(attempt("d3-2", true))
+
+            useCase(learner)(todaySolved = 0, zoneOffsetMillis = 0L, nowMillis = 0L)
+
+            // 사이에 낀 복습을 틀려도 본 문제 2연속 정답은 그대로 승급이다.
+            assertThat(learner.currentDifficulty).isEqualTo(4)
+        }
+
+    @Test
+    fun scheduledReview_doesNotLetWarmupIntoScoring() =
+        runTest {
+            val learner = FakeLearnerRepository(initialDifficulty = 3)
+            finishWarmup(learner)
+            // 복습까지 평생 시도로 세면 워밍업 오답 2개가 판정에 섞여 강등된다.
+            repeat(2) { learner.recordAttempt(attempt("d1-1", true, scheduledReview = true)) }
+
+            useCase(learner)(todaySolved = 0, zoneOffsetMillis = 0L, nowMillis = 0L)
+
+            assertThat(learner.currentDifficulty).isEqualTo(3)
+        }
+
     // 평생 첫 [RecommendationRules.WARMUP_PROBLEMS]문제(규칙0 워밍업)를 이미 지난 학습자로 만든다.
     // 워밍업 시도는 판정에서 빠지므로 결과가 무엇이든 이후 규칙에 영향을 주지 않는다 — 일부러 오답으로 둔다.
     private suspend fun finishWarmup(learner: FakeLearnerRepository) {

@@ -38,6 +38,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.ButtonShape
 
 /**
  * 해설 영상 화면 — 캐시돼 있으면 즉시, 아니면 1회 내려받은 뒤 재생한다(이후 오프라인 재생).
@@ -55,7 +56,7 @@ fun VideoPlayerScreen(
     LaunchedEffect(methodCode) { viewModel.load(methodCode) }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(20.dp),
+        modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -118,7 +119,7 @@ private fun VideoStage(
                         text = stringResource(R.string.video_download_failed),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    OutlinedButton(onClick = onRetry) {
+                    OutlinedButton(shape = ButtonShape, onClick = onRetry) {
                         Text(stringResource(R.string.video_retry))
                     }
                 }

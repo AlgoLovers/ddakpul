@@ -1,0 +1,73 @@
+<!doctype html><meta charset=utf8><title>딱풀 새 디자인 시안</title><style>
+*{box-sizing:border-box;margin:0}body{background:#cfcfcf;padding:20px;font-family:Pretendard,'Apple SD Gothic Neo',sans-serif;color:#1c1c1c;width:max-content;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.r{display:flex;gap:18px}.p{width:390px;height:800px;background:#fff;border-radius:32px;overflow:hidden;position:relative;flex:none;padding:0 24px}
+.sb{height:46px;padding-top:16px;font-size:13px;font-weight:600}.row{display:flex;align-items:center}.sp{justify-content:space-between}
+h1{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.35}h2{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.m{font-size:14px;color:#6b6b6b;line-height:1.5}.q{font-size:20px;font-weight:600;line-height:1.55;letter-spacing:-.02em}
+.nav{position:absolute;left:0;right:0;bottom:0;height:66px;background:#fff;border-top:1px solid #e6e6e6;display:flex;justify-content:space-around;align-items:center;font-size:14px;color:#8a8a8a}.nav b{color:#1c1c1c}
+.btn{height:56px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#fff}
+.line{border-bottom:1px solid #e6e6e6}.bot{position:absolute;left:24px;right:24px;bottom:24px;display:flex;gap:10px}
+svg{display:block;overflow:visible}
+</style><body><script>
+const V=new URLSearchParams(location.search).get('v')||'a';
+const cube=(x,y,z,s,c)=>{const w=s*.866,h=s*.5,X=(x-y)*w,Y=(x+y)*h-z*s;const P=a=>a.map(([p,q])=>`${(X+p).toFixed(1)},${(Y+q).toFixed(1)}`).join(' ');
+return `<polygon points="${P([[0,0],[w,h],[0,2*h],[-w,h]])}" fill="${c[0]}"/><polygon points="${P([[-w,h],[0,2*h],[0,2*h+s],[-w,h+s]])}" fill="${c[1]}"/><polygon points="${P([[w,h],[0,2*h],[0,2*h+s],[w,h+s]])}" fill="${c[2]}"/><path d="M${P([[-w,h]])} L${P([[0,2*h]])} L${P([[w,h]])} M${P([[0,2*h]])} L${P([[0,2*h+s]])}" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" fill="none"/>`};
+const W=['#F3D9A8','#D9AE6B','#C08F4A'],B=['#8FC1F2','#4F93DB','#2F6FB5'],G=['#A6DDB8','#5DB57C','#3C8F5B'],R=['#F7A79A','#E36B5A','#BE4A3B'],Y=['#FBE08A','#F0BF3A','#CB9A1C'],N=['#F3F3F3','#E2E2E2','#D3D3D3'],K=['#FFFFFF','#F0F0F0','#E2E2E2'];
+const H=[[3,2,1],[2,1,1],[1,1,0]];
+const pile=(s,c,H0=H)=>{let o='';H0.forEach((r,y)=>r.forEach((h,x)=>{for(let z=0;z<h;z++)o+=cube(x,y,z,s,c)}));return o};
+const fig=(s,c,h,dy)=>`<svg width="342" height="${h}"><g transform="translate(171 ${dy})">${pile(s,c)}</g></svg>`;
+const lineCube=(h,s,dy)=>`<svg width="342" height="${h}" ><g transform="translate(171 ${dy})" >${pile(s,['#fff','#fff','#eee']).replace(/stroke="#fff" stroke-opacity=".45"/g,'stroke="#1c1c1c"').replace(/<polygon /g,'<polygon stroke="#1c1c1c" stroke-width="1.3" stroke-linejoin="round" ')}</g></svg>`;
+const Q='쌓기나무를 그림과 같이 쌓았어요. 보이지 않는 곳에도 빈틈없이 받쳐져 있다면, 모두 몇 개일까요?';
+const A=['10개','11개','12개','13개'];
+const nav=i=>`<div class=nav>${['홈','풀기','리포트','설정'].map((t,k)=>k==i?`<b>${t}</b>`:t).map(t=>`<span>${t}</span>`).join('')}</div>`;
+const S=(x,n)=>`<div class=p><div class=sb>9:30</div>${x}${n==null?'':nav(n)}</div>`;
+const areas=[['수와 연산',14,11,B],['변화와 관계',9,7,G],['도형과 측정',12,6,R],['자료와 가능성',8,6,Y]];
+// 색연필 표시
+const ring=(w,h)=>`<svg width="${w}" height="${h}" style="position:absolute;left:-10px;top:50%;margin-top:-${h/2}px" fill="none" stroke="#E0362C" stroke-width="3.4" stroke-linecap="round" opacity=".9"><path d="M${w*.62} ${h*.08}C${w*.25} ${-h*.04} ${w*.02} ${h*.2} ${w*.04} ${h*.55}C${w*.06} ${h*.95} ${w*.5} ${h*1.05} ${w*.78} ${h*.86}C${w*1.06} ${h*.66} ${w*1.02} ${h*.16} ${w*.5} ${h*.04}"/></svg>`;
+const slash=(w,h)=>`<svg width="${w}" height="${h}" style="position:absolute;left:-6px;top:50%;margin-top:-${h/2}px" fill="none" stroke="#E0362C" stroke-width="3.4" stroke-linecap="round" opacity=".9"><path d="M${w*.9} ${h*.06}C${w*.6} ${h*.36} ${w*.4} ${h*.62} ${w*.08} ${h*.95}"/></svg>`;
+const mk=(t,ok)=>`<span style="position:relative;display:inline-block;width:34px;height:40px;line-height:40px;text-align:center;font-size:19px;font-weight:700">${ok==null?'':ok?ring(50,42):slash(42,40)}${t}</span>`;
+const D={
+a:[ // 채점한 문제집
+S(`<div style="padding-top:18px"><h1>12월 28일 월요일</h1><p class=m style="margin-top:4px">세 문제 풀었고, 두 문제 남았어요.</p></div>
+<div class="row sp" style="margin:26px 4px 22px">${mk(1,1)}${mk(2,1)}${mk(3,0)}${mk(4)}${mk(5)}</div><div class=line></div>
+<div style="padding-top:22px"><div class="row" style="align-items:flex-start;gap:14px"><b style="font-size:34px;line-height:1;letter-spacing:-.04em">4</b><div class=q style="font-size:18px">${Q}</div></div>${lineCube(186,27,64)}</div>
+<div class=btn style="background:#1c1c1c;border-radius:8px;margin-top:14px">이어서 풀기</div>
+<div class="row sp line" style="height:58px;margin-top:14px"><b>다시 볼 문제</b><span class=m>두 문제</span></div>`,0),
+S(`<div class="row sp" style="padding-top:12px"><b style="font-size:40px;letter-spacing:-.04em">4</b><span class=m>도형과 측정, 난이도 4</span></div><div class=q style="margin-top:12px">${Q}</div>${lineCube(220,31,76)}
+<div style="margin-top:8px">${A.map((t,i)=>`<div class="row line" style="height:58px;font-size:18px;gap:14px;${i==1?'font-weight:700':''}"><span style="width:28px;height:28px;border-radius:50%;border:1.5px solid #1c1c1c;display:grid;place-items:center;font-size:15px;${i==1?'background:#1c1c1c;color:#fff':''}">${i+1}</span>${t}</div>`).join('')}</div>
+<div class=bot><div class=btn style="width:104px;color:#1c1c1c;border:1.5px solid #1c1c1c;border-radius:8px">연습장</div><div class=btn style="flex:1;background:#1c1c1c;border-radius:8px">채점하기</div></div>`),
+S(`<div class="row" style="padding-top:20px;gap:20px"><span style="position:relative;font-size:44px;font-weight:700;padding:0 10px">4${slash(56,64)}</span><div><h2>정답은 12개예요</h2><p class=m>내가 고른 답은 11개</p></div></div>
+<div class=line style="margin-top:22px"></div><h2 style="margin-top:20px">층마다 세어 봐요</h2><p style="font-size:17px;line-height:1.65;margin-top:8px">1층에 8개, 2층에 3개, 3층에 1개가 있어요. 8 + 3 + 1 = 12</p>
+${lineCube(220,31,76)}<h2 style="margin-top:14px">11개라고 했다면</h2><p style="font-size:17px;line-height:1.65;margin-top:8px">맨 뒤 기둥에 가려진 나무를 하나 빠뜨렸을 수 있어요.</p>
+<div class=bot><div class=btn style="width:130px;color:#1c1c1c;border:1.5px solid #1c1c1c;border-radius:8px">그만하기</div><div class=btn style="flex:1;background:#1c1c1c;border-radius:8px">다음 문제</div></div>`),
+S(`<div style="padding-top:18px"><h1>이번 주에 43문제를 풀고<br>30문제를 맞혔어요</h1></div><div style="margin-top:22px">${['월','화','수','목','금'].map((d,i)=>`<div class="row line" style="height:58px"><span class=m style="width:34px">${d}</span>${[1,2,3,4,5].map(k=>`<span style="margin-right:14px">${mk(k,((i*3+k*5)%4)!=0)}</span>`).join('')}</div>`).join('')}</div>
+<h2 style="margin-top:26px">함께 볼 곳</h2><p style="font-size:17px;line-height:1.65;margin-top:6px">도형 문제에서 가려진 부분을 자주 놓쳐요. 집에 있는 상자를 쌓아 놓고 함께 세어 보세요.</p>`,2)],
+b:[ // 쌓기나무
+S(`<div style="padding-top:18px"><h1>나무 세 개를 쌓았어요</h1><p class=m style="margin-top:4px">두 문제 더 풀면 오늘 탑이 완성돼요.</p></div>
+<svg width="342" height="340"><g transform="translate(171 228)">${cube(0,0,0,48,B)}${cube(0,0,1,48,R)}${cube(0,0,2,48,Y)}${[3,4].map(z=>cube(0,0,z,48,["#fafafa","#f3f3f3","#ececec"]).replace(/<polygon /g,'<polygon stroke="#c4c4c4" stroke-dasharray="4 4" ')).join("")}</g></svg>
+<div class=btn style="background:#2F6FB5;border-radius:14px;margin-top:20px">이어서 풀기</div>
+<h2 style="margin-top:24px">지난 탑</h2><svg width="342" height="100"><g transform="translate(24 66)">${[5,5,2,5,4,0,3].map((n,i)=>`<g transform="translate(${i*49} 0)">${Array.from({length:n},(_,z)=>cube(0,0,z,13,[B,R,Y,G,W][z%5])).join('')||`<circle cx="0" cy="18" r="2.5" fill="#bbb"/>`}</g>`).join('')}</g></svg>`,0),
+S(`<div class="row sp" style="padding-top:8px;height:44px"><svg width="150" height="24">${[0,1,2,3,4].map(i=>`<g transform="translate(${12+i*28} 0)">${cube(0,0,0,12,i<3?[B,R,Y][i]:N)}</g>`).join('')}</svg><span class=m>난이도 4</span></div><div class=q style="margin-top:16px">${Q}</div>
+${fig(34,W,240,86)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px">${A.map((t,i)=>`<div style="height:72px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:700;${i==1?'background:#2F6FB5;color:#fff':'background:#fff;border:1.5px solid #d6d6d6;border-bottom-width:4px'}">${t}</div>`).join('')}</div>
+<div class=bot><div class=btn style="width:104px;color:#1c1c1c;border:1.5px solid #d6d6d6;border-radius:14px">연습장</div><div class=btn style="flex:1;background:#2F6FB5;border-radius:14px">채점하기</div></div>`),
+S(`<div style="padding-top:20px"><h1>정답은 12개예요</h1><p class=m style="margin-top:4px">11개를 골랐어요. 한 개가 숨어 있었어요.</p></div>
+<svg width="342" height="380"><g transform="translate(110 40)">${pile(24,R,[[1]])}</g><g transform="translate(110 124)">${pile(24,Y,[[1,1],[1]])}</g><g transform="translate(110 226)">${pile(24,B,[[1,1,1],[1,1,1],[1,1]])}</g><g font-size="17" font-weight="600" fill="#1c1c1c"><text x="222" y="68">3층에 1개</text><text x="222" y="158">2층에 3개</text><text x="222" y="276">1층에 8개</text></g></svg>
+<p style="font-size:17px;line-height:1.65">층마다 나누면 가려진 나무도 셀 수 있어요. 8 + 3 + 1 = 12</p>
+<div class=bot><div class=btn style="width:130px;color:#1c1c1c;border:1.5px solid #d6d6d6;border-radius:14px">그만하기</div><div class=btn style="flex:1;background:#2F6FB5;border-radius:14px">다음 문제</div></div>`),
+S(`<div style="padding-top:18px"><h1>이번 주에 43문제를<br>풀었어요</h1></div><svg width="342" height="270"><g transform="translate(38 200)">${areas.map((a,i)=>`<g transform="translate(${i*88} 0)">${Array.from({length:Math.round(a[1]/2)},(_,z)=>cube(0,0,z,22,z<Math.round(a[2]/2)?a[3]:N)).join('')}</g>`).join('')}</g></svg>
+<div class=row style="text-align:center;font-size:13px;font-weight:600">${areas.map(a=>`<span style="width:88px;margin-left:-6px">${a[0]}</span>`).join('')}</div><p class=m style="margin-top:12px">나무 하나가 두 문제예요. 색이 있는 나무는 맞힌 문제예요.</p>
+<h2 style="margin-top:26px">함께 볼 곳</h2><p style="font-size:17px;line-height:1.65;margin-top:6px">도형 문제에서 가려진 부분을 자주 놓쳐요. 집에 있는 상자를 쌓아 놓고 함께 세어 보세요.</p>`,2)],
+c:[ // 그림이 이끄는 화면
+S(`<div style="padding-top:18px"><h1>다음 문제</h1></div><div style="background:#EAF1F8;border-radius:16px;margin-top:16px;padding:14px 0"><svg width="342" height="242"><g transform="translate(171 88)">${pile(38,B)}</g></svg></div>
+<div style="font-size:18px;font-weight:600;line-height:1.5;margin-top:16px">쌓기나무는 모두 몇 개일까요?</div><p class=m style="margin-top:4px">도형과 측정, 난이도 4</p><div class=btn style="background:#1c1c1c;border-radius:14px;margin-top:16px">풀어 보기</div>
+<h2 style="margin-top:26px">다시 볼 문제</h2><div class=row style="gap:12px;margin-top:12px">${[[G,'#EAF5EE',[[2,1],[1]]],[Y,'#FBF4DF',[[1,1]]],[R,'#FBEDEA',[[2,1]]]].map(([c,bg,h])=>`<div style="flex:1;height:92px;border-radius:14px;background:${bg}"><svg width="100%" height="92"><g transform="translate(52 34)">${pile(18,c,h)}</g></svg></div>`).join('')}</div>`,0),
+S(`<div class="row sp" style="padding-top:8px;height:44px"><span style="font-size:15px;font-weight:600">4번째 문제</span><span class=m>오늘 다섯 문제</span></div><div style="background:#EAF1F8;border-radius:16px;margin-top:8px;padding:12px 0"><svg width="342" height="212"><g transform="translate(171 76)">${pile(34,B)}</g></svg></div>
+<div class=q style="margin-top:18px;font-size:19px">${Q}</div><div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px">${A.map((t,i)=>`<div style="height:60px;border-radius:14px;display:flex;align-items:center;padding:0 18px;font-size:18px;font-weight:600;border:${i==1?'2px solid #1c1c1c;background:#f4f4f4':'1px solid #d0d0d0'}">${t}</div>`).join('')}</div>
+<div class=bot><div class=btn style="width:104px;color:#1c1c1c;border:1px solid #d0d0d0;border-radius:14px">연습장</div><div class=btn style="flex:1;background:#1c1c1c;border-radius:14px">채점하기</div></div>`),
+S(`<div style="padding-top:20px"><h1>12개예요</h1><p class=m style="margin-top:4px">내가 고른 답은 11개</p></div><div style="background:#EAF1F8;border-radius:16px;margin-top:18px;padding:12px 0"><svg width="342" height="212"><g transform="translate(171 76)">${(()=>{let o='';H.forEach((r,y)=>r.forEach((h,x)=>{for(let z=0;z<h;z++)o+=cube(x,y,z,34,z==0?B:z==1?Y:R)}));return o})()}</g></svg></div>
+<h2 style="margin-top:22px">층마다 세어 봐요</h2><p style="font-size:17px;line-height:1.65;margin-top:8px">파란 1층에 8개, 노란 2층에 3개, 빨간 3층에 1개가 있어요. 8 + 3 + 1 = 12</p><p style="font-size:17px;line-height:1.65;margin-top:12px">맨 뒤 기둥에 가려진 나무를 빠뜨리기 쉬워요.</p>
+<div class=bot><div class=btn style="width:130px;color:#1c1c1c;border:1px solid #d0d0d0;border-radius:14px">그만하기</div><div class=btn style="flex:1;background:#1c1c1c;border-radius:14px">다음 문제</div></div>`),
+S(`<div style="padding-top:18px"><h1>이번 주</h1><p style="font-size:17px;line-height:1.6;margin-top:8px">43문제를 풀고 30문제를 맞혔어요. 지난주보다 여덟 문제 더 풀었어요.</p></div><div style="margin-top:24px">${areas.map(a=>`<div class="row line" style="height:76px;gap:16px"><svg width="44" height="48"><g transform="translate(22 4)">${cube(0,0,0,21,a[3])}</g></svg><div style="flex:1"><b style="font-size:17px">${a[0]}</b><p class=m>${a[1]}문제 가운데 ${a[2]}문제 맞힘</p></div></div>`).join('')}</div>
+<h2 style="margin-top:24px">함께 볼 곳</h2><p style="font-size:17px;line-height:1.65;margin-top:6px">도형 문제에서 가려진 부분을 자주 놓쳐요. 상자를 쌓아 놓고 함께 세어 보세요.</p>`,2)]};
+document.body.innerHTML+=`<div class=r>${D[V].join('')}</div>`;
+</script>

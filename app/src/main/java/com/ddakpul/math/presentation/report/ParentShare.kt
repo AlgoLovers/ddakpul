@@ -5,10 +5,9 @@ import android.content.Intent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +18,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
-import com.ddakpul.math.core.designsystem.component.SectionCard
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.Section
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.MathArea
 import com.ddakpul.math.domain.model.ParentTalk
 import com.ddakpul.math.domain.model.WeeklySummary
@@ -92,16 +93,16 @@ internal fun ParentTalkCard(
 ) {
     val context = LocalContext.current
     var showGate by rememberSaveable { mutableStateOf(false) }
-    SectionCard(title = stringResource(R.string.report_talk_title), icon = "💬") {
-        Text(text = talk.question(context), style = MaterialTheme.typography.bodyLarge)
-        Text(
+    Section(title = stringResource(R.string.report_talk_title)) {
+        WordText(text = talk.question(context), style = MaterialTheme.typography.bodyLarge)
+        WordText(
             text = stringResource(R.string.report_talk_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FilledTonalButton(onClick = { showGate = true }) {
+        OutlinedButton(shape = ButtonShape, onClick = { showGate = true }) {
             Icon(imageVector = Icons.Filled.Share, contentDescription = null)
-            Text(
+            WordText(
                 text = stringResource(R.string.report_share_button),
                 modifier = Modifier.padding(start = 6.dp),
             )

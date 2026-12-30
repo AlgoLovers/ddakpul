@@ -63,6 +63,22 @@ class AssetProblemSource
                 prefs().edit().putInt(KEY_SEEDED_VERSION, value).apply()
             }
 
+        /**
+         * 마지막으로 에셋과 대조를 마친 시딩 상태. [currentSeed]와 같으면 에셋을 다시 읽을 필요가 없다.
+         * 업데이트 시각·언어·문항 수 중 하나라도 다르면 어긋나 전체 대조로 돌아간다.
+         */
+        var verifiedSeed: String?
+            get() = prefs().getString(KEY_VERIFIED_SEED, null)
+            set(value) {
+                prefs().edit().putString(KEY_VERIFIED_SEED, value).apply()
+            }
+
+        /** 지금 설치본·언어에서 DB에 [problemCount]문항이 있을 때의 시딩 상태. */
+        fun currentSeed(problemCount: Int): String {
+            val installedAt = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+            return "$installedAt/$langTag/$CONTENT_VERSION/$problemCount"
+        }
+
         private fun prefs() = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
 
         private fun readAsset(name: String): String =
@@ -84,9 +100,10 @@ class AssetProblemSource
              *     (gen-leapfrog 변화 난6) 4 + 숫자야구(gen-numberbaseball 자료 난5) 4 +
              *     주사위 굴리기(gen-diceroll 도형 난6) 4. 유형 다양성 보강(CHANGE d9·d6, DATA d5, SHAPE d6).
              */
-            const val CONTENT_VERSION = 6
+            const val CONTENT_VERSION = 7
             private const val PREF = "ddakpul_seed"
             private const val KEY_SEEDED_LANG = "seeded_lang"
             private const val KEY_SEEDED_VERSION = "seeded_content_version"
+            private const val KEY_VERIFIED_SEED = "verified_seed"
         }
     }

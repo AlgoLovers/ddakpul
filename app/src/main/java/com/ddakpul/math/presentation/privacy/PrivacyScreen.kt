@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,7 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
-import com.ddakpul.math.core.designsystem.component.IconTextRow
+import com.ddakpul.math.core.designsystem.component.TitledText
+import com.ddakpul.math.core.designsystem.component.WordText
 
 private val CONTENT_MAX_WIDTH = 560.dp
 
@@ -45,27 +45,27 @@ fun PrivacyScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                WordText(
                     text = stringResource(R.string.privacy_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
-                TextButton(onClick = onBack) { Text(stringResource(R.string.privacy_back)) }
+                TextButton(onClick = onBack) { WordText(stringResource(R.string.privacy_back)) }
             }
 
-            Text(
+            WordText(
                 text = stringResource(R.string.privacy_intro),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            IconTextRow("🔒", R.string.privacy_item1_title, R.string.privacy_item1_body)
-            IconTextRow("📱", R.string.privacy_item2_title, R.string.privacy_item2_body)
-            IconTextRow("🚫", R.string.privacy_item3_title, R.string.privacy_item3_body)
-            IconTextRow("🙂", R.string.privacy_item4_title, R.string.privacy_item4_body)
-            IconTextRow("✈️", R.string.privacy_item5_title, R.string.privacy_item5_body)
+            TitledText(stringResource(R.string.privacy_item1_title), stringResource(R.string.privacy_item1_body))
+            TitledText(stringResource(R.string.privacy_item2_title), stringResource(R.string.privacy_item2_body))
+            TitledText(stringResource(R.string.privacy_item3_title), stringResource(R.string.privacy_item3_body))
+            TitledText(stringResource(R.string.privacy_item4_title), stringResource(R.string.privacy_item4_body))
+            TitledText(stringResource(R.string.privacy_item5_title), stringResource(R.string.privacy_item5_body))
 
-            Text(
+            WordText(
                 text = stringResource(R.string.privacy_footer),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

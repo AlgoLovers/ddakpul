@@ -49,7 +49,8 @@ app/src/main/java/com/ddakpul/math/
    그룹(영역) 선택은 **그날 가장 적게 낸 영역 우선**으로 4영역 균형(소프트). 은행이 얇으면 best-effort.
    / 6. `Difficulty.MIN~MAX`로 clamp
 7. 재도전: 직전 1문제만 틀렸으면 같은 그룹의 **다른** 문제
-8. 간격 복습: 숙달 그룹을 Leitner 박스(1·3·7·14·30일)로, 3문제마다 1복습 슬롯(난이도 불변)
+8. 간격 복습: 숙달 그룹을 Leitner 박스(1·3·7·14·30일)로, 3문제마다 1복습 슬롯(난이도 불변 —
+   복습 시도는 승급·강등·정체·재도전 판정에 세지 않는다)
 
 **우선순위: 0(워밍업) > 4(정체) > 8(복습) > 1·2(승급/강등) > 7(재도전) > 3(유지)**
 구현: `domain/usecase/RecommendNextProblemUseCase.kt`(+`ComputeReviewQueueUseCase.kt`).
@@ -76,6 +77,7 @@ app/src/main/java/com/ddakpul/math/
 - **스킬** `.claude/skills/`: `/wrap-up`(턴 종료 의식) · `/release`(전체 릴리스 오케스트레이션 —
   버전·CHANGELOG·태그까지, 규칙은 `docs/RELEASE.md`) · `/release-aab`(빌드+서명검증만 하는 하위
   절차) · `/emu-qa`(에뮬 스샷 QA 루프, 전용 AVD 사용) · `/gen-problems`(문제 생성 파이프라인).
+  PC 없이 출시는 Actions의 `Release` 워크플로(내부 업로드·프로덕션 승급, 설정은 `docs/RELEASE.md` §7).
   반복 절차는 여기에 명문화한다.
 - **에이전트** `.claude/agents/`: `problem-auditor`(문제 콘텐츠 감사, 읽기 전용 — 문제 추가·수정 후 필수) ·
   `pedagogy-researcher`(학습과학 리서치 브리프).
@@ -83,6 +85,17 @@ app/src/main/java/com/ddakpul/math/
   Stop이 더티 트리를 경고. 훅이 알려주는 상태를 무시하지 말 것.
 - **경로 규칙** `.claude/rules/`: domain-purity(도메인 순수성) · problemgen(솔버 검증·이중언어 불변식).
 - 대량 배치(문제 생산 등)는 진행 상태를 파일로 외재화하고, 솔버 검증이 있는 영역에서만 루프를 돌린다.
+
+## 할 일 (GitHub 티켓)
+
+- 할 일은 이슈에만 적는다. **지시를 받으면 `scripts/backlog.sh`로 보드를 먼저 본다.** 규칙은 `docs/backlog.md`.
+- **시키지 않아도 `scripts/backlog.sh next`가 고른 일을 꺼내 진행한다**(2026-12-28 사용자). 브랜치 → 시험·에뮬 확인 →
+  PR → CI 통과 → develop 머지 → 화면이 바뀌면 `확인 필요`, 아니면 `출시 대기`. 할 일이 남았으면 다음 티켓으로 간다.
+- 먼저 묻는 일: 스토어에 올리기, 글 게시, 돈·약관·계정·열쇠, main 머지, 다른 저장소 고치기.
+- 창이 켜져 있으면 `scripts/wait-answer.sh`를 뒤에서 켜 두고(한 창만), 새 답이 오면 `take`부터 한다.
+- 시작·끝·막힘이 생기면 그 자리에서 카드를 옮긴다. 답을 기다리는 일은 `결정 필요`·`확인 필요`로 옮기고 다음 티켓을 한다.
+- 커밋·PR에 `(#번호)`를 쓰고 `Closes`·`Fixes`는 쓰지 않는다. 티켓 댓글은 `scripts/backlog.sh say`로만 쓴다.
+- ⚠️ **저장소가 공개라 티켓도 공개다** — Play Console 수치·개인 정보·공개 전 사업 계획은 적지 않는다.
 
 ## 세션 조율 (터미널 + 텔레그램 상주 세션이 한 리포 공유)
 
@@ -109,5 +122,5 @@ app/src/main/java/com/ddakpul/math/
 - 새 학습 기능은 `pedagogy-researcher`로 근거 조사 후 설계(근거 대장: `docs/PEDAGOGY.md`).
 - 구조·경계 규약은 `docs/ARCHITECTURE.md`, 출시 실무는 `docs/FIRST_LAUNCH_PLAYBOOK.md`,
   릴리스 절차는 `docs/RELEASE.md`, 방향은 `docs/ROADMAP.md`, 피드백 대장은 `docs/FEEDBACK_LOG.md`.
-- ⚠️ `docs/`는 GitHub Pages로 서빙된다 — 공개용은 `privacy.md`·`videos/`·`licenses/`뿐이고
+- ⚠️ `docs/`는 GitHub Pages로 서빙된다 — 공개용은 `privacy.md`·`blog.md`·`videos/`뿐이고
   나머지는 `docs/_config.yml`의 exclude가 막는다. **새 내부 문서를 추가하면 exclude에도 추가.**

@@ -9,13 +9,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.presentation.puzzle.DissectionBoard
 import com.ddakpul.math.presentation.puzzle.DissectionControls
 import com.ddakpul.math.presentation.puzzle.DissectionResultText
@@ -45,7 +46,6 @@ fun DissectionSolveBody(
         SolveProgressRow(
             uiState = uiState,
             reviewMode = reviewMode,
-            engineLabel = "",
             onExcludeRequest = onExcludeRequest,
         )
         SolveMetaRow(uiState = uiState, reviewMode = reviewMode)
@@ -53,15 +53,17 @@ fun DissectionSolveBody(
             modifier =
                 Modifier
                     .weight(1f)
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
+            WordText(
                 text = problem.statement,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth(),
             )
             DissectionBoard(puzzle = puzzle, assignment = uiState.dissectionAssignment, onTap = callbacks.onTap)
             PiecePalette(puzzle.pieceCount, uiState.dissectionPiece, callbacks.onSelectPiece)
@@ -70,7 +72,7 @@ fun DissectionSolveBody(
                 DissectionControls(onClear = callbacks.onClear, onCheck = callbacks.onSubmit)
                 // 미완성 힌트(풀이 중, 시도 기록 없음)
                 uiState.dissectionResult?.takeIf { !it.isValid }?.let {
-                    Text(
+                    WordText(
                         text = dissectionHint(it.error),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium,
@@ -78,8 +80,8 @@ fun DissectionSolveBody(
                 }
             } else {
                 DissectionResultText(uiState.dissectionResult)
-                Button(onClick = onNext) {
-                    Text(stringResource(if (reviewMode) R.string.review_back else R.string.puzzle_next))
+                Button(shape = ButtonShape, onClick = onNext) {
+                    WordText(stringResource(if (reviewMode) R.string.review_back else R.string.puzzle_next))
                 }
             }
         }

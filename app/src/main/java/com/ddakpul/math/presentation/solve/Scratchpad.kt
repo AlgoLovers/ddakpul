@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -54,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
 import com.ddakpul.math.core.designsystem.component.ProblemFigureView
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.ProblemFigure
 
 /** 한 획(펜 또는 지우개). 지우개 획은 아래 종이/모눈이 드러나도록 잉크만 지운다. */
@@ -167,13 +167,13 @@ private fun ScratchHeader(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            WordText(
                 text = stringResource(R.string.scratch_title),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
             )
-            Text(text = statement, style = MaterialTheme.typography.bodyMedium)
+            WordText(text = statement, style = MaterialTheme.typography.bodyMedium)
         }
         // 아이콘 버튼으로 — 스크린리더가 버튼으로 읽고, 터치 영역도 48dp를 확보한다.
         IconButton(onClick = onDismiss) {
@@ -291,7 +291,7 @@ private fun ToolButton(
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.clickable(onClick = onClick),
     ) {
-        Text(
+        WordText(
             text = stringResource(labelRes),
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelLarge,

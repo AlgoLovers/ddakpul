@@ -40,7 +40,7 @@ private data class VideoManifest(
  * - 매니페스트: 원격(Pages)을 [MANIFEST_TTL_MILLIS]마다 갱신해 앱 업데이트 없이 새 영상 추가.
  *   오프라인이면 마지막 사본, 그것도 없으면 내장 시드(assets/videos.json).
  * - 영상 캐시: files/videos/<method>-v<version>.mp4. 버전이 오르면 새 파일을 받고 옛 버전 삭제.
- * - 다운로드 완결성: Content-Length 대조 후 .part→확정 (TTS 모델과 동일 규약).
+ * - 다운로드 완결성: Content-Length 대조 후 .part→확정.
  */
 @Singleton
 class SolutionVideoRepositoryImpl

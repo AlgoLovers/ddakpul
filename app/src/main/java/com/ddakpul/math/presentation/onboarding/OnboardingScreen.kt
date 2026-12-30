@@ -1,47 +1,47 @@
 package com.ddakpul.math.presentation.onboarding
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ddakpul.math.R
-import com.ddakpul.math.core.designsystem.component.IconTextRow
+import com.ddakpul.math.core.designsystem.component.BlockRow
+import com.ddakpul.math.core.designsystem.component.BlockTower
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.ChoiceChip
+import com.ddakpul.math.core.designsystem.component.TitledText
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.Difficulty
 import com.ddakpul.math.domain.model.SessionGoals
 
 private const val STEP_COUNT = 3
+
+/** 소개 화면에 쌓아 두는 나무 수. */
+private const val INTRO_BLOCKS = 3
 
 // 온보딩 학년 선택지 → 시작 난이도. 학년은 '시작점'을 고르는 데만 쓴다 — 문제·추천은 학년 축이 없다.
 // "처음이에요/자신 있어요"처럼 막연한 자기평가보다 부모가 바로 답할 수 있고, 저학년이 난2에서 시작해
@@ -81,7 +81,12 @@ fun OnboardingScreen(
         modifier = modifier.fillMaxSize().systemBarsPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        StepDots(current = step, total = STEP_COUNT)
+        BlockRow(
+            filled = step + 1,
+            total = STEP_COUNT,
+            label = stringResource(R.string.onboarding_step_a11y, STEP_COUNT, step + 1),
+            modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH),
+        )
         Column(
             modifier =
                 Modifier
@@ -104,11 +109,12 @@ fun OnboardingScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (step > 0) {
-                OutlinedButton(onClick = { step -= 1 }) {
-                    Text(stringResource(R.string.onboarding_back))
+                OutlinedButton(shape = ButtonShape, onClick = { step -= 1 }) {
+                    WordText(stringResource(R.string.onboarding_back))
                 }
             }
             Button(
+                shape = ButtonShape,
                 onClick = {
                     if (step < STEP_COUNT - 1) {
                         step += 1
@@ -118,7 +124,7 @@ fun OnboardingScreen(
                 },
                 modifier = Modifier.weight(1f),
             ) {
-                Text(
+                WordText(
                     text = stringResource(if (step < STEP_COUNT - 1) R.string.onboarding_next else R.string.onboarding_start),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(vertical = 6.dp),
@@ -130,35 +136,41 @@ fun OnboardingScreen(
 
 @Composable
 private fun IntroStep() {
-    Text(
+    WordText(
         text = stringResource(R.string.onboarding_welcome_title),
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
     )
-    Text(
+    WordText(
         text = stringResource(R.string.onboarding_welcome_subtitle),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Spacer(Modifier.size(8.dp))
-    val emojiStyle = MaterialTheme.typography.headlineSmall
-    IconTextRow("🧩", R.string.onboarding_value1_title, R.string.onboarding_value1_body, emojiStyle = emojiStyle)
-    IconTextRow("🛡️", R.string.onboarding_value2_title, R.string.onboarding_value2_body, emojiStyle = emojiStyle)
-    IconTextRow("🌱", R.string.onboarding_value3_title, R.string.onboarding_value3_body, emojiStyle = emojiStyle)
+    BlockTower(
+        solved = INTRO_BLOCKS,
+        total = INTRO_BLOCKS,
+        label = "",
+        blockSize = 36.dp,
+        modifier = Modifier.padding(vertical = 12.dp),
+    )
+    TitledText(stringResource(R.string.onboarding_value1_title), stringResource(R.string.onboarding_value1_body))
+    TitledText(stringResource(R.string.onboarding_value2_title), stringResource(R.string.onboarding_value2_body))
+    TitledText(stringResource(R.string.onboarding_value3_title), stringResource(R.string.onboarding_value3_body))
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GoalStep(
     selected: Int,
     onSelect: (Int) -> Unit,
 ) {
     StepHeader(R.string.onboarding_goal_title, R.string.onboarding_goal_subtitle)
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         SessionGoals.GOAL_OPTIONS.forEach { goal ->
-            FilterChip(
+            ChoiceChip(
                 selected = selected == goal,
                 onClick = { onSelect(goal) },
-                label = { Text(stringResource(R.string.onboarding_goal_chip, goal)) },
+                label = { WordText(stringResource(R.string.onboarding_goal_chip, goal)) },
             )
         }
     }
@@ -185,12 +197,12 @@ private fun StepHeader(
     titleRes: Int,
     subtitleRes: Int,
 ) {
-    Text(
+    WordText(
         text = stringResource(titleRes),
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
     )
-    Text(
+    WordText(
         text = stringResource(subtitleRes),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -205,43 +217,21 @@ private fun SelectableOption(
     bodyRes: Int,
 ) {
     val colors = MaterialTheme.colorScheme
-    Card(
-        colors =
-            CardDefaults.cardColors(
-                containerColor = if (selected) colors.secondaryContainer else colors.surfaceVariant,
-                contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-            ),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        shape = ButtonShape,
+        color = if (selected) colors.primary else colors.surface,
+        contentColor = if (selected) colors.onPrimary else colors.onSurface,
+        border = BorderStroke(1.5.dp, if (selected) colors.primary else colors.outline),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(
-                text = stringResource(titleRes),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(text = stringResource(bodyRes), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-@Composable
-private fun StepDots(
-    current: Int,
-    total: Int,
-) {
-    val colors = MaterialTheme.colorScheme
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        repeat(total) { index ->
-            Box(
-                modifier =
-                    Modifier
-                        .size(if (index == current) 10.dp else 8.dp)
-                        .clip(CircleShape)
-                        .background(if (index == current) colors.primary else colors.surfaceVariant),
-            )
+            WordText(text = stringResource(titleRes), style = MaterialTheme.typography.titleMedium)
+            WordText(text = stringResource(bodyRes), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

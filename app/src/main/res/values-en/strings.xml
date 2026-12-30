@@ -8,35 +8,52 @@
     <string name="nav_settings">Settings</string>
 
     <!-- Home -->
-    <string name="home_greeting">Ready for today\'s just-right problems?</string>
-    <string name="home_start">Start learning</string>
-    <string name="home_goal_title">Today\'s goal</string>
-    <string name="home_streak_pill">🔥 Day %1$d</string>
-    <plurals name="home_goal_of">
-        <item quantity="one">/ %1$d problem</item>
-        <item quantity="other">/ %1$d problems</item>
+    <string name="home_tower_start">Ready to place today\'s first block?</string>
+    <string name="home_tower_start_body">Each problem you solve adds one block.</string>
+    <plurals name="home_tower_progress">
+        <item quantity="one">You\'ve stacked %1$d block</item>
+        <item quantity="other">You\'ve stacked %1$d blocks</item>
     </plurals>
-    <string name="home_goal_remaining">Solve %1$d more to reach today\'s goal!</string>
-    <string name="home_goal_done">Goal complete — great work today! 🎉</string>
+    <plurals name="home_tower_remaining">
+        <item quantity="one">%1$d more problem finishes today\'s tower.</item>
+        <item quantity="other">%1$d more problems finish today\'s tower.</item>
+    </plurals>
+    <string name="home_tower_done">Today\'s tower is finished</string>
+    <plurals name="home_tower_done_body">
+        <item quantity="one">You solved %1$d problem today.</item>
+        <item quantity="other">You solved %1$d problems today.</item>
+    </plurals>
+    <string name="home_tower_a11y">Today\'s goal is %1$d problems; %2$d solved</string>
+    <string name="home_week_title">Blocks from this week</string>
+    <string name="home_week_today">Today</string>
+    <string name="home_week_a11y">Problems solved each day this week: %1$s</string>
+    <string name="home_streak">%1$d days in a row.</string>
+    <string name="onboarding_step_a11y">Step %2$d of %1$d</string>
+    <string name="report_hero_level">Now solving level %1$d problems</string>
+    <string name="report_stats_title">Your record so far</string>
+    <plurals name="report_area_legend">
+        <item quantity="one">Each block is %1$d problem. Colored blocks are correct answers.</item>
+        <item quantity="other">Each block is %1$d problems. Colored blocks are correct answers.</item>
+    </plurals>
+    <string name="home_start">Start learning</string>
     <string name="home_cta_continue">Keep going</string>
-    <string name="home_cta_level">Level %1$d</string>
     <plurals name="home_review_ready">
         <item quantity="one">%1$d topic is due for review</item>
         <item quantity="other">%1$d topics are due for review</item>
     </plurals>
-    <string name="home_review_go">Review as you go →</string>
+    <plurals name="home_wrong_count">
+        <item quantity="one">%1$d problem</item>
+        <item quantity="other">%1$d problems</item>
+    </plurals>
     <string name="home_skill_title">My skill map</string>
-    <string name="home_skill_summary">%1$d solved so far</string>
     <string name="home_unit_count">%1$d</string>
     <string name="home_unit_percent">%1$d%%</string>
     <string name="home_unit_level">Lv.%1$d</string>
 
     <!-- Solving -->
-    <string name="solve_area_label">%1$s · Level %2$d</string>
-    <string name="solve_review_badge">🔁 Review</string>
+    <string name="solve_area_label">%1$s, level %2$d</string>
+    <string name="solve_review_badge">Review</string>
     <string name="solve_nth_problem">Problem %1$d</string>
-    <string name="solve_tool_read">Read</string>
-    <string name="solve_tool_stop">Stop</string>
     <string name="solve_tool_scratchpad">Notes</string>
     <string name="solve_more_cd">More</string>
     <string name="scratch_title">Scratchpad — work it out by hand</string>
@@ -44,21 +61,21 @@
     <string name="scratch_undo">Undo</string>
     <string name="scratch_clear">Clear all</string>
     <string name="solve_submit">Check answer</string>
-    <string name="solve_giveup">Not sure · see solution</string>
+    <string name="solve_giveup">Not sure, show me</string>
     <string name="solve_empty">No problems available right now.</string>
     <string name="solve_exclude_button">Something\'s off with this one</string>
     <string name="solve_exclude_dialog_title">Stop showing this problem?</string>
-    <string name="solve_exclude_dialog_body">Problems you flag won\'t come back. Please use this only when a problem is truly wrong — not just because it\'s hard!</string>
+    <string name="solve_exclude_dialog_body">Problems you flag won\'t come back unless you restore them in Settings. Please use this only when a problem is truly wrong — not just because it\'s hard!</string>
     <string name="solve_exclude_dialog_confirm">Stop showing it</string>
     <string name="solve_exclude_dialog_cancel">Keep solving</string>
 
     <!-- Result -->
-    <string name="result_correct">Correct! 🎉</string>
+    <string name="result_correct">Correct!</string>
     <string name="result_correct_answer">Answer: %1$s</string>
     <string name="result_grow_title">This is where you grow</string>
     <string name="result_answer_label">Answer</string>
     <string name="result_my_answer_label">My answer</string>
-    <string name="result_streak_pill">🔥 %1$d in a row</string>
+    <string name="result_streak_pill">%1$d in a row</string>
     <string name="result_tab_explanation">Solution</string>
     <string name="result_tab_detailed">More detail</string>
     <string name="result_tab_video">Video ▶</string>
@@ -69,7 +86,7 @@
     <string name="result_mistake_label">Could this have been the slip?</string>
     <string name="result_remediation_hint">Let\'s rebuild from the basics, one step at a time.</string>
     <string name="result_next">Next problem</string>
-    <string name="result_softcut_title">This is plenty for today 🌙</string>
+    <string name="result_softcut_title">This is plenty for today</string>
     <string name="result_softcut_body">Resting after hard work is part of learning. But if you want more, keep going!</string>
 
     <!-- Onboarding -->
@@ -105,7 +122,7 @@
     <string name="parent_gate_cancel">Cancel</string>
 
     <!-- Privacy · data safety -->
-    <string name="privacy_title">Privacy · Data safety</string>
+    <string name="privacy_title">Privacy and data safety</string>
     <string name="privacy_back">Close</string>
     <string name="privacy_intro">DdakPul is built so kids can use it with peace of mind. Here\'s exactly what we protect.</string>
     <string name="privacy_item1_title">We collect no personal data</string>
@@ -119,13 +136,12 @@
     <string name="privacy_item5_title">Works without the internet</string>
     <string name="privacy_item5_body">Every feature works fully offline.</string>
     <string name="privacy_footer">We do not collect personal data from children under 13 (COPPA/GDPR-K compliant).</string>
-    <string name="settings_privacy_title">Privacy · Data safety</string>
+    <string name="settings_privacy_title">Privacy and data safety</string>
     <string name="settings_privacy_desc">See what DdakPul protects — no ads, data on-device only.</string>
     <string name="settings_privacy_open">Learn more</string>
 
     <!-- Report -->
-    <string name="report_title">Learning report</string>
-    <string name="report_subtitle">See your learning at a glance.</string>
+    <string name="report_title">Report</string>
     <string name="report_total_solved">Total solved</string>
     <string name="report_accuracy">Overall accuracy</string>
     <string name="report_current_level">Current level</string>
@@ -138,7 +154,6 @@
     <string name="report_empty">No problems solved yet.\nSolve some and your report fills in.</string>
 
     <!-- Report · hero / key metrics -->
-    <string name="report_hero_label">Current skill</string>
     <string name="report_hero_caption">You\'ve reached here, out of %1$d levels.</string>
     <string name="report_caption_correct">%1$d correct</string>
     <string name="report_caption_best_streak">Best %1$d days</string>
@@ -148,18 +163,17 @@
     <string name="report_caption_delta_same">About the same as last week</string>
 
     <!-- Report · next step (actionable feedback) -->
-    <string name="report_nextstep_label">👉 Next step</string>
+    <string name="report_nextstep_label">Next step</string>
     <string name="report_nextstep_solve">Solve now</string>
     <string name="report_nextstep_start_today">No problems solved today yet. Even one keeps the momentum going.</string>
     <string name="report_nextstep_focus_area">\'%1$s\' looks a bit tough lately. Solving some of these together would help.</string>
     <string name="report_nextstep_ready">Answers are coming easily lately — you\'re about ready to move up a level. Keep the challenge going!</string>
-    <string name="report_nextstep_streak">🔥 %1$d days and counting! One problem today keeps the flow.</string>
+    <string name="report_nextstep_streak">%1$d days and counting! One problem today keeps the flow.</string>
     <string name="report_nextstep_encourage">One problem a day. Asking \'how did you solve it?\' matters more than the answer — that\'s how thinking grows.</string>
 
     <!-- Report · achievement by area -->
     <string name="report_area_title">By area</string>
-    <string name="report_area_subtitle">See at a glance which of the four areas is strong and which needs more.</string>
-    <string name="report_area_stat">%1$d · %2$d%%</string>
+    <string name="report_area_stat">%1$d solved, %2$d%% correct</string>
     <string name="report_area_none">Not solved yet</string>
 
     <!-- Report · average time by level -->
@@ -171,7 +185,7 @@
 
     <!-- Report · insights -->
     <string name="report_insights_title">This week\'s insights</string>
-    <string name="report_mistakes_title">Mistake notes · recently missed</string>
+    <string name="report_mistakes_title">Recently missed</string>
     <string name="report_mistakes_desc">Recently missed problems. Revisiting the solutions turns misses into skill.</string>
     <!-- Mistake Notebook screen -->
     <string name="review_open">Open Mistake Notebook</string>
@@ -188,17 +202,17 @@
     </plurals>
     <string name="review_back">Back to notebook</string>
     <string name="review_back_cd">Back</string>
-    <string name="insight_goal_done">✅ Today\'s goal is done. Keeping to a goal you set yourself is the best habit!</string>
-    <string name="insight_streak">🔥 %1$d-day streak. Consistency is building real skill.</string>
-    <string name="insight_accuracy_up">📈 Accuracy is up %1$d%%p from last week. What you\'re doing is working!</string>
-    <string name="insight_accuracy_down">🌱 Accuracy dipped %1$d%%p from last week. That can mean you\'re taking on harder problems.</string>
-    <string name="insight_error_recovery">💪 You re-solved %1$d%% of the problems you\'d missed. Misses are becoming skill.</string>
-    <string name="insight_weak_concept">🔍 Good to shore up \'%1$s\' (accuracy %2$d%%). Try some problems on this concept together.</string>
+    <string name="insight_goal_done">Today\'s goal is done. Keeping to a goal you set yourself is the best habit!</string>
+    <string name="insight_streak">%1$d-day streak. Consistency is building real skill.</string>
+    <string name="insight_accuracy_up">Accuracy is up %1$d%%p from last week. What you\'re doing is working!</string>
+    <string name="insight_accuracy_down">Accuracy dipped %1$d%%p from last week. That can mean you\'re taking on harder problems.</string>
+    <string name="insight_error_recovery">You re-solved %1$d%% of the problems you\'d missed. Misses are becoming skill.</string>
+    <string name="insight_weak_concept">Good to shore up \'%1$s\' (accuracy %2$d%%). Try some problems on this concept together.</string>
 
     <!-- Report · weekly summary -->
     <string name="report_weekly_title">This week</string>
     <string name="weekly_base">This week you solved %2$d problems over %1$d days, for %3$d%% accuracy.</string>
-    <string name="weekly_delta_up">Up %1$d%%p from last week. 📈</string>
+    <string name="weekly_delta_up">Up %1$d%%p from last week.</string>
     <string name="weekly_delta_down">Down %1$d%%p from last week — which can mean harder problems are in play.</string>
     <string name="weekly_weak">Next week, try shoring up \'%1$s\' together.</string>
     <string name="weekly_none">No problems solved this week yet. Shall we start with one today?</string>
@@ -209,7 +223,7 @@
     <string name="report_growth_title">Level-growth curve</string>
     <string name="report_growth_caption">The level moves on its own to fit you as you solve (from beginner to advanced).</string>
     <string name="report_concept_title">Mastery by concept</string>
-    <string name="report_concept_stat">%1$d · accuracy %2$d%%</string>
+    <string name="report_concept_stat">%1$d solved, %2$d%% correct</string>
     <string name="report_matrix_title">Mastery map by level</string>
     <string name="report_matrix_caption">Numbers are accuracy. Darker means more mastered; the bold-outlined column is the level you\'re working on now.</string>
 
@@ -292,36 +306,6 @@
     <string name="settings_goal_desc">Setting your own goal makes studying last longer and feel better.</string>
     <string name="settings_goal_option">%1$d</string>
 
-    <!-- Settings · read-aloud (TTS) voice -->
-    <string name="settings_tts_title">Read-aloud voice</string>
-    <string name="settings_tts_desc">Choose the voice that reads problems out loud.</string>
-    <string name="settings_tts_korean_tip">💡 Uses your device\'s voice. You can add or change voices in your device\'s text-to-speech settings.</string>
-    <string name="settings_tts_engine">Engine</string>
-    <string name="settings_tts_engine_default">Default voice</string>
-    <string name="settings_tts_speed">Speed</string>
-    <string name="settings_tts_slow">Slow</string>
-    <string name="settings_tts_normal">Normal</string>
-    <string name="settings_tts_fast">Fast</string>
-    <string name="settings_tts_test">🔊 Preview</string>
-    <string name="settings_tts_stop">⏹ Stop</string>
-    <string name="settings_tts_active">Reading with this voice now · %1$s</string>
-    <string name="settings_tts_neural_hint">💡 The high-quality voice takes 1–2 sec to prepare the first sentence.</string>
-    <string name="settings_tts_neural_remove">🗑 Remove high-quality voice · frees about %1$dMB</string>
-    <string name="settings_tts_system">System voice settings</string>
-    <string name="settings_tts_sample">DdakPul will read thinking problems in this voice.</string>
-
-    <!-- Read problem aloud -->
-    <string name="solve_reading_with">%1$s</string>
-
-    <!-- Settings · high-quality neural voice (runtime download) -->
-    <string name="tts_supertonic_name">High-quality voice (Supertonic)</string>
-    <string name="tts_error_download_failed">Download failed</string>
-    <string name="tts_error_save_failed">Couldn\'t save: %1$s</string>
-    <string name="settings_neural_desc">A neural voice that sounds more natural. Download about %1$dMB once and use it offline.</string>
-    <string name="settings_neural_download">Download (about %1$dMB)</string>
-    <string name="settings_neural_downloading">Downloading… %1$d%%</string>
-    <string name="settings_neural_failed">Download failed: %1$s</string>
-
     <string name="settings_reset">Reset learning records</string>
     <string name="settings_reset_desc">Returns all solving history and level to the starting state.</string>
     <string name="settings_reset_confirm">Reset</string>
@@ -331,14 +315,21 @@
     <string name="settings_feedback_title">Flagged problems</string>
     <string name="settings_feedback_desc">Email us the list you flagged as \"something\'s off\" and we\'ll improve the problem bank in the next update.</string>
     <string name="settings_feedback_share">Send %1$d flagged problems</string>
+    <string name="settings_excluded_open">See and restore flagged problems (%1$d)</string>
+    <string name="settings_excluded_title">Flagged problems</string>
+    <string name="settings_excluded_desc">Restored problems can show up again in practice and worksheets.</string>
+    <string name="settings_excluded_restore">Restore</string>
+    <string name="settings_excluded_restore_a11y">Restore: %1$s</string>
+    <string name="settings_excluded_missing">This problem isn\'t in the current problem set.</string>
+    <string name="settings_excluded_close">Close</string>
     <string name="settings_feedback_empty">No flagged problems yet.</string>
     <string name="feedback_email_subject">DdakPul – flagged problem feedback</string>
     <!-- Flagged-problem export share text (sent to the dev channel) -->
-    <string name="feedback_report_title">📋 DdakPul problem feedback — %1$d flagged</string>
+    <string name="feedback_report_title">DdakPul problem feedback — %1$d flagged</string>
     <string name="feedback_entry_header">[%1$s · %2$s · Level %3$d]</string>
     <string name="feedback_entry_missing">[%1$s · already removed from the problem bank]</string>
     <string name="feedback_entry_reason">Reason: %1$s</string>
-    <string name="settings_about">DdakPul · adaptive thinking-math learning</string>
+    <string name="settings_about">DdakPul</string>
 
     <!--
         Encouragement — process-praise from growth-mindset research (Mueller &amp; Dweck 1998, Gunderson 2013).
@@ -383,7 +374,7 @@
     <string name="puzzle_piece_label">Piece %1$d</string>
     <string name="puzzle_check">Check answer</string>
     <string name="puzzle_next">Next puzzle</string>
-    <string name="puzzle_correct">Correct! Congruent pieces complete 🎉</string>
+    <string name="puzzle_correct">Correct! Congruent pieces complete</string>
     <string name="puzzle_err_incomplete">Some cells are not filled in yet.</string>
     <string name="puzzle_err_count">Please match the number of pieces.</string>
     <string name="puzzle_err_size">The pieces have different numbers of cells.</string>
@@ -395,9 +386,8 @@
     <string name="choice_state_correct">Correct answer</string>
     <string name="choice_state_wrong">Your answer, incorrect</string>
     <string name="choice_state_selected">Selected</string>
-    <string name="home_skill_progress_a11y">%1$d problems solved</string>
     <string name="report_empty_cta">Solve your first problem</string>
-    <string name="result_goal_reached">You hit today\'s goal! Nice job sticking with it.</string>
+    <string name="result_goal_reached">Today\'s tower is finished.\nYou saw it through.</string>
     <!-- Study reminder -->
     <string name="reminder_channel_name">Study reminder</string>
     <string name="reminder_channel_desc">Once a day at the time you choose, a nudge for today\'s math.</string>

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,6 +26,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ddakpul.math.R
+import com.ddakpul.math.core.designsystem.component.ButtonShape
+import com.ddakpul.math.core.designsystem.component.Section
+import com.ddakpul.math.core.designsystem.component.WordText
 import com.ddakpul.math.domain.model.ReminderSettings
 import com.ddakpul.math.presentation.common.notificationsAllowed
 import com.ddakpul.math.presentation.common.openAppNotificationSettings
@@ -62,13 +64,13 @@ internal fun ReminderCard(
             if (granted) onChange(true, settings.minuteOfDay)
         }
 
-    SettingsCard(title = stringResource(R.string.settings_reminder_title)) {
+    Section(title = stringResource(R.string.settings_reminder_title)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            WordText(
                 text = stringResource(R.string.settings_reminder_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -86,8 +88,9 @@ internal fun ReminderCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = stringResource(R.string.settings_reminder_time), style = MaterialTheme.typography.bodyMedium)
+                WordText(text = stringResource(R.string.settings_reminder_time), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(
+                    shape = ButtonShape,
                     onClick = {
                         TimePickerDialog(
                             context,
@@ -97,16 +100,16 @@ internal fun ReminderCard(
                             DateFormat.is24HourFormat(context),
                         ).show()
                     },
-                ) { Text(formatMinuteOfDay(context, settings.minuteOfDay)) }
+                ) { WordText(formatMinuteOfDay(context, settings.minuteOfDay)) }
             }
             if (!allowed) {
-                Text(
+                WordText(
                     text = stringResource(R.string.settings_reminder_blocked),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
                 TextButton(onClick = { openAppNotificationSettings(context) }) {
-                    Text(stringResource(R.string.settings_reminder_open_system))
+                    WordText(stringResource(R.string.settings_reminder_open_system))
                 }
             }
         }

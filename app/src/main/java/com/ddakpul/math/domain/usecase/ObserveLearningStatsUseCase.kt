@@ -1,5 +1,6 @@
 package com.ddakpul.math.domain.usecase
 
+import com.ddakpul.math.domain.common.ComputationDispatcher
 import com.ddakpul.math.domain.common.MILLIS_PER_DAY
 import com.ddakpul.math.domain.model.AreaStat
 import com.ddakpul.math.domain.model.Attempt
@@ -13,7 +14,7 @@ import com.ddakpul.math.domain.model.Problem
 import com.ddakpul.math.domain.model.problemsById
 import com.ddakpul.math.domain.repository.LearnerRepository
 import com.ddakpul.math.domain.repository.ProblemRepository
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.emitAll
@@ -32,6 +33,7 @@ class ObserveLearningStatsUseCase
     constructor(
         private val learnerRepository: LearnerRepository,
         private val problemRepository: ProblemRepository,
+        @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
     ) {
         operator fun invoke(
             zoneOffsetMillis: Long,
@@ -40,11 +42,13 @@ class ObserveLearningStatsUseCase
             flow {
                 val problemsById =
                     problemRepository.getAllGroups().problemsById()
+                val hiddenById = problemRepository.getHiddenProblems().associateBy { it.id }
                 emitAll(
                     learnerRepository.observeAttempts().map { attempts ->
                         buildLearningStats(
                             attempts = attempts,
                             problemsById = problemsById,
+                            hiddenById = hiddenById,
                             currentDifficulty = learnerRepository.getCurrentDifficulty(),
                             zoneOffsetMillis = zoneOffsetMillis,
                             nowMillis = nowMillis(),
@@ -56,7 +60,7 @@ class ObserveLearningStatsUseCase
                 // 수집자는 대개 viewModelScope(Main)이라 여기서 워커로 옮기지 않으면 UI가 멈춘다.
                 // conflate: 연속 emit이 몰리면 최신 것만 계산하면 된다.
                 .conflate()
-                .flowOn(Dispatchers.Default)
+                .flowOn(computationDispatcher)
     }
 
 /** 정답률 추이 비교 구간(최근 N일 vs 그 전 N일). */
@@ -65,21 +69,31 @@ internal const val TREND_WINDOW_DAYS = 7
 /** 오답 노트에 보여줄 최대 문제 수. */
 internal const val RECENT_MISTAKES_LIMIT = 6
 
-/** 순수 집계 로직 — 단위 테스트로 검증한다. [attempts]는 시간 오름차순. */
+/**
+ * 순수 집계 로직 — 단위 테스트로 검증한다. [attempts]는 시간 오름차순.
+ *
+ * [hiddenById]는 지금 언어로 보여 줄 수 없는 문제다. 언어를 바꿔도 이미 푼 기록이 사라지지 않도록
+ * 합계·영역·난이도에는 세고, 문제 글이나 개념 이름이 드러나는 곳(최근 오답·개념별)에는 쓰지 않는다.
+ */
 internal fun buildLearningStats(
     attempts: List<Attempt>,
     problemsById: Map<String, Problem>,
     currentDifficulty: Int,
     zoneOffsetMillis: Long,
     nowMillis: Long,
+    hiddenById: Map<String, Problem> = emptyMap(),
 ): LearningStats {
+    // 공부한 날은 그날 푼 문제가 나중에 은행에서 빠져도 공부한 날이다 — 거르기 전 기록으로 센다.
+    val studyDays = attempts.mapTo(sortedSetOf()) { epochDay(it.timestamp, zoneOffsetMillis) }
+    val knownById = hiddenById + problemsById
+
     @Suppress("NAME_SHADOWING")
-    val attempts = normalizeAttempts(attempts, problemsById)
+    val attempts = normalizeAttempts(attempts, knownById)
     val today = epochDay(nowMillis, zoneOffsetMillis)
 
     val areaStats =
         MathArea.entries.map { area ->
-            val inArea = attempts.filter { problemsById[it.problemId]?.area == area }
+            val inArea = attempts.filter { knownById[it.problemId]?.area == area }
             AreaStat(area = area, solved = inArea.size, correct = inArea.count { it.isCorrect })
         }
 
@@ -112,12 +126,12 @@ internal fun buildLearningStats(
 
     val difficultyProgress =
         attempts.mapNotNull { attempt ->
-            problemsById[attempt.problemId]?.let { DifficultyPoint(attempt.timestamp, it.difficulty) }
+            knownById[attempt.problemId]?.let { DifficultyPoint(attempt.timestamp, it.difficulty) }
         }
 
     val matrixCells =
         attempts
-            .mapNotNull { attempt -> problemsById[attempt.problemId]?.let { it to attempt } }
+            .mapNotNull { attempt -> knownById[attempt.problemId]?.let { it to attempt } }
             .groupBy({ (problem, _) -> problem.area to problem.difficulty }, { (_, attempt) -> attempt })
             .map { (key, inCell) ->
                 MatrixCell(
@@ -128,7 +142,6 @@ internal fun buildLearningStats(
                 )
             }
 
-    val studyDays = dailyStats.mapTo(sortedSetOf()) { it.epochDay }
     val (streak, bestStreak) = computeStreaks(studyDays, today)
 
     // 오늘 푼 수는 '새로 푼 문제'만 센다 — 오답 노트 재풀이(reviewMode)까지 세면 같은 문제를
@@ -139,7 +152,7 @@ internal fun buildLearningStats(
     val avgTimeSecByDifficulty =
         attempts
             .mapNotNull { attempt ->
-                problemsById[attempt.problemId]?.let { it.difficulty to attempt.timeSpentSec }
+                knownById[attempt.problemId]?.let { it.difficulty to attempt.timeSpentSec }
             }.groupBy({ it.first }, { it.second })
             .mapValues { (_, times) -> times.average().roundToInt() }
 
@@ -184,7 +197,7 @@ internal fun buildLearningStats(
 }
 
 /**
- * 일관성 불변식: 모든 통계는 '현재 문제은행에 있는 문제'의 시도만 센다 —
+ * 일관성 불변식: 표에 나오는 통계는 '앱에 있는 문제'의 시도만 센다(연속 학습일은 예외) —
  * 은행에서 제거된 문제(blocklist 등)의 옛 시도가 전체 합계에만 남으면 표끼리 합이 안 맞는다.
  * 시간은 기록 상한으로 clamp — 상한 도입 전 기록된 이상치(밤새 열어둔 문제) 방어.
  */

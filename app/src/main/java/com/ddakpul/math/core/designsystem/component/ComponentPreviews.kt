@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,17 +28,13 @@ private fun DesignSystemPreview() {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile(label = "푼 문제", value = "306", icon = "📚", modifier = Modifier.weight(1f))
-                    StatTile(label = "정답률", value = "85%", icon = "🎯", modifier = Modifier.weight(1f))
-                    StatTile(label = "현재 난이도", value = "Lv.9", icon = "🏆", modifier = Modifier.weight(1f))
-                }
-                SectionCard(title = "영역별 성취", icon = "🧭", subtitle = "네 영역 중 어디가 강한지 한눈에.") {
+                BlockTower(solved = 3, total = 5, label = "")
+                BlockRow(filled = 3, total = 10, label = "")
+                PrimaryButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("이어서 풀기") }
+                Section(title = "영역별 성취") {
+                    ValueRow(name = "푼 문제", value = "43", note = "맞은 문제 30개")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MasteryChip(MasteryStage.MASTERED)
-                        MasteryChip(MasteryStage.PRACTICING)
-                        MasteryChip(MasteryStage.WEAK)
-                        MasteryChip(MasteryStage.NOT_ATTEMPTED)
+                        MasteryStage.entries.forEach { MasteryChip(it) }
                     }
                 }
             }
@@ -56,8 +53,8 @@ private fun ChoiceOptionsPreview() {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ChoiceState.entries.forEachIndexed { i, state ->
-                    ChoiceOption(index = i, text = "${'A' + i} 보기 · ${state.name}", state = state, onClick = {}, enabled = true)
+                ChoiceState.entries.forEach { state ->
+                    ChoiceOption(text = "보기 ${state.name}", state = state, onClick = {}, enabled = true)
                 }
             }
         }
