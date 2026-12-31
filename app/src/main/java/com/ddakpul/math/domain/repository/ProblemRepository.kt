@@ -14,7 +14,8 @@ interface ProblemRepository {
     suspend fun getProblem(id: String): Problem?
 
     /**
-     * 앱에는 있지만 지금 언어로 보여 줄 수 없어 내지 않는 문제(영어에서의 한국어 전용 문제).
+     * 앱에는 있지만 내지 않는 문제 — 지금 언어로 보여 줄 수 없거나(영어에서의 한국어 전용 문제),
+     * 같은 문제가 또 있어 한쪽만 내는 경우.
      * 화면에 내면 안 되고, 이미 푼 기록을 영역·난이도별로 셀 때만 쓴다.
      */
     suspend fun getHiddenProblems(): List<Problem>

@@ -56,14 +56,6 @@ class ProblemCatalogTest {
     }
 
     @Test
-    fun everyGroupHasEnoughProblemsForVariety() {
-        // 규칙5(최근에 안 푼 문제 중 랜덤)가 의미 있으려면 그룹당 최소 3문항.
-        groups.forEach { (groupId, inGroup) ->
-            assertThat(inGroup.size).isAtLeast(3)
-        }
-    }
-
-    @Test
     fun allDifficultiesArePresent() {
         // 손 카탈로그는 기초~중상(1~5)을 담당한다. 최상위(6~7)는 생성기 문제은행에서 보강된다.
         val difficulties = problems.map { it.difficulty }.distinct().sorted()

@@ -4,6 +4,7 @@ import com.ddakpul.math.core.common.LocaleManagerCompat
 import com.ddakpul.math.data.local.dao.ProblemDao
 import com.ddakpul.math.data.local.seed.AssetProblemSource
 import com.ddakpul.math.data.local.seed.ProblemCatalog
+import com.ddakpul.math.data.local.seed.RetiredProblems
 import com.ddakpul.math.data.mapper.toDomain
 import com.ddakpul.math.data.mapper.toEntity
 import com.ddakpul.math.domain.model.Problem
@@ -38,6 +39,10 @@ class ProblemRepositoryImpl
          */
         @Volatile
         private var cachedGroups: List<ProblemGroup>? = null
+
+        /** 은행에는 있지만 같은 문제가 또 있어 내지 않는 문제([RetiredProblems]). [cachedGroups]와 함께 채운다. */
+        @Volatile
+        private var cachedRetired: List<Problem> = emptyList()
 
         private suspend fun ensureSeeded() {
             // 에셋은 앱을 새로 깔거나 업데이트할 때만 바뀐다. 이 설치본으로 이미 맞춰 봤으면
@@ -87,12 +92,12 @@ class ProblemRepositoryImpl
 
         private suspend fun loadGroups(): List<ProblemGroup> {
             ensureSeeded()
-            return cachedGroups ?: problemDao
-                .getAll()
-                .map { it.toDomain() }
-                .groupBy { it.groupId }
-                .map { (groupId, problems) -> problems.toGroup(groupId) }
-                .also { cachedGroups = it }
+            cachedGroups?.let { return it }
+            val (retired, offered) = problemDao.getAll().map { it.toDomain() }.partition { it in RetiredProblems }
+            val groups = offered.groupBy { it.groupId }.map { (groupId, problems) -> problems.toGroup(groupId) }
+            cachedRetired = retired
+            cachedGroups = groups
+            return groups
         }
 
         override suspend fun getProblem(id: String): Problem? =
@@ -101,7 +106,11 @@ class ProblemRepositoryImpl
                 problemDao.getById(id)?.toDomain()
             }
 
-        override suspend fun getHiddenProblems(): List<Problem> = if (assetProblemSource.langTag == LocaleManagerCompat.KOREAN) emptyList() else ProblemCatalog.problems
+        override suspend fun getHiddenProblems(): List<Problem> {
+            getAllGroups() // cachedRetired를 채운다. 에셋이 아니라 DB에서 읽어 시작이 느려지지 않는다.
+            val koreanOnly = if (assetProblemSource.langTag == LocaleManagerCompat.KOREAN) emptyList() else ProblemCatalog.problems
+            return koreanOnly + cachedRetired
+        }
 
         private fun List<Problem>.toGroup(groupId: String): ProblemGroup {
             val representative = first()
