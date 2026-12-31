@@ -72,7 +72,7 @@ internal const val RECENT_MISTAKES_LIMIT = 6
 /**
  * 순수 집계 로직 — 단위 테스트로 검증한다. [attempts]는 시간 오름차순.
  *
- * [hiddenById]는 지금 언어로 보여 줄 수 없는 문제다. 언어를 바꿔도 이미 푼 기록이 사라지지 않도록
+ * [hiddenById]는 앱에 있지만 내지 않는 문제다(지금 언어로 보여 줄 수 없거나 겹쳐서 멈춘 문제). 그래도 이미 푼 기록이 사라지지 않도록
  * 합계·영역·난이도에는 세고, 문제 글이나 개념 이름이 드러나는 곳(최근 오답·개념별)에는 쓰지 않는다.
  */
 internal fun buildLearningStats(

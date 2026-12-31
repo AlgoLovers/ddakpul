@@ -99,8 +99,9 @@ class AssetProblemSource
              * v4: 신규 유형 4종 — 물 붓기 퍼즐(gen-waterjug 변화 난9) 5문항 + 개구리 자리바꾸기
              *     (gen-leapfrog 변화 난6) 4 + 숫자야구(gen-numberbaseball 자료 난5) 4 +
              *     주사위 굴리기(gen-diceroll 도형 난6) 4. 유형 다양성 보강(CHANGE d9·d6, DATA d5, SHAPE d6).
+             * v8: 사실상 같은 문제를 한쪽만 내고([RetiredProblems]), 남은 수제 문제의 그룹을 합침(#51).
              */
-            const val CONTENT_VERSION = 7
+            const val CONTENT_VERSION = 8
             private const val PREF = "ddakpul_seed"
             private const val KEY_SEEDED_LANG = "seeded_lang"
             private const val KEY_SEEDED_VERSION = "seeded_content_version"
